@@ -57,7 +57,7 @@ class KensaConfigurator(private val configuration: Configuration) {
 
     fun withOutputDir(dir: String): KensaConfigurator = withOutputDir(Paths.get(dir))
     fun withOutputDir(dir: Path): KensaConfigurator = apply {
-        if (configuration.dataOnly) return@apply
+        if (configuration.dataOnly || configuration.partialOutput) return@apply
         require(dir.isAbsolute) { "OutputDir must be absolute." }
         configuration.outputDir = if (dir.endsWith(KENSA_OUTPUT_DIR)) dir else dir.resolve(KENSA_OUTPUT_DIR)
     }
@@ -165,10 +165,11 @@ class Configuration {
         }
     }
         // In site mode (kensa.source.id set, dataOnly) the per-source bundle dir is authoritative.
-        // Ignore direct overrides so a custom ConfigurationProvider can't clobber it. The property
-        // initializer above bypasses this setter, so the site path is still established.
+        // Ignore direct overrides so a custom ConfigurationProvider can't clobber it. Partial mode does the
+        // same: the build tool owns the shared folder. The property initializer above bypasses this
+        // setter, so the site path is still established.
         set(value) {
-            if (dataOnly) return
+            if (dataOnly || partialOutput) return
             field = value
         }
     internal var partialOutput: Boolean = System.getProperty(KENSA_OUTPUT_PARTIAL).toBoolean()

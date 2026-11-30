@@ -105,6 +105,26 @@ class ConfigurationSiteModeTest {
     }
 
     @Test
+    fun `withOutputDir is a no-op when partialOutput is true`() {
+        System.setProperty("kensa.output.root", "/tmp/kensa-partial-test")
+
+        val config = Configuration().apply { partialOutput = true }
+        val before = config.outputDir
+        KensaConfigurator(config).withOutputDir(Path("/somewhere/else"))
+        config.outputDir shouldBe before
+    }
+
+    @Test
+    fun `direct outputDir assignment is ignored when partialOutput is true`() {
+        System.setProperty("kensa.output.root", "/tmp/kensa-partial-test")
+
+        val config = Configuration().apply { partialOutput = true }
+        val before = config.outputDir
+        config.outputDir = Path("/somewhere/else")
+        config.outputDir shouldBe before
+    }
+
+    @Test
     fun `withProgramme and withService set the configuration values`() {
         val config = Configuration()
         KensaConfigurator(config).withProgramme("Nexus").withService("Checkout")
