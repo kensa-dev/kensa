@@ -246,3 +246,14 @@ func TestRunInfoWithoutMarkerCountsIsUnchanged(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestRunInfoIncompleteWhenPartialsNeverFinished(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, "indices.json"), indicesJSON(t))
+	writeFile(t, filepath.Join(dir, "run.json"),
+		`{"startedAt":"2026-08-27T09:00:00Z","pid":`+itoa(deadPid)+`,"finishedAt":null,"classes":3,"unfinishedPartials":["4242-1"]}`)
+	info := runInfoOf(dir)
+	if info.RunState != "incomplete" || info.ClassesWritten != 3 {
+		t.Errorf("got %+v", info)
+	}
+}

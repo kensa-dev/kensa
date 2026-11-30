@@ -24,6 +24,7 @@ import kotlin.io.path.Path
 import kotlin.reflect.KClass
 
 private const val KENSA_OUTPUT_ROOT = "kensa.output.root"
+private const val KENSA_OUTPUT_PARTIAL = "kensa.output.partial"
 private const val KENSA_DISABLE_OUTPUT = "kensa.disable.output"
 private const val KENSA_OUTPUT_DIR = "kensa-output"
 private const val KENSA_SOURCE_ID = "kensa.source.id"
@@ -170,6 +171,7 @@ class Configuration {
             if (dataOnly) return
             field = value
         }
+    internal var partialOutput: Boolean = System.getProperty(KENSA_OUTPUT_PARTIAL).toBoolean()
     var flattenOutputPackages: Boolean = false
     // Setting the property at all disables output, so a bare -Dkensa.disable.output works.
     // An explicit "false" is the escape hatch for a property whose name is already a negative.

@@ -9,6 +9,8 @@ import dev.kensa.state.CapturedInteractions.Companion.sdMarkerKey
 import dev.kensa.state.TestInvocation
 import dev.kensa.util.KensaMap
 import java.nio.file.Path
+import kotlin.io.path.exists
+import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import com.eclipsesource.json.Json.`object` as jsonObject
 
@@ -16,15 +18,53 @@ internal data class SearchLocation(val testId: String, val testMethod: String, v
 
 internal data class SearchTerm(val value: String, val names: List<String>, val locations: List<SearchLocation>)
 
+internal data class InvocationText(val testId: String, val testMethod: String, val invocation: Int, val displayName: String, val text: String)
+
+// What one JVM collects before it knows the whole run: a location counts every
+// invocation text that contains a value, so terms can only be built once the
+// texts of all JVMs are together.
+internal class SearchCorpus(val namesByValue: Map<String, Set<String>>, val texts: List<InvocationText>) {
+
+    operator fun plus(other: SearchCorpus) = SearchCorpus(
+        (namesByValue.keys + other.namesByValue.keys).associateWith { (namesByValue[it] ?: emptySet()) + (other.namesByValue[it] ?: emptySet()) },
+        texts + other.texts,
+    )
+
+    fun terms(): List<SearchTerm> =
+        namesByValue.keys
+            .map { value ->
+                val names = namesByValue.getValue(value).sorted()
+                val locations = texts
+                    .mapNotNull { it ->
+                        val count = countOccurrences(it.text, value)
+                        if (count > 0) SearchLocation(it.testId, it.testMethod, it.invocation, it.displayName, count) else null
+                    }
+                    .sortedWith(compareBy({ it.testId }, { it.testMethod }, { it.invocation }))
+                SearchTerm(value, names, locations)
+            }
+            .sortedBy { it.value }
+
+    private fun countOccurrences(text: String, value: String): Int {
+        var count = 0
+        var from = 0
+        while (true) {
+            val i = text.indexOf(value, from)
+            if (i < 0) break
+            count++
+            from = i + value.length
+        }
+        return count
+    }
+}
+
 internal class SearchIndexBuilder(private val renderers: Renderers) {
 
     private val braceKeyPattern = "^\\{.+}.*$".toRegex()
 
-    fun build(containers: List<TestContainer>): List<SearchTerm> {
+    fun build(containers: List<TestContainer>): List<SearchTerm> = collect(containers).terms()
+
+    fun collect(containers: List<TestContainer>): SearchCorpus {
         val namesByValue = mutableMapOf<String, MutableSet<String>>()
-
-        data class InvocationText(val testId: String, val testMethod: String, val invocation: Int, val displayName: String, val text: String)
-
         val invocationTexts = mutableListOf<InvocationText>()
 
         containers.forEach { container ->
@@ -44,20 +84,7 @@ internal class SearchIndexBuilder(private val renderers: Renderers) {
             }
         }
 
-        val searchableValues = namesByValue.keys.toList()
-
-        return searchableValues
-            .map { value ->
-                val names = namesByValue.getValue(value).sorted()
-                val locations = invocationTexts
-                    .mapNotNull { it ->
-                        val count = countOccurrences(it.text, value)
-                        if (count > 0) SearchLocation(it.testId, it.testMethod, it.invocation, it.displayName, count) else null
-                    }
-                    .sortedWith(compareBy({ it.testId }, { it.testMethod }, { it.invocation }))
-                SearchTerm(value, names, locations)
-            }
-            .sortedBy { it.value }
+        return SearchCorpus(namesByValue, invocationTexts)
     }
 
     private fun textOf(invocation: TestInvocation): String {
@@ -100,18 +127,6 @@ internal class SearchIndexBuilder(private val renderers: Renderers) {
         }
     }
 
-    private fun countOccurrences(text: String, value: String): Int {
-        var count = 0
-        var from = 0
-        while (true) {
-            val i = text.indexOf(value, from)
-            if (i < 0) break
-            count++
-            from = i + value.length
-        }
-        return count
-    }
-
     private fun isNoise(value: String): Boolean {
         if (value.isBlank()) return true
         if (value == "null") return true
@@ -150,5 +165,49 @@ internal class SearchIndexWriter {
             })
 
         outputDir.resolve("search-index.json").writeText(toJsonString()(json))
+    }
+}
+
+
+internal object SearchCorpusFile {
+    const val NAME = "search-corpus.json"
+
+    fun write(outputDir: Path, corpus: SearchCorpus) {
+        val json = jsonObject()
+            .add("names", jsonObject().apply {
+                corpus.namesByValue.forEach { (value, names) -> add(value, Json.array().apply { names.forEach { add(it) } }) }
+            })
+            .add("texts", Json.array().apply {
+                corpus.texts.forEach {
+                    add(
+                        jsonObject()
+                            .add("testId", it.testId)
+                            .add("testMethod", it.testMethod)
+                            .add("invocation", it.invocation)
+                            .add("displayName", it.displayName)
+                            .add("text", it.text)
+                    )
+                }
+            })
+        outputDir.resolve(NAME).writeText(toJsonString()(json))
+    }
+
+    fun read(outputDir: Path): SearchCorpus? {
+        val file = outputDir.resolve(NAME)
+        if (!file.exists()) return null
+        val json = Json.parse(file.readText()).asObject()
+        return SearchCorpus(
+            json.get("names").asObject().associate { member -> member.name to member.value.asArray().map { it.asString() }.toSet() },
+            json.get("texts").asArray().map {
+                val text = it.asObject()
+                InvocationText(
+                    text.getString("testId", ""),
+                    text.getString("testMethod", ""),
+                    text.getInt("invocation", 0),
+                    text.getString("displayName", ""),
+                    text.getString("text", ""),
+                )
+            },
+        )
     }
 }

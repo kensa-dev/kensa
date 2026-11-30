@@ -7,10 +7,12 @@ import dev.kensa.context.TestContainer
 import dev.kensa.output.json.JsonTransforms.toIndexJson
 import dev.kensa.output.json.JsonTransforms.toJsonString
 import dev.kensa.output.json.JsonTransforms.toJsonWith
+import dev.kensa.output.search.SearchCorpusFile
 import dev.kensa.output.search.SearchIndexBuilder
 import dev.kensa.output.search.SearchIndexWriter
 import dev.kensa.output.unfurl.UnfurlWriter
 import dev.kensa.render.diagram.ComponentDiagramFactory
+import dev.kensa.render.diagram.componentEdgesOf
 import dev.kensa.sentence.Acronym
 import dev.kensa.service.logs.LogQueryService
 import dev.kensa.service.logs.LogSource
@@ -20,11 +22,7 @@ import dev.kensa.state.TestState.NotExecuted
 import dev.kensa.state.TestState.Passed
 import dev.kensa.tabs.TabArtifactManager
 import dev.kensa.util.IoUtil
-import java.io.IOException
-import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption.ATOMIC_MOVE
-import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.time.Instant
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -34,11 +32,42 @@ import kotlin.io.path.createDirectories
 import kotlin.io.path.writeText
 import com.eclipsesource.json.Json.`object` as jsonObject
 
-internal class ResultWriter(private val configuration: Configuration, private val componentDiagramFactory: ComponentDiagramFactory) {
+internal fun printBanner(outputDir: Path, dataOnly: Boolean) =
+    println(
+        """
+            Kensa Output :
+            ${outputDir.toAbsolutePath().resolve(if (dataOnly) "indices.json" else "index.html")}
+        """.trimIndent()
+    )
+
+internal const val DIAGRAM_EDGES_FILE = "diagram-edges.json"
+
+internal fun copyStaticResources(dir: Path) {
+    IoUtil.copyResource("/kensa.js", dir)
+    IoUtil.copyResource("/kensa-embed.js", dir)
+    IoUtil.copyResource("/logo.svg", dir)
+    IoUtil.copyResource("/favicon.png", dir)
+}
+
+internal class ResultWriter(
+    private val configuration: Configuration,
+    private val componentDiagramFactory: ComponentDiagramFactory,
+    id: String? = null,
+) {
 
     private val startedAt: Instant = Instant.now()
     private val pid: Long = ProcessHandle.current().pid()
-    private val hostname: String = hostname()
+
+    // The start time keeps a recycled pid from reusing an earlier partial's folder.
+    private val partialId: String = id ?: "$pid-${startedAt.toEpochMilli()}"
+    private val hostname: String = localHostname()
+    private val partial: Boolean = configuration.partialOutput
+
+    // Per-class files always go to the shared outputDir. The per-JVM aggregates
+    // and run marker go here: the same folder normally, a folder of their own
+    // when several JVMs share the output and a merge builds the top level later.
+    private val aggregateDir: Path =
+        if (partial) configuration.outputDir.resolve("partials").resolve(partialId) else configuration.outputDir
 
     // Running totals from every class written so far. Test threads finish
     // classes concurrently, so these are atomic and the marker snapshots them
@@ -68,11 +97,11 @@ internal class ResultWriter(private val configuration: Configuration, private va
     // Readers (the MCP server, the CLI) use the marker to tell a complete
     // bundle from one still being written or one whose JVM died.
     init {
-        IoUtil.recreate(configuration.outputDir)
+        if (partial) aggregateDir.createDirectories() else IoUtil.recreate(configuration.outputDir)
         writeRunMarker()
     }
 
-    private val tabArtifactManager = TabArtifactManager()
+    private val tabArtifactManager = TabArtifactManager(if (partial) "tabs/suite/$partialId" else "tabs/suite")
     private val unfurlWriter = UnfurlWriter(configuration)
 
     fun write(containers: List<TestContainer>) {
@@ -82,19 +111,11 @@ internal class ResultWriter(private val configuration: Configuration, private va
         writeConfiguration()
         if (!configuration.dataOnly) {
             writeHtml()
-            IoUtil.copyResource("/kensa.js", configuration.outputDir)
-            IoUtil.copyResource("/kensa-embed.js", configuration.outputDir)
-            IoUtil.copyResource("/logo.svg", configuration.outputDir)
-            IoUtil.copyResource("/favicon.png", configuration.outputDir)
+            if (!partial) copyStaticResources(configuration.outputDir)
         }
         finish()
 
-        println(
-            """
-                Kensa Output :
-                ${configuration.outputDir.toAbsolutePath().resolve(if (configuration.dataOnly) "indices.json" else "index.html")}
-            """.trimIndent()
-        )
+        if (!partial) printBanner(configuration.outputDir, configuration.dataOnly)
     }
 
     fun writeTest(container: TestContainer) {
@@ -190,35 +211,8 @@ internal class ResultWriter(private val configuration: Configuration, private va
                 }
             )
         }
-        // Readers poll this file while it is being rewritten, so it is replaced
-        // in one step rather than truncated and refilled in place.
-        val marker = configuration.outputDir.resolve("run.json")
-        val tmp = configuration.outputDir.resolve("run.json.tmp")
-        tmp.writeText(json.toString())
-        try {
-            Files.move(tmp, marker, ATOMIC_MOVE, REPLACE_EXISTING)
-        } catch (e: IOException) {
-            // Windows refuses to replace a file a reader holds open, but allows
-            // writing into it. A torn read there beats an exception on the
-            // test thread.
-            marker.writeText(json.toString())
-            Files.deleteIfExists(tmp)
-        }
+        aggregateDir.resolve("run.json").replaceWith(json.toString())
     }
-
-    // Not InetAddress.getLocalHost(): that resolves the name through DNS and
-    // can stall for seconds on a machine whose name does not resolve, and this
-    // runs on the first test's thread.
-    private fun hostname(): String =
-        System.getenv("HOSTNAME")?.takeIf { it.isNotBlank() }
-            ?: System.getenv("COMPUTERNAME")?.takeIf { it.isNotBlank() }
-            ?: runCatching {
-                val process = ProcessBuilder("hostname").redirectErrorStream(true).start()
-                if (!process.waitFor(2, TimeUnit.SECONDS)) {
-                    process.destroyForcibly()
-                    ""
-                } else process.inputStream.bufferedReader().readText().trim()
-            }.getOrDefault("")
 
     private fun writeConfiguration() =
         with(configuration) {
@@ -244,7 +238,7 @@ internal class ResultWriter(private val configuration: Configuration, private va
                     }
                 })
 
-            outputDir.resolve("configuration.json").writeText(json.toString())
+            aggregateDir.resolve("configuration.json").writeText(json.toString())
         }
 
     private fun acronymsAsJson(acronyms: Collection<Acronym>) = jsonObject().apply {
@@ -283,12 +277,13 @@ internal class ResultWriter(private val configuration: Configuration, private va
             </body>
             </html>
         """.trimIndent()
-        configuration.outputDir.resolve("index.html").writeText(html)
+        aggregateDir.resolve("index.html").writeText(html)
     }
 
     private fun writeSearchIndex(containers: List<TestContainer>) {
-        val terms = SearchIndexBuilder(configuration.renderers).build(containers)
-        SearchIndexWriter().write(configuration.outputDir, terms)
+        val builder = SearchIndexBuilder(configuration.renderers)
+        if (partial) SearchCorpusFile.write(aggregateDir, builder.collect(containers))
+        else SearchIndexWriter().write(aggregateDir, builder.build(containers))
     }
 
     private fun writeIndices(containers: List<TestContainer>) {
@@ -310,8 +305,25 @@ internal class ResultWriter(private val configuration: Configuration, private va
                 .add("aggregateComponentDiagram", aggregateDiagram?.toString())
             val string = toJsonString()(json)
 
-            val indicesPath: Path = outputDir.resolve("indices.json")
-            indicesPath.writeText(string)
+            aggregateDir.resolve("indices.json").writeText(string)
         }
+        if (partial) writeDiagramEdges(containers)
+    }
+
+    private fun writeDiagramEdges(containers: List<TestContainer>) {
+        val json = jsonObject().add(
+            "classes",
+            Json.array().apply {
+                containers.forEach { container ->
+                    val edges = componentEdgesOf(container.orderedMethodContainers.flatMap { it.invocations }.flatMap { it.interactions })
+                    add(
+                        jsonObject()
+                            .add("testClass", container.testClass.name)
+                            .add("edges", Json.array().apply { edges.forEach { (from, to) -> add(Json.array().add(from).add(to)) } })
+                    )
+                }
+            }
+        )
+        aggregateDir.resolve(DIAGRAM_EDGES_FILE).writeText(toJsonString()(json))
     }
 }

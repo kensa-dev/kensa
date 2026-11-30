@@ -13,6 +13,9 @@ class ComponentDiagramFactory {
     fun create(entries: Set<KensaMap.Entry>): ComponentDiagram? =
         componentMarkupFor(entries)?.let { ComponentDiagram(renderSvg(it)) }
 
+    internal fun createFromEdges(edges: List<Pair<String, String>>): ComponentDiagram? =
+        componentMarkupForEdges(edges)?.let { ComponentDiagram(renderSvg(it)) }
+
     private fun renderSvg(markup: String): String =
         ByteArrayOutputStream().use { os ->
             SourceStringReader(markup).outputImage(os, FileFormatOption(SVG))
@@ -20,13 +23,16 @@ class ComponentDiagramFactory {
         }
 }
 
-internal fun componentMarkupFor(entries: Set<KensaMap.Entry>): String? {
-    val edges = entries
+internal fun componentMarkupFor(entries: Set<KensaMap.Entry>): String? = componentMarkupForEdges(componentEdgesOf(entries))
+
+internal fun componentEdgesOf(entries: Collection<KensaMap.Entry>): List<Pair<String, String>> =
+    entries
         .mapNotNull { keyPattern.matchEntire(it.key) }
         .map { it.groupValues[2].trim() to it.groupValues[3].trim() }
         .filter { it.first.isNotBlank() && it.second.isNotBlank() }
         .distinct()
 
+internal fun componentMarkupForEdges(edges: List<Pair<String, String>>): String? {
     if (edges.isEmpty()) return null
 
     val nodes = LinkedHashSet<String>()

@@ -22,7 +22,7 @@ import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 import com.eclipsesource.json.Json.`object` as jsonObject
 
-internal class TabArtifactManager {
+internal class TabArtifactManager(private val suiteDir: String = "tabs/suite") {
 
     data class InvocationKey(val testMethod: String, val invocationIndex: Int)
 
@@ -142,7 +142,7 @@ internal class TabArtifactManager {
                 PerSuite -> {
                     val cacheKey = "$stableTabId::${tab.sourceId}"
                     suiteTabCache.computeIfAbsent(cacheKey) {
-                        val relativeFile = "tabs/suite/$tabIdForPath.txt"
+                        val relativeFile = "$suiteDir/$tabIdForPath.txt"
                         renderAndWriteTab(
                             container = container,
                             methodContainer = methodContainer,

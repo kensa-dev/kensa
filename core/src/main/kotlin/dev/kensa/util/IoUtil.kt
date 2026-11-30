@@ -26,7 +26,7 @@ internal object IoUtil {
             if (!Files.isDirectory(destDir)) {
                 throw KensaException("Destination [$destDir] is not a directory")
             }
-            Files.copy(resourceStream, destDir.resolve(Paths.get(url).fileName))
+            Files.copy(resourceStream, destDir.resolve(Paths.get(url).fileName), StandardCopyOption.REPLACE_EXISTING)
         } catch (e: IOException) {
             throw KensaException("Unable to copy resource [$url] to [$destDir]", e)
         }
