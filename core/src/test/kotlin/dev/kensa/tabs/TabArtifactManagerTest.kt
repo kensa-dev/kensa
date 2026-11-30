@@ -2,6 +2,7 @@ package dev.kensa.tabs
 
 import dev.kensa.Configuration
 import dev.kensa.KensaTab
+import dev.kensa.KensaTabScope
 import dev.kensa.KensaTabVisibility
 import dev.kensa.attachments.Attachments
 import dev.kensa.context.TestContainer
@@ -27,6 +28,13 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.Callable
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.CyclicBarrier
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit.MILLISECONDS
+import java.util.concurrent.TimeUnit.SECONDS
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.io.path.readLines
 import kotlin.io.path.readText
 
@@ -117,6 +125,31 @@ class TabArtifactManagerTest {
 
     private fun configurationWith(vararg records: LogRecord) = Configuration().apply {
         registerTabService(LogQueryService::class) { FakeLogQueryService(records.toList()) }
+    }
+
+    private class FirstSuiteTest {
+        @KensaTab(id = "suite", name = "Suite Tab", renderer = SuiteRenderer::class, scope = KensaTabScope.PerSuite)
+        @Suppress("unused")
+        fun exampleTestMethod() = Unit
+    }
+
+    private class SecondSuiteTest {
+        @KensaTab(id = "suite", name = "Suite Tab", renderer = SuiteRenderer::class, scope = KensaTabScope.PerSuite)
+        @Suppress("unused")
+        fun exampleTestMethod() = Unit
+    }
+
+    object SuiteRenderer : KensaTabRenderer {
+        val renders = AtomicInteger()
+
+        @Volatile
+        var bothRendering = CyclicBarrier(2)
+
+        override fun render(ctx: KensaTabContext): String {
+            renders.incrementAndGet()
+            runCatching { bothRendering.await(500, MILLISECONDS) }
+            return "suite"
+        }
     }
 
     @TempDir
@@ -348,6 +381,32 @@ class TabArtifactManagerTest {
 
         Files.walk(tempDir).use { paths ->
             paths.filter { Files.isRegularFile(it) }.count() shouldBe 0
+        }
+    }
+
+    @Test
+    fun `generate renders a PerSuite tab once when classes sharing it finish at the same time`() {
+        SuiteRenderer.renders.set(0)
+        SuiteRenderer.bothRendering = CyclicBarrier(2)
+        val containers = listOf(containerFor(FirstSuiteTest::class.java), containerFor(SecondSuiteTest::class.java))
+        val start = CountDownLatch(1)
+        val executor = Executors.newFixedThreadPool(2)
+
+        try {
+            val results = containers
+                .map { container ->
+                    executor.submit(Callable {
+                        start.await()
+                        manager.generate(container = container, outputDir = tempDir, configuration = Configuration())
+                    })
+                }
+                .also { start.countDown() }
+                .map { it.get(10, SECONDS) }
+
+            SuiteRenderer.renders.get() shouldBe 1
+            results.map { it.values.single().single().file } shouldBe listOf("tabs/suite/suite.txt", "tabs/suite/suite.txt")
+        } finally {
+            executor.shutdownNow()
         }
     }
 

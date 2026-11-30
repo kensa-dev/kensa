@@ -15,6 +15,7 @@ import dev.kensa.state.TestMethodContainer
 import dev.kensa.state.TestState.Passed
 import dev.kensa.util.findAllAnnotations
 import java.nio.file.Path
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.createDirectories
 import kotlin.io.path.writeText
 import kotlin.reflect.KClass
@@ -31,7 +32,7 @@ internal class TabArtifactManager {
         val tabIdForPath: String
     )
 
-    private val suiteTabCache = mutableMapOf<String, JsonTransforms.CustomTabContent?>()
+    private val suiteTabCache = ConcurrentHashMap<String, JsonTransforms.CustomTabContent?>()
 
     fun generate(
         container: TestContainer,
@@ -140,7 +141,7 @@ internal class TabArtifactManager {
 
                 PerSuite -> {
                     val cacheKey = "$stableTabId::${tab.sourceId}"
-                    suiteTabCache.getOrPut(cacheKey) {
+                    suiteTabCache.computeIfAbsent(cacheKey) {
                         val relativeFile = "tabs/suite/$tabIdForPath.txt"
                         renderAndWriteTab(
                             container = container,

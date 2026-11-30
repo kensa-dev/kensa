@@ -1,5 +1,10 @@
 <h2 class="github">Changelog</h2>
 
+### v1.0.4
+
+Fixes:
+  - **A `PerSuite` tab renders once under parallel classes.** With JUnit running classes in parallel, two classes sharing a `PerSuite` tab could both render it and write its file at the same time, leaving the file torn or out of step with the report. The tab is now rendered once and every class points at that one result (#295).
+
 ### v1.0.3
 
 Added:
