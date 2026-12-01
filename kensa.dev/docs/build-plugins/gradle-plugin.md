@@ -200,6 +200,18 @@ Override one explicitly: tasks.named<Test>("<name>") { systemProperty("kensa.sou
 
 In a multi-module aggregator build, contributors' source ids are automatically prefixed by a slug derived from the project path (`:web` → `web__test`), so two subprojects can both have a `test` source set without colliding. See [Site Mode: Namespaced source ids](./site-mode.md#namespaced-source-ids).
 
+## Tests that run in several JVMs
+
+A `Test` task with `maxParallelForks > 1` or `forkEvery` runs its tests in more than one JVM. Without the plugin, every JVM wipes the shared output folder and overwrites the others' index, so the report is silently incomplete. JUnit parallel execution (threads in one JVM) is not affected.
+
+With the plugin applied and `kensa-core` 1.0.4 or later, there is nothing to configure: the test JVMs write partial output and the plugin merges it into one report when the task ends, whether or not tests failed. Needs plugin 1.0.3. For a working build, see [example-forked-tests](https://github.com/kensa-dev/example-forked-tests).
+
+- Outside site mode, a forking `Test` task writes its report to `build/kensa/<task>/kensa-output`. Set the `kensa.output.root` system property on the task to put it elsewhere.
+- An output folder set in code (`outputDir = ...` in `Kensa.konfigure`) is ignored for a forking task.
+- The report folder is a declared task output, so a task restored from the build cache brings its report back.
+- A `partials/` folder inside the output is temporary and removed by the merge.
+- With a `kensa-core` older than 1.0.4 the plugin logs one warning and the run behaves as before, with the incomplete report.
+
 ## Maven plugin
 
 Maven users: see the [Maven plugin](./maven-plugin.md) page. The `assemble-site` mojo provides the same site-mode aggregation; per-source bundles are driven by `systemPropertyVariables` on each surefire/failsafe execution.

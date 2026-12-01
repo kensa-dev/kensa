@@ -173,6 +173,37 @@ Same contract as Gradle:
 
 If `kensa.source.title` is not set, the source's sidebar label falls back to whatever `Configuration.titleText` was set to programmatically (or `"Index"` if untouched).
 
+## Tests that run in several JVMs
+
+Surefire and Failsafe run tests in several JVMs with `forkCount > 1` or `reuseForks=false`. Without the plugin, every JVM wipes the shared output folder and overwrites the others' index, so the report is silently incomplete. JUnit parallel execution (threads in one JVM) is not affected.
+
+With `kensa-core` 1.0.4 or later and plugin 1.0.3, declare the plugin as a build extension and run `prepare-forked-output`. It is safe to add whether or not the tests fork.
+
+```xml title="pom.xml"
+<plugin>
+  <groupId>dev.kensa</groupId>
+  <artifactId>kensa-maven-plugin</artifactId>
+  <version>${kensa.plugin.version}</version>
+  <extensions>true</extensions>
+  <executions>
+    <execution>
+      <goals><goal>prepare-forked-output</goal></goals>
+    </execution>
+  </executions>
+</plugin>
+```
+
+The goal adds the flags that make each JVM write partial output to the `argLine` property. The extension merges that output into one report when the build ends, whether or not tests failed. A `partials/` folder inside the output is temporary and removed by the merge.
+
+:::warning
+A hard-coded `<argLine>` replaces the property, so the flags never arrive. Include it: `<argLine>-Xmx512m @{argLine}</argLine>`. The goal warns when an `<argLine>` refers to no property.
+:::
+
+- **Without the extension:** bind `merge-forked-output` after the tests, or run `mvn kensa:merge-forked-output`. Whichever of the two runs second does nothing.
+- **Where the report lands:** `<outputRoot>/kensa-output`. `<outputRoot>` (`-Dkensa.output.root`) defaults to `${project.build.directory}`, or to the `kensa.output.root` already set in `systemPropertyVariables`. Surefire applies `systemPropertyVariables` after the `argLine`, so the two must agree.
+- **Separate Surefire and Failsafe reports:** one `prepare-forked-output` execution each, with its own `<propertyName>` (for example `itArgLine`) and `<outputRoot>`; refer to `@{itArgLine}` in Failsafe's `<argLine>`. Run `merge-forked-output` per root.
+- **Older core:** with a `kensa-core` older than 1.0.4 the goal logs one warning and changes nothing, so the report stays incomplete.
+
 ## Limitations relative to the Gradle plugin
 
 - **No Kensa Kotlin compiler plugin.** The Gradle plugin wires the Kensa compiler plugin onto your Kotlin compilation; the Maven plugin does not. Compiler-plugin-dependent features, `@RenderedValue` / `@ExpandableSentence` value capture in Kotlin and [`@Fixture` factory functions](../api/factory-fixtures.md), are therefore unavailable in Kotlin Maven builds until compiler-plugin wiring is documented/supported for `kotlin-maven-plugin`. Java projects are unaffected (Java value capture goes through the runtime).
