@@ -168,6 +168,14 @@ object ForkedOutput {
         }
     }
 
+    /** Distinct (host, pid) pairs; a partial without a readable marker is matched to a sibling by the pid prefix of its folder. */
+    private fun jvmCount(markers: List<Pair<Path, JsonObject?>>): Int {
+        val known = markers.mapNotNull { (_, marker) -> marker?.let { it.getString("hostname", "") to it.get("pid").toString() } }
+        val orphans = markers.filter { it.second == null }.map { (dir, _) -> dir.name.substringBefore('-') }
+            .filter { pid -> known.none { it.second == pid } }
+        return (known.distinct().size + orphans.distinct().size)
+    }
+
     private fun mergeRun(outputDir: Path, partialSet: Partials): MergeResult {
         val partials = partialSet.dirs
         val markers = partials.map { it to partialSet.json(it, "run.json") }
@@ -190,7 +198,7 @@ object ForkedOutput {
             .add("hostname", base?.getString("hostname", "") ?: localHostname())
             .add("finishedAt", finishedAt)
         listOf("classes", "passed", "failed", "disabled").forEach { key -> json.add(key, present.sumOf { it.getInt(key, 0) }) }
-        json.add("jvms", partials.size)
+        json.add("jvms", jvmCount(markers))
         if (unfinished.isNotEmpty()) json.add("unfinishedPartials", Json.array().apply { unfinished.forEach { add(it) } })
         present.firstNotNullOfOrNull { it.get("logSources")?.takeIf(JsonValue::isArray) }?.let { json.add("logSources", it) }
 

@@ -47,7 +47,7 @@ type runMarker struct {
 	// UnfinishedPartials is written by the merge of a forked run: the JVMs
 	// that never finished. Their classes are missing from the aggregates.
 	UnfinishedPartials []string `json:"unfinishedPartials,omitempty"`
-	// Jvms is the number of JVM partials a merge folded in; only a merged
+	// Jvms is the number of test JVMs a merge folded in; only a merged
 	// marker has it. Zero means the merge found nothing to fold.
 	Jvms *int `json:"jvms"`
 }

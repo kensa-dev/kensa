@@ -237,12 +237,12 @@ class ForkedOutputTest {
     }
 
     @Test
-    fun `the default partial id is the pid and the start time`(@TempDir tempDir: Path) {
+    fun `the default partial id is the pid, the start time and a sequence`(@TempDir tempDir: Path) {
         ResultWriter(configuration(tempDir).apply { partialOutput = true }, ComponentDiagramFactory())
 
         val ids = tempDir.resolve("partials").toFile().list()!!.toList()
         ids.size shouldBe 1
-        Regex("""${ProcessHandle.current().pid()}-\d+""").matches(ids.single()) shouldBe true
+        Regex("""${ProcessHandle.current().pid()}-\d+-\d+""").matches(ids.single()) shouldBe true
     }
 
     @Test
@@ -257,6 +257,46 @@ class ForkedOutputTest {
     }
 
     @Test
+    fun `writers created back to back in one JVM get separate partial folders and keep all classes`(@TempDir tempDir: Path) {
+        val classes = classes()
+        val writers = classes.map { ResultWriter(configuration(tempDir).apply { partialOutput = true }, ComponentDiagramFactory()) }
+
+        writers.forEachIndexed { i, writer -> writer.writeTest(classes[i]); writer.write(listOf(classes[i])) }
+        ForkedOutput.merge(tempDir).partials shouldBe classes.size
+
+        indexedClasses(tempDir) shouldContainExactly classes.map { it.testClass.name }.sorted()
+    }
+
+    @Test
+    fun `many writers created back to back in one JVM each get their own partial folder`(@TempDir tempDir: Path) {
+        repeat(300) { ResultWriter(configuration(tempDir).apply { partialOutput = true }, ComponentDiagramFactory()) }
+
+        partialIds(tempDir).size shouldBe 300
+    }
+
+    @Test
+    fun `partials from the same JVM count as one JVM`(@TempDir tempDir: Path) {
+        val classes = classes()
+        writeForked(tempDir, listOf(listOf(classes[0]), listOf(classes[1]), listOf(classes[2])))
+        partialIds(tempDir).drop(1).forEach { runInOtherJvm(tempDir, it) }
+
+        ForkedOutput.merge(tempDir)
+
+        marker(tempDir).getInt("jvms", -1) shouldBe 2
+    }
+
+    @Test
+    fun `a partial with a damaged run marker still counts as one JVM`(@TempDir tempDir: Path) {
+        writeForked(tempDir, listOf(listOf(classes()[0])))
+        val run = tempDir.resolve("partials/${partialIds(tempDir).single()}/run.json")
+        run.writeText(run.readText().take(10))
+
+        ForkedOutput.merge(tempDir)
+
+        marker(tempDir).getInt("jvms", -1) shouldBe 1
+    }
+
+    @Test
     fun `a merge with no partials records zero JVMs`(@TempDir tempDir: Path) {
         ForkedOutput.prepare(tempDir, 1L)
 
@@ -268,6 +308,7 @@ class ForkedOutputTest {
     @Test
     fun `a merge records how many JVMs it merged`(@TempDir tempDir: Path) {
         writeForked(tempDir, classes().let { listOf(listOf(it[0], it[1]), listOf(it[2], it[3])) })
+        runInOtherJvm(tempDir, partialIds(tempDir).last())
 
         ForkedOutput.merge(tempDir)
 
@@ -340,6 +381,11 @@ class ForkedOutputTest {
         merged.resolve("search-index.json").readText() shouldBe expected.resolve("search-index.json").readText()
     }
 
+    private fun runInOtherJvm(dir: Path, id: String) {
+        val run = dir.resolve("partials/$id/run.json")
+        run.writeText(run.readText().replace(Regex("\"pid\":\\d+"), "\"pid\":424242"))
+    }
+
     private fun indexedClasses(dir: Path): List<String> =
         Json.parse(dir.resolve("indices.json").readText()).asObject().get("indices").asArray().map { it.asObject().getString("testClass", "") }.sorted()
 
@@ -385,14 +431,11 @@ class ForkedOutputTest {
         }
     }
 
-    private fun partialWriter(dir: Path, dataOnly: Boolean = true): ResultWriter {
-        val startedBefore = System.currentTimeMillis()
-        while (System.currentTimeMillis() == startedBefore) Thread.onSpinWait()
-        return ResultWriter(configuration(dir, dataOnly).apply { partialOutput = true }, ComponentDiagramFactory())
-    }
+    private fun partialWriter(dir: Path, dataOnly: Boolean = true): ResultWriter =
+        ResultWriter(configuration(dir, dataOnly).apply { partialOutput = true }, ComponentDiagramFactory())
 
     private fun partialIds(dir: Path): List<String> =
-        dir.resolve("partials").takeIf { it.exists() }?.listDirectoryEntries()?.map { it.name }?.sortedBy { it.substringAfterLast('-').toLong() } ?: emptyList()
+        dir.resolve("partials").takeIf { it.exists() }?.listDirectoryEntries()?.map { it.name }?.sortedBy { it.split('-').let { parts -> parts[1].toLong() * 1_000_000 + (parts.getOrNull(2)?.toLong() ?: 0) } } ?: emptyList()
 
     private fun configuration(dir: Path, dataOnly: Boolean = true) = Configuration().apply {
         outputDir = dir

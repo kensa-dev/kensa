@@ -57,8 +57,10 @@ internal class ResultWriter(
     private val startedAt: Instant = Instant.now()
     private val pid: Long = ProcessHandle.current().pid()
 
-    // The start time keeps a recycled pid from reusing an earlier partial's folder.
-    private val partialId: String = "$pid-${startedAt.toEpochMilli()}"
+    // The start time keeps a recycled pid from reusing an earlier partial's folder, and
+    // the sequence keeps two writers of one JVM apart: a reused test fork creates a
+    // writer per launcher execution, possibly within one millisecond.
+    private val partialId: String = "$pid-${startedAt.toEpochMilli()}-${sequence.getAndIncrement()}"
     private val hostname: String = localHostname()
     private val partial: Boolean = configuration.partialOutput
 
@@ -102,6 +104,10 @@ internal class ResultWriter(
 
     private val tabArtifactManager = TabArtifactManager(if (partial) "tabs/suite/$partialId" else "tabs/suite")
     private val unfurlWriter = UnfurlWriter(configuration)
+
+    private companion object {
+        val sequence = AtomicInteger()
+    }
 
     fun write(containers: List<TestContainer>) {
         val sortedContainers = containers.sortedBy { it.testClass.name }
