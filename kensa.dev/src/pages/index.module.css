@@ -6,6 +6,7 @@
   --hero-muted: #b6bcb8;
   --hero-dim: #8b938e;
   --hero-amber: #f2b544;
+  --hero-eyebrow: #ffd98f;
 
   color-scheme: dark;
   position: relative;
@@ -26,7 +27,7 @@
   pointer-events: none;
 }
 
-/* Three glows in the report's own colours: Given blue, When orange, Then green. */
+/* Three glows in the report's own colours: Given blue, When orange, Then amber. */
 .glow {
   position: absolute;
   border-radius: 50%;
@@ -69,11 +70,12 @@
   display: grid;
   grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
   gap: 3.5rem;
-  align-items: center;
+  align-items: start;
   max-width: 1640px;
 }
 
 .copy {
+  padding-top: 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -85,7 +87,7 @@
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--hero-amber);
+  color: var(--hero-eyebrow);
 }
 
 .title {
@@ -147,6 +149,12 @@
   font-weight: 600;
 }
 
+.ctaPrimary:focus-visible,
+.ctaSecondary:focus-visible {
+  outline: 2px solid var(--hero-amber);
+  outline-offset: 2px;
+}
+
 .ctaSecondary:hover {
   border-color: rgba(255, 255, 255, 0.6);
   background: rgba(255, 255, 255, 0.06);
@@ -187,6 +195,10 @@
   .hero .heroInner {
     grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
+  }
+
+  .copy {
+    padding-top: 0;
   }
 
 }

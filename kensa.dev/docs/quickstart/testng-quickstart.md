@@ -1,6 +1,6 @@
 ---
 title: BDD Testing with TestNG in Kotlin & Java
-sidebar_label: Quickstart — TestNG
+sidebar_label: "Quickstart: TestNG"
 sidebar_position: 4
 description: Step-by-step guide to adding Kensa to a Kotlin or Java project with TestNG, writing your first Given-When-Then test, and viewing the generated HTML report.
 ---
@@ -8,11 +8,11 @@ description: Step-by-step guide to adding Kensa to a Kotlin or Java project with
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# Quickstart — TestNG
+# Quickstart: TestNG
 
-This guide walks through setting up Kensa with TestNG and writing your first test. The Given–When–Then DSL is identical to the JUnit variants — only the framework artifact and the lifecycle hook differ.
+This guide walks through setting up Kensa with TestNG and writing your first test. The Given–When–Then DSL is identical to the JUnit variants: only the framework artifact and the lifecycle hook differ.
 
-A full reference project is published at [kensa-dev/clearwave-testng-example](https://github.com/kensa-dev/clearwave-testng-example) — the TestNG counterpart of [clearwave-example](https://github.com/kensa-dev/clearwave-example).
+A full reference project is published at [kensa-dev/clearwave-testng-example](https://github.com/kensa-dev/clearwave-testng-example), the TestNG counterpart of [clearwave-example](https://github.com/kensa-dev/clearwave-example).
 
 ## 1. Apply the Kensa Gradle Plugin
 
@@ -31,7 +31,7 @@ The plugin and `kensa-core` version independently, and the plugin enforces a min
 
 ## 2. Add Test Dependencies
 
-Pull in `kensa-framework-testng` plus `testng` itself — the framework artifact declares TestNG as `compileOnly`, so the consuming project picks the version. Pair it with one or more assertions bridges:
+Pull in `kensa-framework-testng` plus `testng` itself. The framework artifact declares TestNG as `compileOnly`, so the consuming project picks the version. Pair it with one or more assertions bridges:
 
 <Tabs groupId="lang">
 <TabItem value="kotlin" label="Kotlin">
@@ -78,7 +78,7 @@ Find the latest Kensa version on [GitHub releases](https://github.com/kensa-dev/
 
 :::note[ServiceLoader auto-discovery]
 
-The Kensa lifecycle listener `dev.kensa.testng.KensaTestNgListener` is auto-discovered by TestNG via `META-INF/services/org.testng.ITestNGListener` in the published jar. Do **not** add it to `@Listeners(...)` yourself — that would register it twice and every captured interaction would appear in the report duplicated.
+The Kensa lifecycle listener `dev.kensa.testng.KensaTestNgListener` is auto-discovered by TestNG via `META-INF/services/org.testng.ITestNGListener` in the published jar. Do **not** add it to `@Listeners(...)` yourself: that would register it twice and every captured interaction would appear in the report duplicated.
 
 :::
 
@@ -220,11 +220,11 @@ class LoanDecisionTest implements KensaTest, WithAssertJ {
 
 | Element | Purpose |
 |---|---|
-| `dev.kensa.testng.KensaTest` | Provides the Given–When–Then DSL. **Different package** from the JUnit interface — make sure you don't pick up `dev.kensa.junit.KensaTest` by mistake |
+| `dev.kensa.testng.KensaTest` | Provides the Given–When–Then DSL. **Different package** from the JUnit interface. Make sure you don't pick up `dev.kensa.junit.KensaTest` by mistake |
 | `WithKotest` / `WithAssertJ` | Adds `then()` / `and()` overloads that accept Kotest matchers or AssertJ assertions |
 | `@RenderedValue` | Field value is captured and shown in the HTML report |
-| `Action<GivensContext>` | Lambda that runs during `given()` — sets up test state |
-| `Action<ActionContext>` | Lambda that runs during `whenever()` — exercises the system |
+| `Action<GivensContext>` | Lambda that runs during `given()`: sets up test state |
+| `Action<ActionContext>` | Lambda that runs during `whenever()`: exercises the system |
 | `StateCollector<T>` | Returns a value for `then()` to assert against |
 
 ## 4. Chain Multiple Steps
@@ -263,14 +263,14 @@ void canApproveLoanWithUnderwritingApproval() {
 }
 ```
 
-The single-argument `and()` returns a fluent AssertJ assertion — declare the collector as a typed collector interface from `dev.kensa.assertj` (here `StringStateCollector theLoanReference()`) to get the right assertion type. See the [Java Quickstart](java-quickstart) for the full pattern.
+The single-argument `and()` returns a fluent AssertJ assertion. Declare the collector as a typed collector interface from `dev.kensa.assertj` (here `StringStateCollector theLoanReference()`) to get the right assertion type. See the [Java Quickstart](java-quickstart) for the full pattern.
 
 </TabItem>
 </Tabs>
 
 ## 5. Adding Your Own TestNG Listeners
 
-If you need to start/stop fixtures around the whole suite — for example a stub HTTP server, a database container, or any other long-lived resource — implement a TestNG `ISuiteListener` and register it via `@Listeners` on an abstract base class:
+If you need to start/stop fixtures around the whole suite (for example a stub HTTP server, a database container, or any other long-lived resource), implement a TestNG `ISuiteListener` and register it via `@Listeners` on an abstract base class:
 
 <Tabs groupId="lang">
 <TabItem value="kotlin" label="Kotlin">
@@ -325,7 +325,7 @@ abstract class MyAppTest implements KensaTest, WithAssertJ {}
 </TabItem>
 </Tabs>
 
-`KensaTestNgListener` itself is auto-discovered (see the note in step 2), so listing it alongside your own listener is unnecessary — and will produce duplicated captures if you do.
+`KensaTestNgListener` itself is auto-discovered (see the note in step 2), so listing it alongside your own listener is unnecessary, and will produce duplicated captures if you do.
 
 ## 6. Run & View the Report
 
@@ -367,11 +367,11 @@ kensa --dir build/kensa-output
 ## TestNG-specific notes
 
 - **Class instance reuse.** TestNG creates one instance per class by default. State stored in test-class fields therefore leaks between methods. Either keep test-class fields immutable and put per-test state into a Kensa fixture (which is invocation-scoped), or annotate the class with `@Test(singleThreaded = true)` and re-initialise fields in `@BeforeMethod`.
-- **`@DataProvider`.** TestNG's parametrised-test mechanism (`@Test(dataProvider = "name")`) works as usual — the Kensa listener fires per parameter row.
+- **`@DataProvider`.** TestNG's parametrised-test mechanism (`@Test(dataProvider = "name")`) works as usual. The Kensa listener fires per parameter row.
 - **TestNG version.** `kensa-framework-testng` is built against TestNG `7.12.x`; other 7.x releases are expected to work.
 
 ---
 
 ## Other Frameworks
 
-If you're using JUnit instead of TestNG, see the [Kotlin Quickstart](kotlin-quickstart) or [Java Quickstart](java-quickstart); for Kotest, see the [Kotest Quickstart](kotest-quickstart) — the DSL and assertions are the same. For Maven builds, see the [Maven Quickstart](maven-quickstart).
+If you're using JUnit instead of TestNG, see the [Kotlin Quickstart](kotlin-quickstart) or [Java Quickstart](java-quickstart); for Kotest, see the [Kotest Quickstart](kotest-quickstart). The DSL and assertions are the same. For Maven builds, see the [Maven Quickstart](maven-quickstart).

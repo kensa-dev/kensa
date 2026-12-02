@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/fixtures.md — Java examples
+// Snippet source for kensa.dev/docs/api/fixtures.md: Java examples
 package apidocs;
 
 import dev.kensa.fixture.Fixture;
@@ -29,7 +29,7 @@ class FixturesSnippets {
             createFixture("Appointment Slot", appointmentDate, appointmentTimeSlot,
                     (date, timeSlot) -> new AppointmentSlot(date, timeSlot));
 
-    // more than 3 dependencies — construct a SecondaryFixture directly
+    // more than 3 dependencies, so construct a SecondaryFixture directly
     static final Fixture<ServiceAddress> serviceAddress = new SecondaryFixture<ServiceAddress>(
             "Service Address",
             fixtures -> new ServiceAddress(

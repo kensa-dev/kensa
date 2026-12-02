@@ -134,7 +134,7 @@ anAmount.matching(greaterThan(0), lessThan(1000))
 </TabItem>
 </Tabs>
 
-### `matching(expectedRegex)` — String fields only
+### `matching(expectedRegex)`: String fields only
 
 ```kotlin
 infix fun <T : Any> MatcherField<T, String>.matching(expectedRegex: String): Matcher<T?>
@@ -217,7 +217,7 @@ Uses `equalTo(set)`. `Set.equals` is structurally order-insensitive, so `equalTo
 
 ## Phrasing sugar
 
-These functions are in `Phrases.kt` alongside the core extension functions. They add no logic — they make assertion call-sites read like English.
+These functions are in `Phrases.kt` alongside the core extension functions. They add no logic; they make assertion call-sites read like English.
 
 ### `with`
 
@@ -249,7 +249,7 @@ assertThat(response, thatHas(aProviderCode of "FW"))
 fun <T> thatHas(matcher: Matcher<T>, vararg matchers: Matcher<T>): Matcher<T>
 ```
 
-Composes multiple matchers — all must pass.
+Composes multiple matchers. All must pass.
 
 <Tabs groupId="matcher-library">
 <TabItem value="kotest" label="Kotest">

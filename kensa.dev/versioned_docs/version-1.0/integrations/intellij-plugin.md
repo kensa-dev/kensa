@@ -2,7 +2,7 @@
 title: "IntelliJ Plugin: Jump from Report to Test"
 sidebar_label: IntelliJ Plugin
 sidebar_position: 2
-description: Open Kensa HTML reports from inside IntelliJ IDEA — gutter icons on tests, console hyperlinks, and live notifications when a report lands.
+description: "Open Kensa HTML reports from inside IntelliJ IDEA: gutter icons on tests, console hyperlinks, and live notifications when a report lands."
 ---
 
 # IntelliJ Plugin
@@ -19,7 +19,7 @@ Pass/fail icons appear next to `@Test` and `@ParameterizedTest` methods and thei
 
 ### Console hyperlinks
 
-The `Kensa Output :` marker that Kensa writes to the test console becomes a clickable link — open the report directly from the run window.
+The `Kensa Output :` marker that Kensa writes to the test console becomes a clickable link: open the report directly from the run window.
 
 ### Live notifications
 

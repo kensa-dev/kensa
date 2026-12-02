@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import clsx from 'clsx';
 import CodeBlock from '@theme/CodeBlock';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
@@ -49,7 +50,7 @@ export default function HomepageShowcase(): ReactNode {
 
     return (
         <section className={styles.showcase}>
-            <div className="container">
+            <div className={clsx('container', styles.wide)}>
                 <p className={styles.eyebrow}>// See it in action</p>
                 <h2 className={styles.heading}>Write this. Get this.</h2>
                 <p className={styles.intro}>

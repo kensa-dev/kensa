@@ -1,4 +1,4 @@
-description = "Compile-checked source for the code snippets on kensa.dev — not published, never executed"
+description = "Compile-checked source for the code snippets on kensa.dev, not published and never executed"
 
 dependencies {
     testImplementation(project(":framework-junit5"))
@@ -29,7 +29,7 @@ dependencies {
 
 // The snippets are a compile-time contract only. They mix JUnit, TestNG and
 // Kotest in one source set and exist to fail the build when an API change
-// breaks a documented example — not to execute.
+// breaks a documented example, not to execute.
 tasks.test {
     enabled = false
 }

@@ -99,7 +99,7 @@ code, kbd, samp, pre {
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ifm-color-emphasis-600);
+  color: var(--ifm-color-emphasis-700);
 }
 
 .breadcrumbs__item--active .breadcrumbs__link {
@@ -124,6 +124,30 @@ code, kbd, samp, pre {
   border-left-color: var(--ifm-color-primary);
   background: color-mix(in srgb, var(--ifm-color-primary) 8%, transparent);
   font-weight: 600;
+}
+
+[data-theme='light'] .theme-doc-sidebar-menu .menu__link--active:not(.menu__link--sublist) {
+  color: var(--ifm-color-primary-darker);
+}
+
+.navbar__search-input::placeholder {
+  color: var(--ifm-color-emphasis-700);
+  opacity: 1;
+}
+
+kbd[class*='searchHint'] {
+  color: var(--ifm-color-emphasis-700);
+}
+
+.markdown p,
+.markdown li {
+  text-wrap: pretty;
+}
+
+.markdown > p,
+.markdown > ul,
+.markdown > ol {
+  max-width: 58ch;
 }
 
 .theme-doc-toc-desktop::before {
@@ -192,7 +216,7 @@ code, kbd, samp, pre {
   padding: 3rem 0 2rem;
 }
 
-/* Logo area — sits above the link columns via Docusaurus's .footer__logo */
+/* Logo area: sits above the link columns via Docusaurus's .footer__logo */
 .footer__logo {
   margin-bottom: 0.25rem;
 }
@@ -257,8 +281,13 @@ code, kbd, samp, pre {
 .footer__company {
   display: block;
   margin-top: 0.75rem;
-  font-size: 0.6875rem;
-  color: rgba(255, 255, 255, 0.3);
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.footer__copyright a {
+  color: var(--footer-link-hover);
+  text-decoration: underline;
 }
 
 /* Centre the link columns */
@@ -269,7 +298,7 @@ code, kbd, samp, pre {
   flex-wrap: nowrap;
 }
 
-/* Inner container — match site's max-width and horizontal padding */
+/* Inner container: match site's max-width and horizontal padding */
 .footer > .container {
   max-width: var(--ifm-container-width, 1280px);
 }

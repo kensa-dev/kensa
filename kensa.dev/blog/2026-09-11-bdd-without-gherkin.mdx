@@ -1,7 +1,7 @@
 ---
 slug: bdd-without-gherkin
 title: "BDD Without Gherkin"
-description: You don't need feature files to do behaviour-driven development. What Gherkin is actually for, what it costs, and how to keep Given-When-Then without it on the JVM.
+description: You don't need feature files to do behaviour-driven development. What Gherkin is for, what it costs, and how to keep Given-When-Then without it on the JVM.
 authors:
   - name: Paul Brooks
     title: Creator of Kensa
@@ -21,7 +21,7 @@ It does one job. A non-developer can write a scenario in plain text and run it w
 
 If that is what happens on your project, keep Cucumber. A tester or an analyst who opens the repository, writes `.feature` files and runs them is getting exactly what the format was built for.
 
-I've never seen it. What I've seen, on every team, is that the scenario gets written in the ticket. Someone puts acceptance criteria in Jira as Given/When/Then because that's where the work is described and that's the tool they already use. Then a developer types the same words into a feature file and writes step definitions to bind them. The "analysts write the specs" argument turns out to describe a copy step.
+I've never seen it. What I've seen, on every team, is that the scenario gets written in the ticket. Someone puts acceptance criteria in Jira as Given/When/Then, since that is the tool they already work in and the first place the requirement gets stated. Then a developer types the same words into a feature file and writes step definitions to bind them. The "analysts write the specs" argument turns out to describe a copy step.
 
 ## What it costs
 
@@ -29,7 +29,7 @@ Three things to keep in agreement instead of one: the feature file, the step def
 
 Binding by regular expression. Rename a method and the `.feature` file doesn't follow. Reword a step and the match silently changes.
 
-Glue. Step definitions are where the logic actually lives, and they're neither specification nor test. They accumulate.
+Glue. Step definitions are where the logic lives, and they're neither specification nor test. They accumulate.
 
 And the report shows you the Gherkin, coloured green or red. Not what the system did. For an acceptance test, what the system did is the whole point: the request that went in, the messages between services, the response that came back. The feature file can't carry any of that.
 

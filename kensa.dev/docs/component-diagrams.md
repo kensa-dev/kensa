@@ -17,18 +17,18 @@ When a test has recorded interactions between two or more actors, a **Component 
 
 A **System View** entry in the report sidebar shows an aggregate component diagram built from every interaction recorded during the test run, giving a consolidated picture of how the components in your system are connected. The entry is not shown when no interactions were captured.
 
-In [site mode](./build-plugins/site-mode.md) — where multiple sourcesets (Gradle) or executions (Maven) feed a single aggregated site — each source root in the sidebar has its own **System View** entry. The diagram for each source is built only from that source's interactions; sources are not collapsed into a single shared architecture (each sourceset typically exercises a different slice of your system, so a combined view would misrepresent both).
+In [site mode](./build-plugins/site-mode.md), where multiple sourcesets (Gradle) or executions (Maven) feed a single aggregated site, each source root in the sidebar has its own **System View** entry. The diagram for each source is built only from that source's interactions; sources are not collapsed into a single shared architecture (each sourceset typically exercises a different slice of your system, so a combined view would misrepresent both).
 
 ## How edges are computed
 
 - Edges are `(from, to)` pairs extracted from captured interactions.
 - Repeat invocations between the same pair are deduplicated to a single edge.
 - Self-loops (an actor invoking itself) are kept.
-- Bidirectional pairs collapse into a single double-headed arrow — A ↔ B.
+- Bidirectional pairs collapse into a single double-headed arrow (A ↔ B).
 
 ## Configuration
 
-There is no configuration specific to component diagrams today. The `SetupStrategy` option — documented in [Configuration](./api/configuration.md) — controls whether setup interactions are included, in the same way it does for sequence diagrams.
+There is no configuration specific to component diagrams today. The `SetupStrategy` option (documented in [Configuration](./api/configuration.md)) controls whether setup interactions are included, in the same way it does for sequence diagrams.
 
 ## Limitations
 

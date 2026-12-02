@@ -7,14 +7,14 @@ description: The Kensa CLI is a lightweight Go binary that serves HTML test repo
 
 # CLI
 
-The Kensa CLI is a lightweight Go binary that does two jobs: it serves HTML reports over HTTP — useful when your IDE doesn't have a built-in web server — and it runs an [MCP server](#mcp-server) that lets an AI agent read your test results.
+The Kensa CLI is a lightweight Go binary that does two jobs: it serves HTML reports over HTTP (useful when your IDE doesn't have a built-in web server) and it runs an [MCP server](#mcp-server) that lets an AI agent read your test results.
 
 ## Setup
 
 Copy the wrapper script from the [Kensa repository](https://github.com/kensa-dev/kensa/tree/master/cli/wrappers) into your project root:
 
-- **macOS / Linux** — `kensa` (shell script)
-- **Windows** — `kensa.bat`
+- **macOS / Linux**: `kensa` (shell script)
+- **Windows**: `kensa.bat`
 
 The wrapper downloads the binary for your OS and architecture from GitHub releases and keeps it up to date. Commit it to your repository; the binary itself lives in `.kensa/bin/` next to the wrapper and can be gitignored. The shell wrapper follows symlinks to itself, so the install stays beside the real script. Set `KENSA_HOME` to put it somewhere else.
 
@@ -40,8 +40,8 @@ Everything the wrapper prints goes to stderr, so it is safe in front of `kensa m
 
 ```bash
 kensa --dir build/kensa-output           # single bundle
-kensa --dir build/kensa-site             # site mode — full aggregated site
-kensa --dir build/kensa-site/sources/uiTest   # site mode — one source bundle
+kensa --dir build/kensa-site             # site mode: full aggregated site
+kensa --dir build/kensa-site/sources/uiTest   # site mode: one source bundle
 ```
 
 The CLI accepts any of three layouts:
@@ -74,7 +74,7 @@ kensa my-tests
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--dir <path>` | — | Directory to serve (overrides config) |
+| `--dir <path>` | n/a | Directory to serve (overrides config) |
 | `--port <n>` | `8080` | Port to listen on |
 | `--open` | `true` | Auto-open browser on start |
 
@@ -92,7 +92,7 @@ For a full-site directory or single-bundle output the on-disk shell takes preced
 
 `kensa mcp` runs a [Model Context Protocol](https://modelcontextprotocol.io) server that gives an AI agent structured access to your test results. Instead of the agent grepping a stack trace out of a log, it asks which tests failed and gets back the Given/When/Then sentence Kensa parsed from your test source.
 
-This is not a network service. The agent starts `kensa mcp` as a child process and talks JSON-RPC to it over stdin and stdout — there is no port, no URL, and no authentication, because the trust boundary is process spawn. Nothing leaves your machine.
+This is not a network service. The agent starts `kensa mcp` as a child process and talks JSON-RPC to it over stdin and stdout. There is no port, no URL, and no authentication, because the trust boundary is process spawn. Nothing leaves your machine.
 
 :::note
 This complements the [Kensa agent skill](./agent-skills.md). The skill teaches an agent how to *write* idiomatic Kensa tests; the MCP server lets it *read* the results of running them.
@@ -110,7 +110,7 @@ That points at the wrapper script, so the binary stays up to date (or pinned, if
 
 The wrapper installs the binary beside itself, so it can also live outside the project, for example registered once at user scope as `~/.kensa/kensa mcp` (a wrapper already inside a `.kensa` directory installs into that directory rather than nesting another). The server still reads `.kensa-properties` from the working directory it is started in.
 
-Other MCP clients take the same command (`./kensa mcp`) in whatever form their config expects — typically a `command` and `args` pair.
+Other MCP clients take the same command (`./kensa mcp`) in whatever form their config expects, typically a `command` and `args` pair.
 
 :::caution
 If you wrap the CLI in a script of your own, keep its diagnostics on **stderr**. Stdout carries the JSON-RPC stream, and a single stray line of output on it breaks the session.
@@ -134,7 +134,7 @@ Nine tools read a completed test run:
 
 When the question is about the run rather than a failure (how long, how many, what was slow), `suite_summary` answers it in one call. The triage path is `list_failures`, then `failure_evidence` on the class, then `captured_interactions` on the method if the message alone does not explain it. After the fix, re-run, `await_results`, and `list_failures` once more to confirm the whole bundle is clean rather than just the class you re-ran.
 
-One tool reads your sources: `style_profile` catalogues how the project writes Kensa tests — framework, fixture containers, MatcherFields, stub helpers, conventions, and a representative test — so an agent proposing a fix writes it in your idiom rather than generic Kotlin. It scans both Kotlin and Java by pattern-matching, without compiling, so treat it as a strong hint rather than ground truth. It is the only tool that writes anything: a cache at `.kensa/style-profile.json`, which you should gitignore.
+One tool reads your sources. `style_profile` catalogues how the project writes Kensa tests: framework, fixture containers, MatcherFields, stub helpers, conventions, and a representative test, so an agent proposing a fix writes it in your idiom rather than generic Kotlin. It scans both Kotlin and Java by pattern-matching, without compiling, so treat it as a strong hint rather than ground truth. It is the only tool that writes anything: a cache at `.kensa/style-profile.json`, which you should gitignore.
 
 Two tools deal with the run itself:
 
@@ -167,7 +167,7 @@ Every bundle tool takes an optional `bundle_dir`, which accepts the same things 
 | Value | Resolves to |
 |---|---|
 | omitted | The sole entry in `.kensa-properties`. If several are configured, the error names them. |
-| a name from `.kensa-properties` | That entry's directory — the same names `kensa <name>` serves. |
+| a name from `.kensa-properties` | That entry's directory, the same names `kensa <name>` serves. |
 | `build/kensa-output` | A single bundle. |
 | `build/kensa-site` | A [site-mode](./build-plugins/site-mode.md) root: **all** of its sources. |
 | `build/kensa-site/sources/uiTest` | One source of a site, which is a complete bundle in its own right. |
@@ -187,7 +187,7 @@ The protocol is newline-delimited JSON, so you can drive it by hand. The server 
   '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'; sleep 1; } | ./kensa mcp
 ```
 
-A plain `printf ... | ./kensa mcp` prints nothing — stdin closes immediately and the server exits before it can reply. Real clients hold the pipe open for the life of the session, so this only bites when probing by hand.
+A plain `printf ... | ./kensa mcp` prints nothing: stdin closes immediately and the server exits before it can reply. Real clients hold the pipe open for the life of the session, so this only bites when probing by hand.
 
 Replies carry the `id` of the request they answer and may arrive out of order, since the server handles calls concurrently.
 

@@ -2,7 +2,7 @@
 title: Controlling Test Report Wording with Hints
 sidebar_label: Sentence Hints
 sidebar_position: 7
-description: Reference for Kensa's comment directives — ReplaceSentence and Ignore hints, and /// statement notes.
+description: "Reference for Kensa's comment directives: ReplaceSentence and Ignore hints, and /// statement notes."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -18,7 +18,7 @@ A specially-formatted source comment placed immediately before a test statement 
 
 :::warning[Last resort only]
 
-`ReplaceSentence` is an escape hatch, not the intended way to write Kensa tests. Kensa's core value is that the test **source code** is the specification — the sentence is derived directly from the method names and structure you write. Reaching for `ReplaceSentence` pushes you back toward Cucumber-style comment-driven specs, which is explicitly not the direction Kensa is going.
+`ReplaceSentence` is an escape hatch, not the intended way to write Kensa tests. Kensa's core value is that the test **source code** is the specification. The sentence is derived directly from the method names and structure you write. Reaching for `ReplaceSentence` pushes you back toward Cucumber-style comment-driven specs, which is explicitly not the direction Kensa is going.
 
 Before using it, try:
 
@@ -26,7 +26,7 @@ Before using it, try:
 - Adding `@RenderedValue` to capture the relevant value
 - Using `@ExpandableSentence` to inline an action's body
 
-Use `ReplaceSentence` only when the source structure genuinely cannot yield the sentence you need.
+Use `ReplaceSentence` only when the source structure cannot yield the sentence you need.
 
 :::
 
@@ -111,7 +111,7 @@ then {}
 
 ## `/*+ Ignore */`
 
-Excludes the following line(s) of a rendered body from the report — useful inside an [`@ExpandableSentence`](./annotations#expandablesentence) body when one line is plumbing that would add noise to the sentence. `/*+ Ignore: N */` skips the next N lines; the bare form skips one. Works in both Kotlin and Java test sources.
+Excludes the following line(s) of a rendered body from the report, useful inside an [`@ExpandableSentence`](./annotations#expandablesentence) body when one line is plumbing that would add noise to the sentence. `/*+ Ignore: N */` skips the next N lines; the bare form skips one. Works in both Kotlin and Java test sources.
 
 ```kotlin
 @ExpandableSentence
@@ -128,16 +128,16 @@ The `anIgnoredMatcher()` line is omitted from the rendered sentence; the rest of
 
 ---
 
-## Statement notes — `///`
+## Statement notes: `///`
 
-A `///` comment attaches a **note** to a statement — rendered in the report as an expandable annotation on that sentence rather than replacing it. Use notes for the *why* behind a step: context a reader needs that isn't part of the behaviour itself. Works in both Kotlin and Java test sources.
+A `///` comment attaches a **note** to a statement, rendered in the report as an expandable annotation on that sentence rather than replacing it. Use notes for the *why* behind a step: context a reader needs that isn't part of the behaviour itself. Works in both Kotlin and Java test sources.
 
 Place the note on the line(s) immediately before the statement:
 
 ```kotlin
 @Test
 fun canDeclineLoanWhenApplicantHasPoorCreditScore() {
-    /// Credit score below the minimum threshold — the portal must decline
+    /// Credit score below the minimum threshold, so the portal must decline
     /// without proceeding to fraud screening
     given(anApplicantWithPoorCredit())
 

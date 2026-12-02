@@ -13,12 +13,12 @@ Kensa's public API is organised around a few core concepts. Start here, then div
 
 | Concept | What it does |
 |---------|-------------|
-| [Configuration](./configuration) | Global setup — output directory, issue tracker URL, custom renderers, and more |
+| [Configuration](./configuration) | Global setup: output directory, issue tracker URL, custom renderers, and more |
 | [Fixtures](./fixtures) | Type-safe, lazily-created test data shared across `given`, `whenever`, and `then` |
 | [Factory Fixtures](./factory-fixtures) | Parameterised `@Fixture` factory functions rewritten by the compiler plugin |
 | [Captured Outputs](./outputs) | Store and retrieve values produced during the action under test |
-| [Annotations](./annotations) | Control what appears in the HTML report — rendered values, notes, issues, and more |
-| [Async Assertions](./async-assertions) | `thenEventually` / `thenContinually` — polling assertions for asynchronous behaviour |
+| [Annotations](./annotations) | Control what appears in the HTML report: rendered values, notes, issues, and more |
+| [Async Assertions](./async-assertions) | `thenEventually` / `thenContinually`: polling assertions for asynchronous behaviour |
 | [Attachments](./attachments) | Attach arbitrary typed values to a test invocation for custom tabs |
 | [Setup Steps](./setup-steps) | Reusable, named test setup with the givens/actions/verify triple and the imperative `setup(scope)` API |
 | [Sentence Hints](./sentence-hints) | Comment-based hints that reshape how a statement renders in the report |
@@ -41,10 +41,10 @@ Every framework integration exposes the same setup/action DSL via its `KensaTest
 
 | Framework | Artifact | Registration |
 |-----------|----------|-------------|
-| JUnit 5 | `kensa-framework-junit5` | Implement the `dev.kensa.junit.KensaTest` interface — extension and lifecycle listener register automatically |
+| JUnit 5 | `kensa-framework-junit5` | Implement the `dev.kensa.junit.KensaTest` interface. Extension and lifecycle listener register automatically |
 | JUnit 6 | `kensa-framework-junit6` | As JUnit 5 |
 | Kotest | `kensa-framework-kotest` | Extend the `dev.kensa.kotest.KensaTest` base class; add `KensaKotestListener` in `ProjectConfig` |
-| TestNG | `kensa-framework-testng` | Implement the `dev.kensa.testng.KensaTest` interface — listener auto-discovered via ServiceLoader |
+| TestNG | `kensa-framework-testng` | Implement the `dev.kensa.testng.KensaTest` interface. Listener auto-discovered via ServiceLoader |
 
 ## Assertion Library Mixins
 

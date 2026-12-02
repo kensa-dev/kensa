@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 # Captured Outputs
 
-`CapturedOutputs` is a thread-safe store for values produced during the `whenever` step — HTTP responses, returned objects, database query results, etc. Stored values are available in `then` for assertions and appear in the **Captured Outputs** tab of the HTML report.
+`CapturedOutputs` is a thread-safe store for values produced during the `whenever` step: HTTP responses, returned objects, database query results, etc. Stored values are available in `then` for assertions and appear in the **Captured Outputs** tab of the HTML report.
 
 ---
 
@@ -66,7 +66,7 @@ void paymentIsAccepted() {
 
 ## String Keys
 
-For quick, untyped access — useful when the value type is obvious from context:
+For quick, untyped access, useful when the value type is obvious from context:
 
 <Tabs groupId="lang">
 <TabItem value="kotlin" label="Kotlin">

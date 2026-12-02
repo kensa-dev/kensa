@@ -2,7 +2,7 @@
 title: Stability and Compatibility
 sidebar_label: Stability and Compatibility
 sidebar_position: 98
-description: What Kensa promises from 1.0 onwards - the semver-governed stable surface, the internal implementation, the two opt-in markers, and how Kotlin and JDK requirements are handled.
+description: What Kensa promises from 1.0 onwards, covering the semver-governed stable surface, the internal implementation, the two opt-in markers, and how Kotlin and JDK requirements are handled.
 ---
 
 # Stability and Compatibility
@@ -11,9 +11,9 @@ From 1.0.0 Kensa follows [Semantic Versioning](https://semver.org/) for its stab
 
 ## What the version number means
 
-- **MAJOR** - a source-incompatible change to the stable surface.
-- **MINOR** - backwards-compatible additions to the stable surface.
-- **PATCH** - backwards-compatible fixes.
+- **MAJOR**: a source-incompatible change to the stable surface.
+- **MINOR**: backwards-compatible additions to the stable surface.
+- **PATCH**: backwards-compatible fixes.
 
 The promise applies to the stable surface only. Anything marked `internal`, `@KensaInternalApi` or `@KensaExperimental` may change in any release, including a patch.
 

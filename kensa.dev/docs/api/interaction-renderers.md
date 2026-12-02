@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 # Interaction Renderers
 
-When Kensa records interactions between actors it needs to know how to display the exchanged values in the **Captured Interactions** tab and in sequence diagrams. For types it doesn't recognise — HTTP responses, domain objects, binary payloads — you provide an `InteractionRenderer<T>`.
+When Kensa records interactions between actors it needs to know how to display the exchanged values in the **Captured Interactions** tab and in sequence diagrams. For types it doesn't recognise (HTTP responses, domain objects, binary payloads), you provide an `InteractionRenderer<T>`.
 
 ---
 
@@ -25,7 +25,7 @@ interface InteractionRenderer<T> {
 
 | Method | Purpose |
 |--------|---------|
-| `render` | Returns the body content of the interaction — what appears in the main panel |
+| `render` | Returns the body content of the interaction, which is what appears in the main panel |
 | `renderAttributes` | Returns supplementary key/value groups shown alongside the interaction (e.g. status code, headers) |
 
 ### `RenderedInteraction`
@@ -42,11 +42,11 @@ data class RenderedInteraction(val name: String, val value: String, val language
 data class RenderedAttributes(val name: String, val attributes: Set<NamedValue>)
 ```
 
-Each `RenderedAttributes` groups a set of `NamedValue(name, value)` pairs under a heading. You can return multiple groups — one for status, one for headers, etc.
+Each `RenderedAttributes` groups a set of `NamedValue(name, value)` pairs under a heading. You can return multiple groups: one for status, one for headers, etc.
 
 ---
 
-## Example — HTTP Response Renderer
+## Example: HTTP Response Renderer
 
 The following renderer is taken from the [adoptabot example](https://github.com/kensa-dev/kensa/tree/master/examples/adoptabot). It formats the response body as pretty-printed JSON and exposes the HTTP status code and headers as separate attribute groups.
 
@@ -119,14 +119,14 @@ Register the renderer during Kensa configuration, mapping it to the type it hand
 <TabItem value="kotlin" label="Kotlin">
 
 ```kotlin
-// DSL style — type is inferred from the renderer
+// DSL style: type is inferred from the renderer
 Kensa.konfigure {
     withRenderers {
         interactionRenderer(ResponseRenderer)
     }
 }
 
-// Builder style — type is explicit
+// Builder style: type is explicit
 Kensa.configure()
     .withInteractionRenderer(Response::class, ResponseRenderer)
 ```
@@ -148,10 +148,10 @@ Configuration is typically placed in a test base class, a JUnit 5 `@BeforeAll`, 
 
 ## The `Attributes` Parameter
 
-`render` receives an `Attributes` map alongside the value. This carries interaction metadata set by Kensa at record time — including the interaction group and arrow style for the sequence diagram. You can read values from it if your renderer needs to vary output based on context, but most renderers ignore it and focus solely on the value.
+`render` receives an `Attributes` map alongside the value. This carries interaction metadata set by Kensa at record time, including the interaction group and arrow style for the sequence diagram. You can read values from it if your renderer needs to vary output based on context, but most renderers ignore it and focus solely on the value.
 
 ```kotlin
-// Reading an attribute — rarely needed in practice
+// Reading an attribute: rarely needed in practice
 val group: String? = attributes.group
 val arrowStyle: ArrowStyle = attributes.arrowStyle
 ```
@@ -173,7 +173,7 @@ val arrowStyle: ArrowStyle = attributes.arrowStyle
 |-----------|------|-------------|
 | `name` | `String` | Label for this content block |
 | `value` | `String` | The content to display |
-| `language` | `Language` | Syntax highlighting hint — `Json`, `Xml`, or `PlainText` (default) |
+| `language` | `Language` | Syntax highlighting hint: `Json`, `Xml`, or `PlainText` (default) |
 
 ### `RenderedAttributes`
 

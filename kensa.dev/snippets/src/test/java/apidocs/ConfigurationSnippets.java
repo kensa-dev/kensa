@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/configuration.md — Java tabs
+// Snippet source for kensa.dev/docs/api/configuration.md: Java tabs
 package apidocs;
 
 import dev.kensa.Kensa;

@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/field-assertion-dsl/xml.mdx and json.mdx — key API shapes
+// Snippet source for kensa.dev/docs/field-assertion-dsl/xml.mdx and json.mdx: key API shapes
 package apidocs
 
 import dev.kensa.kotest.testsupport.field.matching

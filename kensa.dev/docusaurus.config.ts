@@ -3,6 +3,8 @@ import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import versionPlaceholders from './src/remark/versionPlaceholders';
+import { kensaLight } from './src/prism/kensaLight';
 
 const kensaVersion = readFileSync(resolve(__dirname, '../version.txt'), 'utf8').trim();
 // The current build-plugin release is the first row of the Gradle plugin's compatibility
@@ -67,6 +69,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
+          remarkPlugins: [[versionPlaceholders, { kensaVersion, kensaPluginVersion }]],
           // Custom `:::experimental` admonition, rendered by src/theme/Admonition/Types.tsx.
           // extendDefaults keeps note/tip/info/warning/danger.
           admonitions: {
@@ -86,9 +89,9 @@ const config: Config = {
         },
         blog: {
           // Drives the /blog listing <title>; the default is a bare "Blog".
-          blogTitle: 'Kensa Blog — BDD & Testing for the JVM',
+          blogTitle: 'Kensa Blog: BDD & Testing for the JVM',
           // Drives the /blog listing meta description; the default is empty.
-          blogDescription: 'Writing readable Given-When-Then tests for Kotlin and Java — BDD without Gherkin, feature files or step definitions.',
+          blogDescription: 'Writing readable Given-When-Then tests for Kotlin and Java: BDD without Gherkin, feature files or step definitions.',
           showReadingTime: true,
           blogSidebarTitle: 'All posts',
           blogSidebarCount: 'ALL',
@@ -116,7 +119,7 @@ const config: Config = {
       {
         redirects: [
           // Bare top-level paths external links/search engines have indexed
-          // without the /docs prefix — point them at the real doc routes.
+          // without the /docs prefix, so point them at the real doc routes.
           {from: '/build-plugins', to: '/docs/category/build-plugins'},
           {from: '/docs', to: '/docs/intro'},
         ],
@@ -156,7 +159,7 @@ const config: Config = {
         },
         {
           href: `https://github.com/kensa-dev/kensa/releases/tag/${kensaVersion}`,
-          label: `v${kensaVersion}`,
+          label: `Release ${kensaVersion}`,
           position: 'right',
         },
         { type: 'docsVersionDropdown', position: 'right' },
@@ -198,10 +201,10 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Kensa is Apache 2.0, built by Paul Brooks. Questions and ideas go to <a href="https://github.com/kensa-dev/kensa/discussions">GitHub Discussions</a>.<br/>© ${new Date().getFullYear()} Kensa — BDD Testing for Kotlin &amp; Java<span class="footer__company">Seru Systems Limited, registered in England and Wales, no. 04819260. Registered office: 71-75 Shelton Street, Covent Garden, London WC2H 9JQ.</span>`,
+      copyright: `Kensa is Apache 2.0, built by Paul Brooks. Questions and ideas go to <a href="https://github.com/kensa-dev/kensa/discussions">GitHub Discussions</a>.<br/>© ${new Date().getFullYear()} Kensa: BDD Testing for Kotlin &amp; Java<span class="footer__company">Seru Systems Limited, registered in England and Wales, no. 04819260. Registered office: 71-75 Shelton Street, Covent Garden, London WC2H 9JQ.</span>`,
     },
     prism: {
-      theme: prismThemes.oneLight,
+      theme: kensaLight,
       darkTheme: prismThemes.dracula,
         additionalLanguages: ['java'],
       },

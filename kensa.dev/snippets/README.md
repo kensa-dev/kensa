@@ -1,7 +1,7 @@
 # Docs snippets
 
 Source for the code examples on [kensa.dev](https://kensa.dev). One file per docs
-page (see the header comment in each file). Compiled — never run — as the
+page (see the header comment in each file). Compiled, never run, as the
 `:doc-snippets` module of the main Gradle build, so an API change that breaks a
 documented example fails `./gradlew check`.
 

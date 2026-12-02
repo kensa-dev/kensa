@@ -46,7 +46,7 @@ class KotlinChainAndInteractionsTest : KensaTest, WithKotest {
         // configure your underwriting stub here
     }
 
-    // §5 — Record Interactions
+    // §5: Record Interactions
     private fun theLoanServiceProcessesTheApplication() = Action<ActionContext> { ctx ->
         ctx.interactions.capture(
             from(Client).to(LoanProcessor).with("process(${applicant.name})", "Loan Request")

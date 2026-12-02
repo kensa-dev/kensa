@@ -68,7 +68,7 @@ then(theMessage(), shouldBe("your id is $trackingId"))
 
 ### `@ExpandableRenderedValue`
 
-Renders **only the return value** of the annotated method or property — the body is hidden. Use it when many fields need verification but they are not individually meaningful as named matchers; the data itself is the unit of meaning. The method may also perform comparison work; only the return value reaches the report.
+Renders **only the return value** of the annotated method or property. The body is hidden. Use it when many fields need verification but they are not individually meaningful as named matchers; the data itself is the unit of meaning. The method may also perform comparison work; only the return value reaches the report.
 
 When a field *is* domain-important on its own, prefer a named matcher (see [Writing Fluent Tests](../writing-fluent-tests)).
 
@@ -85,7 +85,7 @@ When a field *is* domain-important on its own, prefer a named matcher (see [Writ
 
 #### Default style
 
-Renders the return value via its registered value renderer. If the value is iterable, the renderer is invoked on each item and items appear as a flat list in the report. Use this when the items are meaningful values on their own — enum states, identifiers, or labels — and you want each one visible without a table:
+Renders the return value via its registered value renderer. If the value is iterable, the renderer is invoked on each item and items appear as a flat list in the report. Use this when the items are meaningful values on their own (enum states, identifiers, or labels), and you want each one visible without a table:
 
 <Tabs groupId="lang">
 <TabItem value="kotlin" label="Kotlin">
@@ -189,7 +189,7 @@ The report shows a two-column table headed "Field / Expected". The test body sta
 
 | Situation | Use |
 |---|---|
-| Field is domain-important on its own | Named matcher — `aPostCode of value` |
+| Field is domain-important on its own | Named matcher: `aPostCode of value` |
 | Many fields; collection is the unit of meaning; items are meaningful values | `@ExpandableRenderedValue` (Default) |
 | Many fields; want a labelled table of field name to expected value | `@ExpandableRenderedValue(renderAs = Tabular)` |
 
@@ -225,7 +225,7 @@ private final PaymentRequest paymentRequest = new PaymentRequest(amount, currenc
 
 #### On a test-method parameter, with a chained member access
 
-`@RenderedValueContainer` also applies to a test-method parameter, e.g. one supplied by `@ParameterizedTest`. Members of the container class annotated with `@RenderedValue` render as resolved values wherever they're referenced through the container in the sentence. Bare-name resolution inside a `with(container) { }` body is a field-container feature only; a parameter container supports a prefixed chain (`container.member`, `container.member.path`), which may itself be followed by a call taking arguments (`container.member.sends(request)`) — the prefix renders as the resolved value and the call parses as ordinary sentence words. In Java, only the chain-followed-by-call shape is supported; a bare chain with no trailing call (e.g. `sendIt(useCase.stub)`) renders as words.
+`@RenderedValueContainer` also applies to a test-method parameter, e.g. one supplied by `@ParameterizedTest`. Members of the container class annotated with `@RenderedValue` render as resolved values wherever they're referenced through the container in the sentence. Bare-name resolution inside a `with(container) { }` body is a field-container feature only; a parameter container supports a prefixed chain (`container.member`, `container.member.path`), which may itself be followed by a call taking arguments (`container.member.sends(request)`). The prefix renders as the resolved value and the call parses as ordinary sentence words. In Java, only the chain-followed-by-call shape is supported; a bare chain with no trailing call (e.g. `sendIt(useCase.stub)`) renders as words.
 
 <Tabs groupId="lang">
 <TabItem value="kotlin" label="Kotlin">
@@ -275,13 +275,13 @@ The rendered sentence is:
 
 > When fastweb sends a check session request …
 
-`useCase.stub` resolves to the `WholesalerStub` instance; its display value comes from a registered `ValueRenderer<WholesalerStub>` (see [`withValueRenderer`](./configuration.md)) or, absent one, its `toString()` — `"fastweb"` above. `sends(aCheckSessionRequest { ... })` is not part of the container chain, so it parses as ordinary sentence words.
+`useCase.stub` resolves to the `WholesalerStub` instance; its display value comes from a registered `ValueRenderer<WholesalerStub>` (see [`withValueRenderer`](./configuration.md)) or, absent one, its `toString()`, `"fastweb"` above. `sends(aCheckSessionRequest { ... })` is not part of the container chain, so it parses as ordinary sentence words.
 
 ---
 
 ### `@RenderedValueWithHint`
 
-Adds a technical hint (e.g., a JSON path or XPath expression) alongside a rendered value. Repeatable — multiple hints can be applied to the same target.
+Adds a technical hint (e.g., a JSON path or XPath expression) alongside a rendered value. Repeatable: multiple hints can be applied to the same target.
 
 Resolution is hierarchy-aware: a directive declared for a supertype (class or interface) applies to every subtype, unless a more specific directive is also declared. This means a single annotation on a sealed parent or common interface covers its whole hierarchy.
 
@@ -289,7 +289,7 @@ Resolution is hierarchy-aware: a directive declared for a supertype (class or in
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `type` | `KClass<*>` | — | The type this hint applies to. Matches the exact type and all subtypes; the most specific declared type wins. |
+| `type` | `KClass<*>` | n/a | The type this hint applies to. Matches the exact type and all subtypes; the most specific declared type wins. |
 | `valueStrategy` | `RenderedValueStrategy` | `UseIdentifierName` | How to extract the display value |
 | `valueParam` | `String` | `""` | Property/method name when strategy requires it |
 | `hintStrategy` | `RenderedHintStrategy` | `NoHint` | How to extract the hint |
@@ -369,9 +369,9 @@ Attaches a note to a test class. Rendered as a styled card above the test list i
 | `[label](#ClassName.methodName)` | Navigate to that suite and expand the named method |
 
 **Internal link resolution:**
-- `#methodName` — matches a test method by name within the current suite
-- `#ClassName` — matches by simple class name (e.g., `#AdoptionServiceTest` matches `dev.kensa.example.AdoptionServiceTest`)
-- `#ClassName.methodName` — combines both: navigate to suite, then expand method
+- `#methodName`: matches a test method by name within the current suite
+- `#ClassName`: matches by simple class name (e.g., `#AdoptionServiceTest` matches `dev.kensa.example.AdoptionServiceTest`)
+- `#ClassName.methodName`: combines both (navigate to suite, then expand method)
 
 **Simple example:**
 
@@ -379,7 +379,7 @@ Attaches a note to a test class. Rendered as a styled card above the test list i
 <TabItem value="kotlin" label="Kotlin">
 
 ```kotlin
-@Notes("Payment gateway uses idempotency keys — retries with the same key are safe.")
+@Notes("Payment gateway uses idempotency keys, so retries with the same key are safe.")
 class PaymentTest : KensaTest, WithKotest { ... }
 ```
 
@@ -387,7 +387,7 @@ class PaymentTest : KensaTest, WithKotest { ... }
 <TabItem value="java" label="Java">
 
 ```java
-@Notes("Payment gateway uses idempotency keys — retries with the same key are safe.")
+@Notes("Payment gateway uses idempotency keys, so retries with the same key are safe.")
 class PaymentTest implements KensaTest, WithAssertJ { ... }
 ```
 
@@ -403,7 +403,7 @@ Kotlin annotation values must be compile-time constants, so `.trimIndent()` cann
 
 ```kotlin
 @Notes("""
-**Payment gateway** uses *idempotency keys* — retries with the same key are __safe__.
+**Payment gateway** uses *idempotency keys*, so retries with the same key are __safe__.
 See [Stripe docs](https://stripe.com/docs/idempotency) for details.
 
 ~~Direct refunds are no longer supported.~~ Use the [refund flow](#processRefund) instead.
@@ -419,7 +419,7 @@ Java 15+ text blocks preserve newlines and allow `trimIndent()`-style indentatio
 
 ```java
 @Notes("""
-    **Payment gateway** uses *idempotency keys* — retries with the same key are __safe__.
+    **Payment gateway** uses *idempotency keys*, so retries with the same key are __safe__.
     See [Stripe docs](https://stripe.com/docs/idempotency) for details.
 
     ~~Direct refunds are no longer supported.~~ Use the [refund flow](#processRefund) instead.
@@ -470,7 +470,7 @@ private final String transactionId = "txn-abc-123";
 
 Links a test or class to one or more issue tracker tickets. Kensa appends the key to the URL configured via [`issueTrackerUrl`](./configuration#issue-tracker).
 
-**Targets:** `CLASS`, `FUNCTION`, `ANNOTATION_CLASS` — pass multiple ids in one annotation (`vararg`)
+**Targets:** `CLASS`, `FUNCTION`, `ANNOTATION_CLASS`. Pass multiple ids in one annotation (`vararg`)
 
 <Tabs groupId="lang">
 <TabItem value="kotlin" label="Kotlin">
@@ -576,15 +576,15 @@ class PaymentTest implements KensaTest, WithAssertJ { ... }
 
 #### Requirements for a referenced class or object
 
-For Kensa to discover and render values from a referenced class/object — for example a shared `object` holding `@RenderedValue` or `@ExpandableSentence` functions — **all** of the following must hold:
+For Kensa to discover and render values from a referenced class/object (for example a shared `object` holding `@RenderedValue` or `@ExpandableSentence` functions), **all** of the following must hold:
 
-1. **Referenced or inherited.** The class/object is listed in `@Sources(...)` on the test, **or** is a superclass/interface of the test (those are followed automatically — you only need `@Sources` for classes outside the test's own type hierarchy).
-2. **In its own source file, named after the class.** Kensa locates a class's source from its fully-qualified name (`com/example/PaymentSteps.kt`). A declaration that **shares a file with a differently-named class** — e.g. a helper `object` declared inside your test's `.kt` file — cannot be located and is silently skipped. Put shared helpers in their own file (`PaymentSteps.kt`).
-3. **Within a configured source location.** The file must live under one of your [`sourceLocations`](./configuration.md) roots — Kensa only parses the source roots you configure.
-4. **Instrumented by the Kensa compiler plugin.** Value capture for `@RenderedValue`/`@ExpandableSentence` is performed by the compiler plugin, so the class/object must be in a source set the plugin is applied to. If you customise the plugin's source-set/directory list, ensure it includes the helper's directory — otherwise the value is never captured.
+1. **Referenced or inherited.** The class/object is listed in `@Sources(...)` on the test, **or** is a superclass/interface of the test (those are followed automatically, so you only need `@Sources` for classes outside the test's own type hierarchy).
+2. **In its own source file, named after the class.** Kensa locates a class's source from its fully-qualified name (`com/example/PaymentSteps.kt`). A declaration that **shares a file with a differently-named class** (e.g. a helper `object` declared inside your test's `.kt` file) cannot be located and is silently skipped. Put shared helpers in their own file (`PaymentSteps.kt`).
+3. **Within a configured source location.** The file must live under one of your [`sourceLocations`](./configuration.md) roots. Kensa only parses the source roots you configure.
+4. **Instrumented by the Kensa compiler plugin.** Value capture for `@RenderedValue`/`@ExpandableSentence` is performed by the compiler plugin, so the class/object must be in a source set the plugin is applied to. If you customise the plugin's source-set/directory list, ensure it includes the helper's directory, otherwise the value is never captured.
 
 :::tip Diagnosing a missing requirement
-If a `@RenderedValue` function from a referenced class renders as the **literal call text** (the de-camel-cased function name) instead of its value, one of the above is usually unmet — most commonly the helper shares a file with a differently-named class (requirement 2), or `@Sources` was not added at all (requirement 1).
+If a `@RenderedValue` function from a referenced class renders as the **literal call text** (the de-camel-cased function name) instead of its value, one of the above is usually unmet, most commonly the helper shares a file with a differently-named class (requirement 2), or `@Sources` was not added at all (requirement 1).
 :::
 
 #### Members read from a source
@@ -609,7 +609,7 @@ Members are looked up by name, once per test class, across everything the class 
 Until a name can be resolved against the object it is used on, give each test class exactly one of them:
 
 - List no such object on a shared base class; whatever it lists wins.
-- List on each concrete test class the object its sentences actually use, including those inside an `@ExpandableSentence` function written `with(OrderFields.V1) { ... }`.
+- List on each concrete test class the object its sentences use, including those inside an `@ExpandableSentence` function written `with(OrderFields.V1) { ... }`.
 - A test class whose sentences use both objects cannot be made right this way.
 :::
 
@@ -673,7 +673,7 @@ void orderIsFulfilledViaWarehouse() { ... }
 </TabItem>
 </Tabs>
 
-**`SetupStrategy` values:** `Grouped`, `Ungrouped`, `Ignored` — see [Configuration](./configuration#report-layout) for details.
+**`SetupStrategy` values:** `Grouped`, `Ungrouped`, `Ignored`. See [Configuration](./configuration#report-layout) for details.
 
 ---
 
@@ -687,7 +687,7 @@ Marked `@KensaExperimental`: it may change or be removed in any 1.x release. See
 
 ### `@OrgFlow`
 
-Marks a test as the canonical slice of a named org-wide business flow. One tag per test — the test-to-flow relationship is 1:1.
+Marks a test as the canonical slice of a named org-wide business flow. One tag per test, so the test-to-flow relationship is 1:1.
 
 **Targets:** `FUNCTION`
 
@@ -752,6 +752,6 @@ The seam is written to the results JSON on the interaction as `id`, `name`, `own
 
 | Annotation | Page |
 |---|---|
-| `@KensaTab` | [Log Tabs](./log-tabs#wiring-the-tab) — custom report tabs |
-| `@Fixture` | [Factory Fixtures](./factory-fixtures) — parameterised fixture factory functions |
-| `@RenderedValueWithHint` | [Field Assertion DSL — Report Rendering](../field-assertion-dsl/report-rendering) |
+| `@KensaTab` | [Log Tabs](./log-tabs#wiring-the-tab): custom report tabs |
+| `@Fixture` | [Factory Fixtures](./factory-fixtures): parameterised fixture factory functions |
+| `@RenderedValueWithHint` | [Field Assertion DSL: Report Rendering](../field-assertion-dsl/report-rendering) |

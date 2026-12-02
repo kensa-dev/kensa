@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/configuration.md — Java sequence-diagram configuration
+// Snippet source for kensa.dev/docs/api/configuration.md: Java sequence-diagram configuration
 package apidocs;
 
 import dev.kensa.Configuration;

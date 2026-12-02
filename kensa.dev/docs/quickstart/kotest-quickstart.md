@@ -1,13 +1,13 @@
 ---
-title: BDD Testing in Kotlin with Kotest — Quickstart
-sidebar_label: Quickstart — Kotest
+title: "BDD Testing in Kotlin with Kotest: Quickstart"
+sidebar_label: "Quickstart: Kotest"
 sidebar_position: 3
 description: Step-by-step guide to adding Kensa to a Kotlin project with Kotest, writing your first Given-When-Then test, and viewing the generated HTML report.
 ---
 
-# Quickstart — Kotest
+# Quickstart: Kotest
 
-This guide walks through setting up Kensa with Kotest and writing your first test. The Given–When–Then DSL is identical to the JUnit and TestNG variants — only the dependency, the base class, and the listener registration differ.
+This guide walks through setting up Kensa with Kotest and writing your first test. The Given–When–Then DSL is identical to the JUnit and TestNG variants: only the dependency, the base class, and the listener registration differ.
 
 ## 1. Apply the Kensa Gradle Plugin
 
@@ -26,7 +26,7 @@ The plugin and `kensa-core` version independently, and the plugin enforces a min
 
 ## 2. Add Test Dependencies
 
-`kensa-framework-kotest` declares Kotest as `compileOnly`, so your project supplies the Kotest version — add the Kotest BOM and JUnit Platform runner alongside it:
+`kensa-framework-kotest` declares Kotest as `compileOnly`, so your project supplies the Kotest version. Add the Kotest BOM and JUnit Platform runner alongside it:
 
 ```kotlin title="build.gradle.kts"
 dependencies {
@@ -47,7 +47,7 @@ Find the latest Kensa version on [GitHub releases](https://github.com/kensa-dev/
 
 ## 3. Register the Kensa Listener
 
-Unlike the JUnit and TestNG integrations, the Kotest listener is not discovered automatically — register `KensaKotestListener` in your Kotest `ProjectConfig`:
+Unlike the JUnit and TestNG integrations, the Kotest listener is not discovered automatically. Register `KensaKotestListener` in your Kotest `ProjectConfig`:
 
 ```kotlin title="src/test/kotlin/io/kotest/provided/ProjectConfig.kt"
 package io.kotest.provided
@@ -62,7 +62,7 @@ object ProjectConfig : AbstractProjectConfig() {
 
 ## 4. Write a Test
 
-Extend `KensaTest` (from `dev.kensa.kotest`) and mix in an assertions bridge. `KensaTest` is a base **class** built on Kotest's `AnnotationSpec` style — test methods are annotated with `@Test` (inherited from `AnnotationSpec`), so tests look just like their JUnit counterparts. Other Kotest spec styles (`FunSpec`, `StringSpec`, …) are not supported — Kensa parses named test methods to build report sentences.
+Extend `KensaTest` (from `dev.kensa.kotest`) and mix in an assertions bridge. `KensaTest` is a base **class** built on Kotest's `AnnotationSpec` style: test methods are annotated with `@Test` (inherited from `AnnotationSpec`), so tests look just like their JUnit counterparts. Other Kotest spec styles (`FunSpec`, `StringSpec`, …) are not supported. Kensa parses named test methods to build report sentences.
 
 ```kotlin
 import dev.kensa.Action
@@ -129,11 +129,11 @@ class LoanDecisionTest : KensaTest(), WithKotest {
 | `KensaTest` | Base class (extends Kotest's `AnnotationSpec`) providing the Given–When–Then DSL |
 | `WithKotest` | Adds `then()` / `and()` overloads that accept Kotest matchers |
 | `@RenderedValue` | Field value is captured and shown in the HTML report |
-| `Action<GivensContext>` | Lambda that runs during `given()` — sets up test state |
-| `Action<ActionContext>` | Lambda that runs during `whenever()` — exercises the system |
+| `Action<GivensContext>` | Lambda that runs during `given()`: sets up test state |
+| `Action<ActionContext>` | Lambda that runs during `whenever()`: exercises the system |
 | `StateCollector<T>` | Lambda that returns a value for `then()` to assert against |
 
-For shared, lazily-created test data — reusable across tests and rendered in the report's Fixtures tab — see [Fixtures](../api/fixtures.md).
+For shared, lazily-created test data (reusable across tests and rendered in the report's Fixtures tab), see [Fixtures](../api/fixtures.md).
 
 ## 5. Run & View the Report
 
@@ -159,11 +159,11 @@ kensa --dir build/kensa-output
 
 ## Kotest-specific notes
 
-- **Tags.** Use Kotest's `io.kotest.core.annotation.Tags` at class level — see [Tags](../tags.md) for how they surface in reports.
+- **Tags.** Use Kotest's `io.kotest.core.annotation.Tags` at class level. See [Tags](../tags.md) for how they surface in reports.
 - **Disabled tests.** AnnotationSpec's `@Ignore` marks a test disabled; Kensa records it as a disabled invocation in the report.
 
 ---
 
 ## Other Frameworks
 
-If you're using JUnit, see the [Kotlin Quickstart](kotlin-quickstart) or [Java Quickstart](java-quickstart); for TestNG, see the [TestNG Quickstart](testng-quickstart) — the DSL and assertions are the same. For Maven builds, see the [Maven Quickstart](maven-quickstart).
+If you're using JUnit, see the [Kotlin Quickstart](kotlin-quickstart) or [Java Quickstart](java-quickstart); for TestNG, see the [TestNG Quickstart](testng-quickstart). The DSL and assertions are the same. For Maven builds, see the [Maven Quickstart](maven-quickstart).

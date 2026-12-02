@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 # XML Fields
 
-XML fields implement `MatcherField<Node, R>` and extract values from a W3C DOM `Node` via XPath. No external XML library is required — extraction uses the JDK's `javax.xml.xpath` API.
+XML fields implement `MatcherField<Node, R>` and extract values from a W3C DOM `Node` via XPath. No external XML library is required: extraction uses the JDK's `javax.xml.xpath` API.
 
 <Tabs groupId="matcher-library">
 <TabItem value="kotest" label="Kotest">
@@ -90,7 +90,7 @@ val anAmount = XmlTextField(compileXPath("/order/amount"), "Amount") { it.toBigD
 
 ### `XmlStringField`
 
-Returns the matched node's `textContent` verbatim. Use this when you don't need a transform — it's the closest XML analogue to JSON's `JsonTextField`.
+Returns the matched node's `textContent` verbatim. Use this when you don't need a transform. It's the closest XML analogue to JSON's `JsonTextField`.
 
 ```kotlin
 val status = XmlStringField("/FeasibilityResponse/Status")
@@ -122,14 +122,14 @@ Use with `withListOf` for exact ordered assertions, or `matching(containExactlyI
 </TabItem>
 <TabItem value="hamkrest" label="Hamkrest">
 
-Use with `withListOf` for exact ordered assertions. `withListOf` uses `equalTo(list)` — elements must be in the same order.
+Use with `withListOf` for exact ordered assertions. `withListOf` uses `equalTo(list)`, so elements must be in the same order.
 
 </TabItem>
 </Tabs>
 
 ### `XmlSetField<T>`
 
-Like `XmlListField<T>` but deduplicates results into a `Set<T>`. Use with `withSetOf` — set equality is order-insensitive.
+Like `XmlListField<T>` but deduplicates results into a `Set<T>`. Use with `withSetOf`, as set equality is order-insensitive.
 
 ---
 

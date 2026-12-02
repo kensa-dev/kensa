@@ -2,7 +2,7 @@
 title: Adding Application Logs to Test Reports
 sidebar_label: Log Tabs
 sidebar_position: 8
-description: How to surface external log output — files or Docker container stdout — in a per-invocation report tab, correlated to each test by a tracking identifier.
+description: "How to surface external log output (files or Docker container stdout) in a per-invocation report tab, correlated to each test by a tracking identifier."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 # Log Tabs
 
-A log tab pulls log output from outside the JVM — a file on disk, or the stdout of a Docker container — and shows the slice that belongs to one test invocation. Each block of output is keyed by a correlation identifier (typically the tracking id the test sent into the system under test), so the tab for each invocation shows only the lines for that run.
+A log tab pulls log output from outside the JVM (a file on disk, or the stdout of a Docker container) and shows the slice that belongs to one test invocation. Each block of output is keyed by a correlation identifier (typically the tracking id the test sent into the system under test), so the tab for each invocation shows only the lines for that run.
 
 Log tabs combine three pieces:
 
@@ -30,7 +30,7 @@ The Docker integration (`kensa-docker-logs`) is a `LogQueryService` implementati
 testImplementation("dev.kensa:kensa-docker-logs:<version>")
 ```
 
-The module depends on `kensa-core` and uses the local `docker` CLI on the host running the tests. There is no Docker SDK dependency — `ProcessBuilder` invokes `docker logs` directly.
+The module depends on `kensa-core` and uses the local `docker` CLI on the host running the tests. There is no Docker SDK dependency: `ProcessBuilder` invokes `docker logs` directly.
 
 ---
 
@@ -183,8 +183,8 @@ A block is everything from one delimiter line up to (but not including) the next
 
 The delimiter can be specified two ways:
 
-- **`delimiterLine: String`** — convenience form. The exact string (trimmed) must appear at the start of a line, with optional trailing suffix. Equivalent to `LogPatterns.delimiterPrefix(line)`.
-- **`delimiterPattern: Regex`** — full-line regex. Anchor with `^...$`; use this when blocks are delimited by something structural like an ISO-8601 timestamp.
+- **`delimiterLine: String`**: convenience form. The exact string (trimmed) must appear at the start of a line, with optional trailing suffix. Equivalent to `LogPatterns.delimiterPrefix(line)`.
+- **`delimiterPattern: Regex`**: full-line regex. Anchor with `^...$`; use this when blocks are delimited by something structural like an ISO-8601 timestamp.
 
 ### Pattern helpers
 
@@ -201,7 +201,7 @@ The delimiter can be specified two ways:
 | `timeOnlyTimestamp` | `12:34:56` or `12:34:56.123` |
 | `delimiterPrefix("***")` | Lines starting with `***`, trailing suffix allowed |
 
-Both identifier and delimiter regexes must match against a **whole line** (group 1 of the identifier regex captures the value). When using a timestamp as the delimiter, the timestamp line itself counts as the start of a new block — useful when logs don't have explicit separators.
+Both identifier and delimiter regexes must match against a **whole line** (group 1 of the identifier regex captures the value). When using a timestamp as the delimiter, the timestamp line itself counts as the start of a new block, useful when logs don't have explicit separators.
 
 ---
 
@@ -216,10 +216,10 @@ Both identifier and delimiter regexes must match against a **whole line** (group
 | `renderer` | Use `LogsTabRenderer::class` for log tabs. |
 | `identifierProvider` | Class returning the correlation id for the current invocation. |
 | `sourceId` | Selects which registered `LogQueryService` source to query. Must match the `id` passed to `dockerCli` / `rawFile` / `indexedFile`. |
-| `visibility` | `Always` (default) or `OnlyOnFailure` — useful for keeping passing-test reports lean. A tab `OnlyOnFailure` skips on a passing invocation is still recorded, carrying its `visibility` and no file, so the tab list stays complete even though the report has nothing to show. |
-| `scope` | `PerInvocation` (default) — the only meaningful scope for log tabs. |
+| `visibility` | `Always` (default) or `OnlyOnFailure`, useful for keeping passing-test reports lean. A tab `OnlyOnFailure` skips on a passing invocation is still recorded, carrying its `visibility` and no file, so the tab list stays complete even though the report has nothing to show. |
+| `scope` | `PerInvocation` (default), the only meaningful scope for log tabs. |
 
-`@KensaTab` is `@Repeatable`. Apply multiple annotations to surface one tab per source. A marker interface per source is the recommended pattern — test classes opt in by implementing the interfaces they need.
+`@KensaTab` is `@Repeatable`. Apply multiple annotations to surface one tab per source. A marker interface per source is the recommended pattern: test classes opt in by implementing the interfaces they need.
 
 ### Identifier providers
 
@@ -232,7 +232,7 @@ object TrackingIdProvider : InvocationIdentifierProvider {
 }
 ```
 
-Returning `null` falls back to `queryAll(sourceId)` — the tab will show every block from the source. That is usually too noisy; prefer a stable per-invocation key.
+Returning `null` falls back to `queryAll(sourceId)`, so the tab will show every block from the source. That is usually too noisy; prefer a stable per-invocation key.
 
 ---
 
@@ -265,7 +265,7 @@ konfigure {
 interface WithServiceLogs
 ```
 
-Logs are fetched lazily, on demand, the first time a test for that source queries — `docker logs` runs once per source per test suite (the result is indexed and cached).
+Logs are fetched lazily, on demand, the first time a test for that source queries. `docker logs` runs once per source per test suite (the result is indexed and cached).
 
 ---
 
@@ -285,7 +285,7 @@ compositeLogQueryService {
 }
 ```
 
-`rawFile` ignores the identifier and shows the tail of the file — useful when correlation isn't possible but you still want eyes on recent output. `indexedFile` behaves exactly like `dockerCli`, just reading from a file instead of `docker logs`.
+`rawFile` ignores the identifier and shows the tail of the file, useful when correlation isn't possible but you still want eyes on recent output. `indexedFile` behaves exactly like `dockerCli`, just reading from a file instead of `docker logs`.
 
 You can mix sources of all three types in one registry; each is keyed by its own `sourceId`.
 
@@ -296,7 +296,7 @@ You can mix sources of all three types in one registry; each is keyed by its own
 - **Empty tab on every test.** The identifier provider is returning `null`, or none of the blocks contain a line matching `idPattern`. Inspect the raw `docker logs <container>` output and confirm the pattern captures group 1 from a real line.
 - **Wrong block returned.** Blocks are delimited by `delimiterLine`/`delimiterPattern`, not by the identifier line. If the identifier appears multiple times within one block, the first match wins.
 - **`IllegalStateException: docker logs failed`.** The CLI returned non-zero. Run the same `docker logs <container>` manually to see the underlying error (container name typo, daemon not running, permissions).
-- **Logs missing from later tests.** The Docker query is built lazily and cached for the lifetime of the test suite — log lines emitted after the index is first built are not picked up. If you need a fresh snapshot, restart the suite.
+- **Logs missing from later tests.** The Docker query is built lazily and cached for the lifetime of the test suite, so log lines emitted after the index is first built are not picked up. If you need a fresh snapshot, restart the suite.
 - **Block has no identifier.** Blocks without an id-matching line are silently dropped from the per-test view but are still returned by `queryAll`. Add an id field to the producer, or use `rawFile` if correlation isn't feasible.
 
 ---
@@ -323,7 +323,7 @@ fun LogQueryServiceRegistry.dockerCli(
 
 | Parameter | Purpose |
 |---|---|
-| `id` | `sourceId` for this source — referenced by `@KensaTab.sourceId`. |
+| `id` | `sourceId` for this source, referenced by `@KensaTab.sourceId`. |
 | `container` | Docker container name or id passed to `docker logs`. |
 | `idPattern` | Whole-line regex; group 1 captures the identifier. |
 | `delimiterLine` / `delimiterPattern` | Boundary between blocks. |

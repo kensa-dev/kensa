@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/assertion-bridges.md — Kotlin examples
+// Snippet source for kensa.dev/docs/api/assertion-bridges.md: Kotlin examples
 package apidocs
 
 import com.natpryce.hamkrest.assertion.assertThat

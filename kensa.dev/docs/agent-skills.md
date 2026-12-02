@@ -10,7 +10,7 @@ description: Teach your AI coding agent (Claude Code, OpenCode, and others) to w
 The [`kensa-dev/agent-skills`](https://github.com/kensa-dev/agent-skills) repository ships AI coding skills that teach your agent how to write and review idiomatic Kensa tests. Works with [Claude Code](https://claude.ai/code), [OpenCode](https://opencode.ai), and any agent that understands the `SKILL.md` format.
 
 :::tip
-This covers writing tests. To let an agent read the results of running them — which tests failed, and the Given/When/Then sentence that failed — see the [MCP server](./cli.md#mcp-server) built into the Kensa CLI.
+This covers writing tests. To let an agent read the results of running them (which tests failed, and the Given/When/Then sentence that failed), see the [MCP server](./cli.md#mcp-server) built into the Kensa CLI.
 :::
 
 ## What the skill does
@@ -52,12 +52,12 @@ Re-run when a new Kensa version drops.
 
 ### JetBrains AI Assistant, GitHub Copilot, Cursor, and others
 
-These tools don't auto-discover `SKILL.md` files, but the skill body is plain markdown — paste it (or symlink it) into your tool's instruction file:
+These tools don't auto-discover `SKILL.md` files, but the skill body is plain markdown, so paste it (or symlink it) into your tool's instruction file:
 
-- **GitHub Copilot** — `.github/copilot-instructions.md` (or `.github/instructions/kensa.instructions.md` with `applyTo: "**/*.kt"`)
-- **JetBrains AI Assistant** — Settings → Tools → AI Assistant → Custom Instructions
-- **Cursor** — `.cursor/rules/kensa.mdc`
-- **Direct Anthropic / OpenAI SDK** — load the file and prepend to your `system` prompt
+- **GitHub Copilot**: `.github/copilot-instructions.md` (or `.github/instructions/kensa.instructions.md` with `applyTo: "**/*.kt"`)
+- **JetBrains AI Assistant**: Settings → Tools → AI Assistant → Custom Instructions
+- **Cursor**: `.cursor/rules/kensa.mdc`
+- **Direct Anthropic / OpenAI SDK**: load the file and prepend to your `system` prompt
 
 ## Versioning
 

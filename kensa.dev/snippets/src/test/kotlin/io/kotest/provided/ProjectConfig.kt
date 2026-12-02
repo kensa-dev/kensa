@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/quickstart/kotest-quickstart.md — listener registration
+// Snippet source for kensa.dev/docs/quickstart/kotest-quickstart.md: listener registration
 package io.kotest.provided
 
 import dev.kensa.kotest.KensaKotestListener

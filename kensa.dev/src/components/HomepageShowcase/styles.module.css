@@ -33,8 +33,9 @@
     color: var(--ifm-color-emphasis-800);
 }
 
-/* Stacked: the code at full width, an arrow down, then the report at full width so
-   the sequence diagram's participants all fit. */
+/* Below 1440px the pair stacks: code, an arrow down, then the report at full width.
+   Side by side, the report column needs about 840px for the sequence diagram's four
+   participants, which leaves the Kotlin sample just enough room at 0.8rem. */
 .pair {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -88,3 +89,26 @@
     font-weight: 600;
 }
 
+@media screen and (min-width: 1440px) {
+    .showcase .wide {
+        max-width: 1640px;
+    }
+
+    .pair {
+        grid-template-columns: minmax(0, 1fr) auto minmax(840px, 1.4fr);
+        column-gap: 0.75rem;
+        align-items: start;
+    }
+
+    .code {
+        position: sticky;
+        top: calc(var(--ifm-navbar-height) + 1.5rem);
+        --ifm-code-font-size: 0.8rem;
+    }
+
+    .arrow {
+        transform: none;
+        align-self: start;
+        margin-top: 5rem;
+    }
+}

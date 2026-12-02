@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/outputs.md + attachments.md — Java tabs
+// Snippet source for kensa.dev/docs/api/outputs.md + attachments.md: Java tabs
 package apidocs;
 
 import dev.kensa.assertj.WithAssertJ;

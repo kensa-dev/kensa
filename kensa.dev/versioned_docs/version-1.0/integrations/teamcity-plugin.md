@@ -9,21 +9,21 @@ description: Embed Kensa HTML reports, human-readable test names, and failure na
 
 [![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/31628?style=flat-square&color=3cad6e&labelColor=1a3a2a&label=marketplace)](https://plugins.jetbrains.com/plugin/31628)
 
-The Kensa TeamCity plugin surfaces your BDD test output where your team already triages builds — inside TeamCity itself. Add one build feature, run a build, and three things light up without any path configuration.
+The Kensa TeamCity plugin surfaces your BDD test output where your team already triages builds, inside TeamCity itself. Add one build feature, run a build, and three things light up without any path configuration.
 
 ## Features
 
 ### Kensa Report tab
 
-A dedicated **Kensa Report** tab is added to each build that published Kensa output as an artifact. The tab embeds the full HTML report inline, with an "Open in new tab" link for full-page rendering. No separate URL to remember or share — the report travels with the build.
+A dedicated **Kensa Report** tab is added to each build that published Kensa output as an artifact. The tab embeds the full HTML report inline, with an "Open in new tab" link for full-page rendering. No separate URL to remember or share. The report travels with the build.
 
 ### First-class test results
 
-Every Kensa test appears in TeamCity's **Tests** tab under its human-readable Given-When-Then display name — the same sentence your team reads in the HTML report. Tests slot into TC's standard history graphs, flaky-test detection, and trend tracking exactly like any other test result.
+Every Kensa test appears in TeamCity's **Tests** tab under its human-readable Given-When-Then display name, the same sentence your team reads in the HTML report. Tests slot into TC's standard history graphs, flaky-test detection, and trend tracking exactly like any other test result.
 
 ### Failure summaries
 
-When a Kensa test fails, the Given-When-Then narrative, captured values, and exception are attached as that test's **failure detail** — the text you see immediately when you click a red test. No need to open the report separately to understand what went wrong.
+When a Kensa test fails, the Given-When-Then narrative, captured values, and exception are attached as that test's **failure detail**, the text you see immediately when you click a red test. No need to open the report separately to understand what went wrong.
 
 ## Install
 
@@ -35,7 +35,7 @@ Or download the plugin zip from [GitHub Releases](https://github.com/kensa-dev/t
 
 ## Configure
 
-In any build configuration, go to **Build Features** and add **Kensa Integration**. That is all that is required for the common case — the plugin resolves the Kensa output directory automatically across:
+In any build configuration, go to **Build Features** and add **Kensa Integration**. That is all that is required for the common case. The plugin resolves the Kensa output directory automatically across:
 
 - single-sourceset projects (`build/kensa-output/`)
 - [site mode](../build-plugins/site-mode.md) multi-sourceset projects (`build/kensa-site/`)

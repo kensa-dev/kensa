@@ -70,7 +70,7 @@
     align-items: center;
     gap: 0.625rem;
     font-size: 0.8125rem;
-    color: #6b736e;
+    color: #676f6a;
     padding-bottom: 0.75rem;
     border-bottom: 1px solid #dfe3df;
 }
@@ -132,7 +132,7 @@
 }
 
 .given { color: #2f6fdb; }
-.when { color: #c9761d; }
+.when { color: #a86218; }
 .then { color: #2e8555; }
 
 .cardFoot {
@@ -140,8 +140,8 @@
     justify-content: space-between;
     padding: 0.5rem 0.875rem;
     font-family: var(--ifm-font-family-monospace);
-    font-size: 0.7rem;
-    color: #8a928c;
+    font-size: 0.75rem;
+    color: #6d756f;
     border-top: 1px solid #e6e9e6;
 }
 

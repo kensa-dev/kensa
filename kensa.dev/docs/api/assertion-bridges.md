@@ -2,7 +2,7 @@
 title: Assertion Bridges
 sidebar_label: Assertion Bridges
 sidebar_position: 5.4
-description: Reference for the four assertion-library bridges (Kotest, Hamkrest, Hamcrest, AssertJ) - artifacts, what each then / thenEventually / thenContinually accepts, SetupStep flavours, and what each one brings onto the classpath.
+description: Reference for the four assertion-library bridges (Kotest, Hamkrest, Hamcrest, AssertJ), covering artifacts, what each then / thenEventually / thenContinually accepts, SetupStep flavours, and what each one brings onto the classpath.
 ---
 
 import Tabs from '@theme/Tabs';

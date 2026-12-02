@@ -2,7 +2,7 @@
 title: Example Projects
 sidebar_label: Examples
 sidebar_position: 96
-description: The Kensa example projects - the in-repo adoptabot module and the three Clearwave showcases for JUnit, Spring Boot and TestNG - what each one demonstrates, and where to read its report.
+description: The Kensa example projects (the in-repo adoptabot module and the three Clearwave showcases for JUnit, Spring Boot and TestNG), what each one demonstrates, and where to read its report.
 ---
 
 # Examples

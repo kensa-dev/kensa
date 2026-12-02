@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/async-assertions.md — Hamcrest/HamKrest section
+// Snippet source for kensa.dev/docs/api/async-assertions.md: Hamcrest/HamKrest section
 package apidocs
 
 import com.natpryce.hamkrest.equalTo

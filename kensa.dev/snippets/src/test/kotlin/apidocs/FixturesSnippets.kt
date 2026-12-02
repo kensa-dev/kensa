@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/fixtures.md — Kotlin examples
+// Snippet source for kensa.dev/docs/api/fixtures.md: Kotlin examples
 package apidocs
 
 import com.natpryce.hamkrest.equalTo

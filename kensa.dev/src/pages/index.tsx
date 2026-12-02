@@ -9,6 +9,7 @@ import HomepageShowcase from '@site/src/components/HomepageShowcase';
 import HomepageEmbed from '@site/src/components/HomepageEmbed';
 import HomepageEcosystem from '@site/src/components/HomepageEcosystem';
 import { feasibilityEmbedUrl, feasibilityTestUrl } from '@site/src/util/reportUrl';
+import HomepageClosing from '@site/src/components/HomepageClosing';
 import HomepageInstall from '@site/src/components/HomepageInstall';
 import ReportFrame from '@site/src/components/ReportFrame';
 
@@ -75,7 +76,7 @@ export default function Home(): ReactNode {
     return (
         <Layout
             title={siteConfig.title}
-            description="BDD testing framework for Kotlin and Java — write Given–When–Then tests in code, get living HTML documentation and sequence diagrams.">
+            description="BDD testing framework for Kotlin and Java: write Given–When–Then tests in code, get living HTML documentation and sequence diagrams.">
             {/*
               Docusaurus formats <title> as `${title} | ${siteTitle}` for every value
               except siteTitle itself, so the homepage can only be `Kensa` or
@@ -84,7 +85,7 @@ export default function Home(): ReactNode {
               heat-pump manufacturer for the bare name).
             */}
             <Head>
-                <title>Kensa — BDD Testing for Kotlin &amp; Java Without Gherkin</title>
+                <title>Kensa: BDD Testing for Kotlin &amp; Java Without Gherkin</title>
             </Head>
             <HomepageHeader />
             <main>
@@ -93,6 +94,7 @@ export default function Home(): ReactNode {
                 <HomepageFeatures />
                 <HomepageEmbed />
                 <HomepageEcosystem />
+                <HomepageClosing />
             </main>
         </Layout>
     );

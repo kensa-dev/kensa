@@ -1,17 +1,17 @@
 ---
-title: BDD Testing in Java with JUnit 5 & 6 — Quickstart
-sidebar_label: Quickstart — Java & JUnit
+title: "BDD Testing in Java with JUnit 5 & 6: Quickstart"
+sidebar_label: "Quickstart: Java & JUnit"
 sidebar_position: 2
 description: Step-by-step guide to adding Kensa to a Java project with JUnit 5 or 6, writing your first Given-When-Then test, and viewing the generated HTML report.
 ---
 
-# Quickstart — Java & JUnit
+# Quickstart: Java & JUnit
 
 This guide walks through setting up Kensa in a Java project with JUnit 6 (or 5) and writing your first test.
 
 ## 1. Add Dependencies
 
-The `kensa-bom` lines up versions across the framework and assertions artifacts so you don't have to repeat them. `kensa-core` flows in transitively from the framework artifact — you don't need to declare it.
+The `kensa-bom` lines up versions across the framework and assertions artifacts so you don't have to repeat them. `kensa-core` flows in transitively from the framework artifact. You don't need to declare it.
 
 ```groovy title="build.gradle"
 dependencies {
@@ -26,11 +26,11 @@ dependencies {
 
 Find the latest version on [GitHub releases](https://github.com/kensa-dev/kensa/releases).
 
-> Site-mode reporting (multi-sourceset aggregated reports) is wired up by the [Kensa Gradle plugin](../build-plugins/gradle-plugin.md). Pure-Java projects don't otherwise need the plugin — value capture for Java goes through the runtime, not a compiler plugin.
+> Site-mode reporting (multi-sourceset aggregated reports) is wired up by the [Kensa Gradle plugin](../build-plugins/gradle-plugin.md). Pure-Java projects don't otherwise need the plugin. Value capture for Java goes through the runtime, not a compiler plugin.
 
 ## 2. Write a Test
 
-Implement `KensaTest` and mix in an assertions bridge. No `@ExtendWith` is needed — the `KensaExtension` is pulled in automatically via the interface, and the lifecycle listener is registered via the JUnit Platform `ServiceLoader`. Test methods follow the Given–When–Then structure using the `given()`, `whenever()`, and `then()` DSL.
+Implement `KensaTest` and mix in an assertions bridge. No `@ExtendWith` is needed: the `KensaExtension` is pulled in automatically via the interface, and the lifecycle listener is registered via the JUnit Platform `ServiceLoader`. Test methods follow the Given–When–Then structure using the `given()`, `whenever()`, and `then()` DSL.
 
 ```java
 import dev.kensa.Action;
@@ -101,8 +101,8 @@ class LoanDecisionTest implements KensaTest, WithAssertJ {
 | `KensaTest` | Provides the Given–When–Then DSL; registers the JUnit extension |
 | `WithAssertJ` | Adds `then()` / `and()` overloads that accept AssertJ assertions |
 | `@RenderedValue` | Field value is captured and shown in the HTML report |
-| `Action<GivensContext>` | Lambda that runs during `given()` — sets up test state |
-| `Action<ActionContext>` | Lambda that runs during `whenever()` — exercises the system |
+| `Action<GivensContext>` | Lambda that runs during `given()`: sets up test state |
+| `Action<ActionContext>` | Lambda that runs during `whenever()`: exercises the system |
 | `StateCollector<T>` | Lambda that receives a `CollectorContext` and returns a value for `then()` to assert against |
 
 `Action` and `StateCollector` lambdas cannot throw checked exceptions. When the code under a lambda does, wrap it with `Action.of(...)` or `StateCollector.of(...)`, which accept throwing lambdas and let the exception reach the report unchanged:
@@ -113,7 +113,7 @@ private StateCollector<LoanResult> theLoanResult() {
 }
 ```
 
-For shared, lazily-created test data — reusable across tests and rendered in the report's Fixtures tab — see [Fixtures](../api/fixtures.md).
+For shared, lazily-created test data (reusable across tests and rendered in the report's Fixtures tab), see [Fixtures](../api/fixtures.md).
 
 ## 3. Chain Multiple Steps
 
@@ -150,7 +150,7 @@ Run your tests normally with Gradle:
 ./gradlew test
 ```
 
-By default, reports are written to a `kensa-output` directory in the system temp folder. Configure a fixed location in your test setup — `withOutputDir` requires an **absolute** path:
+By default, reports are written to a `kensa-output` directory in the system temp folder. Configure a fixed location in your test setup. `withOutputDir` requires an **absolute** path:
 
 ```java
 Kensa.configure()
@@ -167,6 +167,6 @@ kensa --dir build/kensa-output
 
 ## Other Setups
 
-- [Kotlin Quickstart](kotlin-quickstart) — same structure, Kotlin-idiomatic patterns and `@RenderedValue` capture via the compiler plugin.
-- [TestNG Quickstart](testng-quickstart) — using `kensa-framework-testng` with TestNG as the runner (works for both Kotlin and Java).
-- [Maven Quickstart](maven-quickstart) — the same Java test with a `pom.xml` and the Kensa Maven plugin.
+- [Kotlin Quickstart](kotlin-quickstart): same structure, Kotlin-idiomatic patterns and `@RenderedValue` capture via the compiler plugin.
+- [TestNG Quickstart](testng-quickstart): using `kensa-framework-testng` with TestNG as the runner (works for both Kotlin and Java).
+- [Maven Quickstart](maven-quickstart): the same Java test with a `pom.xml` and the Kensa Maven plugin.

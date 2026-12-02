@@ -12,7 +12,7 @@ import TabItem from '@theme/TabItem';
 
 JSON fields implement `MatcherField<JsonNode, R>` and extract values via Jackson's `JsonNode.at(path)`. No additional JSON library is required beyond Jackson.
 
-All `path` values are [JSONPointer](https://datatracker.ietf.org/doc/html/rfc6901) strings — they start with `/` and use `/` as a separator (e.g. `/profiles/0/supplier`).
+All `path` values are [JSONPointer](https://datatracker.ietf.org/doc/html/rfc6901) strings. They start with `/` and use `/` as a separator (e.g. `/profiles/0/supplier`).
 
 <Tabs groupId="matcher-library">
 <TabItem value="kotest" label="Kotest">
@@ -48,7 +48,7 @@ open class JsonField<TARGET>(
 
 `description` is overridden to return `path` directly, so failure messages show the JSONPointer rather than a camelCase-split name.
 
-Most users will use a typed subclass. Reach for `JsonField` directly when none of the typed subclasses fit — for example, to extract a computed value:
+Most users will use a typed subclass. Reach for `JsonField` directly when none of the typed subclasses fit, for example to extract a computed value:
 
 ```kotlin
 val profileCount = JsonField("/profiles") { node, path ->
@@ -64,7 +64,7 @@ Declare these in an `object` or companion object. Each accepts a JSONPointer `pa
 
 | Class | Extracted type | Notes |
 |-------|---------------|-------|
-| `JsonTextField(path)` | `String?` | `textValue()` — null for non-textual nodes |
+| `JsonTextField(path)` | `String?` | `textValue()`, null for non-textual nodes |
 | `JsonIntField(path)` | `Int?` | null for absent / non-numeric |
 | `JsonLongField(path)` | `Long?` | null for absent / non-numeric |
 | `JsonBooleanField(path)` | `Boolean?` | null for absent / non-boolean |
@@ -90,7 +90,7 @@ object FeasibilityResponseFields {
 
 ---
 
-## Map navigation — `JsonMapField`, `JsonMapKey`, `JsonMapKeyField`
+## Map navigation: `JsonMapField`, `JsonMapKey`, `JsonMapKeyField`
 
 Use these when an array of objects must be navigated by a key attribute rather than by index.
 
@@ -161,14 +161,14 @@ Defined in `JsonNodeExtensions.kt`. Used internally by the field classes and ava
 
 | Function | Returns |
 |----------|---------|
-| `JsonNode.textValueOrNullAt(path)` | `String?` — `textValue()` or `null` |
-| `JsonNode.intValueOrNullAt(path)` | `Int?` — null if absent or non-numeric |
-| `JsonNode.longValueOrNullAt(path)` | `Long?` — null if absent or non-numeric |
-| `JsonNode.booleanValueOrNullAt(path)` | `Boolean?` — accepts JSON boolean or textual `"true"`/`"false"` |
-| `JsonNode.doubleValueOrNullAt(path)` | `Double?` — null if absent or non-numeric |
-| `JsonNode.nodeOrNullAt(path)` | `JsonNode?` — null if absent or `null`-valued |
-| `JsonNode.arrayNodeAt(path)` | `ArrayNode` — throws `IllegalArgumentException` if absent or not an array |
-| `JsonNode.transform(nodeAccessor, targetTransform)` | `TARGET?` — two-stage nullable pipeline; used by `transformX` |
+| `JsonNode.textValueOrNullAt(path)` | `String?`: `textValue()` or `null` |
+| `JsonNode.intValueOrNullAt(path)` | `Int?`: null if absent or non-numeric |
+| `JsonNode.longValueOrNullAt(path)` | `Long?`: null if absent or non-numeric |
+| `JsonNode.booleanValueOrNullAt(path)` | `Boolean?`: accepts JSON boolean or textual `"true"`/`"false"` |
+| `JsonNode.doubleValueOrNullAt(path)` | `Double?`: null if absent or non-numeric |
+| `JsonNode.nodeOrNullAt(path)` | `JsonNode?`: null if absent or `null`-valued |
+| `JsonNode.arrayNodeAt(path)` | `ArrayNode`: throws `IllegalArgumentException` if absent or not an array |
+| `JsonNode.transform(nodeAccessor, targetTransform)` | `TARGET?`: two-stage nullable pipeline; used by `transformX` |
 
 ---
 

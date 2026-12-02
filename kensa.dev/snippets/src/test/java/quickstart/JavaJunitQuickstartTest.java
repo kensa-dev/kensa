@@ -61,7 +61,7 @@ class JavaJunitQuickstartTest implements KensaTest, WithAssertJ {
         return ctx -> result;
     }
 
-    // §3 — Chain Multiple Steps
+    // §3: Chain Multiple Steps
     @Test
     void canApproveLoanWithUnderwritingApproval() {
         given(anApplicantWithGoodCredit());

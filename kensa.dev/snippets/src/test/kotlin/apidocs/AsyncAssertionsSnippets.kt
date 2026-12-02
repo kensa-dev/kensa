@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/async-assertions.md — Kotlin/Kotest tabs
+// Snippet source for kensa.dev/docs/api/async-assertions.md: Kotlin/Kotest tabs
 package apidocs
 
 import dev.kensa.StateCollector

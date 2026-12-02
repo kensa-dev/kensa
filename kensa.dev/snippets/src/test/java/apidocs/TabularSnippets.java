@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/writing-fluent-tests.md + api/annotations.md — Java Tabular example
+// Snippet source for kensa.dev/docs/writing-fluent-tests.md + api/annotations.md: Java Tabular example
 package apidocs;
 
 import kotlin.Pair;

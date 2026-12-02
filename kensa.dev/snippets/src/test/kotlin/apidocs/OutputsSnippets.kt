@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/outputs.md — Kotlin tabs
+// Snippet source for kensa.dev/docs/api/outputs.md: Kotlin tabs
 package apidocs
 
 import dev.kensa.fixture.FixtureContainer

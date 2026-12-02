@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/annotations.md — @ParameterizedTestDescription, @OrgFlow, @OrgFlowMarker
+// Snippet source for kensa.dev/docs/api/annotations.md: @ParameterizedTestDescription, @OrgFlow, @OrgFlowMarker
 package apidocs
 
 import dev.kensa.OrgFlow

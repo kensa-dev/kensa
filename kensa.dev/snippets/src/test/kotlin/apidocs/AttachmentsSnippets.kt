@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/attachments.md — Kotlin tab
+// Snippet source for kensa.dev/docs/api/attachments.md: Kotlin tab
 package apidocs
 
 import dev.kensa.attachments.TypedKey

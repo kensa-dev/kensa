@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/assertion-bridges.md — Java examples
+// Snippet source for kensa.dev/docs/api/assertion-bridges.md: Java examples
 package apidocs;
 
 import dev.kensa.Action;

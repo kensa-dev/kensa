@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/async-assertions.md — Java/AssertJ tab
+// Snippet source for kensa.dev/docs/api/async-assertions.md: Java/AssertJ tab
 package apidocs;
 
 import dev.kensa.StateCollector;

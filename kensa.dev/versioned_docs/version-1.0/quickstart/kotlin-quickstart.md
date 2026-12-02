@@ -1,11 +1,11 @@
 ---
-title: BDD Testing in Kotlin with JUnit 5 & 6 — Quickstart
-sidebar_label: Quickstart — Kotlin & JUnit
+title: "BDD Testing in Kotlin with JUnit 5 & 6: Quickstart"
+sidebar_label: "Quickstart: Kotlin & JUnit"
 sidebar_position: 1
 description: Step-by-step guide to adding Kensa to a Kotlin project with JUnit 5 or 6, writing your first Given-When-Then test, and viewing the generated HTML report.
 ---
 
-# Quickstart — Kotlin & JUnit
+# Quickstart: Kotlin & JUnit
 
 This guide walks through setting up Kensa in a Kotlin project with JUnit 6 (or 5) and writing your first test.
 
@@ -39,17 +39,17 @@ dependencies {
 }
 ```
 
-The Gradle plugin adds `kensa-core` (with the `core-hooks` capability the compiler plugin needs) onto your compilation — you don't need to declare it here. Find the latest kensa-core version on [GitHub releases](https://github.com/kensa-dev/kensa/releases).
+The Gradle plugin adds `kensa-core` (with the `core-hooks` capability the compiler plugin needs) onto your compilation. You don't need to declare it here. Find the latest kensa-core version on [GitHub releases](https://github.com/kensa-dev/kensa/releases).
 
 :::note[Migrating from 0.6.x]
 
-If you were previously adding `-Xskip-prerelease-check` to your Kotlin compile task for Kensa, you can remove it — 0.7.0 no longer requires it. Its inclusion in earlier versions was a mistake.
+If you were previously adding `-Xskip-prerelease-check` to your Kotlin compile task for Kensa, you can remove it. 0.7.0 no longer requires it. Its inclusion in earlier versions was a mistake.
 
 :::
 
 ## 3. Write a Test
 
-Implement `KensaTest` and mix in an assertions bridge. No `@ExtendWith` is needed — the `KensaExtension` is pulled in automatically via the interface, and the lifecycle listener is registered via the JUnit Platform `ServiceLoader`. Test methods follow the Given–When–Then structure using the `given()`, `whenever()`, and `then()` DSL.
+Implement `KensaTest` and mix in an assertions bridge. No `@ExtendWith` is needed: the `KensaExtension` is pulled in automatically via the interface, and the lifecycle listener is registered via the JUnit Platform `ServiceLoader`. Test methods follow the Given–When–Then structure using the `given()`, `whenever()`, and `then()` DSL.
 
 ```kotlin
 import dev.kensa.Action
@@ -117,11 +117,11 @@ class LoanDecisionTest : KensaTest, WithKotest {
 | `KensaTest` | Provides the Given–When–Then DSL; registers the JUnit extension |
 | `WithKotest` | Adds `then()` / `and()` overloads that accept Kotest matchers |
 | `@RenderedValue` | Field value is captured and shown in the HTML report |
-| `Action<GivensContext>` | Lambda that runs during `given()` — sets up test state |
-| `Action<ActionContext>` | Lambda that runs during `whenever()` — exercises the system |
+| `Action<GivensContext>` | Lambda that runs during `given()`: sets up test state |
+| `Action<ActionContext>` | Lambda that runs during `whenever()`: exercises the system |
 | `StateCollector<T>` | Lambda that returns a value for `then()` to assert against |
 
-For shared, lazily-created test data — reusable across tests and rendered in the report's Fixtures tab — see [Fixtures](../api/fixtures.md).
+For shared, lazily-created test data (reusable across tests and rendered in the report's Fixtures tab), see [Fixtures](../api/fixtures.md).
 
 ## 4. Chain Multiple Steps
 
@@ -143,7 +143,7 @@ fun canApproveLoanWithUnderwritingApproval() {
 ## 5. Record Interactions (Sequence Diagrams)
 
 Capture calls between components in your `whenever()` action using `interactions.capture()`.
-Kensa renders these as a sequence diagram in the HTML report. Participants are `Party` implementations — an enum is the usual choice:
+Kensa renders these as a sequence diagram in the HTML report. Participants are `Party` implementations, and an enum is the usual choice:
 
 ```kotlin
 import dev.kensa.state.CapturedInteractionBuilder.Companion.from
@@ -196,4 +196,4 @@ kensa --dir build/kensa-output
 
 ## Other Frameworks
 
-Kensa also supports **Kotest** and **TestNG**. The Given-When-Then DSL is identical — only the dependency and setup differs. See the [Kotest Quickstart](kotest-quickstart) or the [TestNG Quickstart](testng-quickstart), or the [Java Quickstart](java-quickstart) for Java-specific setup. Building with Maven rather than Gradle? See the [Maven Quickstart](maven-quickstart). Working examples are linked from each quickstart.
+Kensa also supports **Kotest** and **TestNG**. The Given-When-Then DSL is identical: only the dependency and setup differs. See the [Kotest Quickstart](kotest-quickstart) or the [TestNG Quickstart](testng-quickstart), or the [Java Quickstart](java-quickstart) for Java-specific setup. Building with Maven rather than Gradle? See the [Maven Quickstart](maven-quickstart). Working examples are linked from each quickstart.

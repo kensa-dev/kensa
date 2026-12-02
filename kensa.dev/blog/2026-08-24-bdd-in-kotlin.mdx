@@ -41,7 +41,7 @@ If the answer is "a tester, an analyst or a product owner, and they'll make a de
 
 ## The field, briefly
 
-**Cucumber and JBehave.** Scenarios in Gherkin, step definitions matched to the text. The feature file is readable by anyone and can exist before the code, which is real value when scenarios are genuinely written together up front. The cost is three things to maintain instead of one, bound by text your IDE can't refactor. Rename a method and the `.feature` file doesn't follow. And the report shows you the Gherkin, not what ran.
+**Cucumber and JBehave.** Scenarios in Gherkin, step definitions matched to the text. The feature file is readable by anyone and can exist before the code, which is real value when scenarios are written together up front. The cost is three things to maintain instead of one, bound by text your IDE can't refactor. Rename a method and the `.feature` file doesn't follow. And the report shows you the Gherkin, not what ran.
 
 **Kotest `BehaviorSpec`.** Given-When-Then with no extra dependency, no separate files, and refactoring works because it's all just code. For tests developers read it's the right answer and I use it myself. The output is a test result, which is exactly no use to a product owner.
 
@@ -51,7 +51,7 @@ If the answer is "a tester, an analyst or a product owner, and they'll make a de
 
 **Serenity BDD.** The closest to what Kensa is for, and the one I haven't used in anger. It generates a substantial report aimed at the same reader, with results by requirement and screenshots through the run. The cost is how much framework you take on, most of it WebDriver and Screenplay, and a report that's static once written.
 
-**Concordion.** Where I started. The specification is a document written for the reader, which is a genuinely different artefact and the thing the rest of the field misses.
+**Concordion.** Where I started. The specification is a document written for the reader, which is a different artefact and the thing the rest of the field misses.
 
 Every one of those produces something a person can read. None of them produces something a person can *ask a question of*, and that gap is most of why I kept going.
 
@@ -59,7 +59,7 @@ Every one of those produces something a person can read. None of them produces s
 
 This is the argument I hear most often for Cucumber, and for years I thought it settled the matter.
 
-The assumption underneath it is that if non-developers write Given-When-Then, they have to write it somewhere the test tooling can read. That isn't true. Think about where those sentences actually get written on your project. It's the ticket. Someone writes acceptance criteria in Jira as Given/When/Then, because that's where the work is described and that's the tool the business already lives in. Nobody opens the repository to write a `.feature` file. If they do, it's a developer typing up what the ticket already said.
+The assumption underneath it is that if non-developers write Given-When-Then, they have to write it somewhere the test tooling can read. That isn't true. Think about where those sentences get written on your project. It's the ticket. Someone writes acceptance criteria in Jira as Given/When/Then, because that's where the work is described and that's the tool the business already lives in. Nobody opens the repository to write a `.feature` file. If they do, it's a developer typing up what the ticket already said.
 
 So the specification exists, and it's already somewhere shared and readable. What Gherkin adds is a second copy of it in your source tree, the step definitions to bind it, and the job of keeping all three in agreement.
 
@@ -154,11 +154,11 @@ The compiler plugin sounds like more of that than it is. It's Kotlin only, Java 
 
 **You're testing a deployed system from outside it.** Kensa. Services exchanging messages, no test hooks in the application, the report assembled from the traffic.
 
-**Non-developers write the scenarios.** Kensa, and this is the case people get wrong most often. Implement the ticket's Given/When/Then as the test, link the two with `@Issue`, skip the feature file. The only version that genuinely needs Gherkin is one where non-developers execute the features themselves, which is rarer than the marketing suggests.
+**Non-developers write the scenarios.** Kensa, and this is the case people get wrong most often. Implement the ticket's Given/When/Then as the test, link the two with `@Issue`, skip the feature file. The only version that needs Gherkin is one where non-developers execute the features themselves, which is rarer than the marketing suggests.
 
 **You're already deep in Cucumber and want a better report.** Serenity is the shortest path from where you're standing.
 
-**You want a hand-authored document.** Concordion, if static is genuinely what you want.
+**You want a hand-authored document.** Concordion, if static is what you want.
 
 The thing I'd push back on hardest is the assumption that BDD means Gherkin. It doesn't, and it never did. Gherkin is one way of getting a readable specification, and a good one if a non-developer is holding the pen. If nobody outside your team ever writes a `.feature` file, and on most teams I've seen nobody does, you're paying the whole cost of the format for none of its benefit.
 

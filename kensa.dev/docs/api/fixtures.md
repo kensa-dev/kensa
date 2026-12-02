@@ -2,7 +2,7 @@
 title: Test Fixtures for Kotlin & Java BDD Tests
 sidebar_label: Fixtures
 sidebar_position: 3
-description: How to define and use Kensa Fixtures — type-safe, lazily-created test data shared across given, whenever, and then steps, with support for dependent fixtures and highlighted values.
+description: "How to define and use Kensa Fixtures: type-safe, lazily-created test data shared across given, whenever, and then steps, with support for dependent fixtures and highlighted values."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -13,7 +13,7 @@ import TabItem from '@theme/TabItem';
 Kensa Fixtures are collections of type-safe, lazily-created test data values. Each test invocation has its own discrete set of Fixtures. They are shared across `given`, `whenever`, and `then` steps via the context objects.
 
 :::tip[Full example]
-The code on this page is taken from [clearwave-example](https://github.com/kensa-dev/clearwave-example) — a complete working project that demonstrates fixtures, captured outputs, sequence diagrams, and async assertions.
+The code on this page is taken from [clearwave-example](https://github.com/kensa-dev/clearwave-example), a complete working project that demonstrates fixtures, captured outputs, sequence diagrams, and async assertions.
 :::
 
 ---
@@ -21,7 +21,7 @@ The code on this page is taken from [clearwave-example](https://github.com/kensa
 ## Defining Fixtures
 
 Fixtures must be defined inside a `FixtureContainer` object. This can be an instance of a Java class or a Kotlin object.
-They carry a string key which must be unique — and a factory that creates the value.
+They carry a string key which must be unique, and a factory that creates the value.
 
 Fixtures can depend on up to three other fixtures; the factory for dependent fixtures will receive the resolved parent values at creation time.
 
@@ -29,7 +29,7 @@ It is best to define fixtures as static/public properties, which you can then im
 
 ### Primary Fixtures
 
-A primary fixture has no dependencies — its factory takes no arguments.
+A primary fixture has no dependencies. Its factory takes no arguments.
 
 The key design principle is **granularity**: define one fixture per meaningful field rather than one fixture per domain object. This lets each field appear by name in the rendered report wherever it is referenced in the test body.
 
@@ -76,7 +76,7 @@ createFixture("Appointment Slot", appointmentDate, appointmentTimeSlot,
 </TabItem>
 </Tabs>
 
-**3 parents — composite object built from individual field fixtures:**
+**3 parents, a composite object built from individual field fixtures:**
 
 <Tabs groupId="lang">
 <TabItem value="kotlin" label="Kotlin">
@@ -96,7 +96,7 @@ createFixture("Voice Profile", voiceDownloadSpeed, voiceUploadSpeed, voiceSuppli
 </TabItem>
 </Tabs>
 
-**More than 3 dependencies** — construct a `SecondaryFixture` directly. Its factory lambda receives the full `Fixtures` map, so it can read any number of fixtures; `Parents` declares at most three of them for dependency tracking:
+**More than 3 dependencies**: construct a `SecondaryFixture` directly. Its factory lambda receives the full `Fixtures` map, so it can read any number of fixtures; `Parents` declares at most three of them for dependency tracking:
 
 <Tabs groupId="lang">
 <TabItem value="kotlin" label="Kotlin">
@@ -125,7 +125,7 @@ new SecondaryFixture<ServiceAddress>(
 
 ### Parameter-Derived Fixtures
 
-A parameter fixture derives its value **per invocation** from a named parameter of a parameterised test. Like every fixture it is registered by name, so it still resolves in `fixtures[…]` interpolation and renders by its display name — but instead of a fixed factory it is bound to a test parameter (by name) and a transform. Kensa seeds it from the invocation's arguments *before the test body runs*, so the value is available both in the test body and in the rendered sentence.
+A parameter fixture derives its value **per invocation** from a named parameter of a parameterised test. Like every fixture it is registered by name, so it still resolves in `fixtures[…]` interpolation and renders by its display name, but instead of a fixed factory it is bound to a test parameter (by name) and a transform. Kensa seeds it from the invocation's arguments *before the test body runs*, so the value is available both in the test body and in the rendered sentence.
 
 <Tabs groupId="lang">
 <TabItem value="kotlin" label="Kotlin">
@@ -164,21 +164,21 @@ void greetsTheUser(String userName) {
 </TabItem>
 </Tabs>
 
-The `from` value must match the test method's parameter name. The fixture is seeded only for invocations that actually supply that parameter; reading it in any other context raises a clear error. Secondary fixtures may depend on a parameter fixture — they resolve the seeded value like any other parent.
+The `from` value must match the test method's parameter name. The fixture is seeded only for invocations that supply that parameter; reading it in any other context raises a clear error. Secondary fixtures may depend on a parameter fixture. They resolve the seeded value like any other parent.
 
 :::note
 A parameter fixture derives from a single parameter. Reach for one when a value must be **both** computed from a test argument **and** referenced by name in the report; for a value you only need inside the test, use the parameter directly or a [captured output](./outputs).
 :::
 
 :::tip[Factory fixtures]
-To vary a fixture's construction **per call** — for example calling a factory inline with a parameterised-test parameter, `matches(myFixture(p1))` — use a [factory fixture](./factory-fixtures) instead.
+To vary a fixture's construction **per call** (for example calling a factory inline with a parameterised-test parameter, `matches(myFixture(p1))`), use a [factory fixture](./factory-fixtures) instead.
 :::
 
 ---
 
 ### Co-locating fixtures with a test
 
-A `FixtureContainer` need not be a separate object — a test class's own `companion object` can implement it, keeping test-local fixtures next to the test that uses them. Register it in the test's `init` block:
+A `FixtureContainer` need not be a separate object. A test class's own `companion object` can implement it, keeping test-local fixtures next to the test that uses them. Register it in the test's `init` block:
 
 ```kotlin
 import dev.kensa.fixture.FixtureRegistry.registerFixtures
@@ -203,7 +203,7 @@ class OrderPricingTest : KensaTest, WithHamkrest {
 }
 ```
 
-Because the companion is a singleton, re-running `init` on each per-method test instance re-registers the same instances harmlessly — registration is idempotent for a given fixture. The `FixtureRegistry` is global for the test run and is **not** reset between tests, so keep fixture **keys and names unique across the suite**; co-locating them per test makes that easy. Registering from a shared JUnit extension (alongside `Kensa.konfigure { }`) works identically — call `registerFixtures(...)` there instead of in each `init`.
+Because the companion is a singleton, re-running `init` on each per-method test instance re-registers the same instances harmlessly. Registration is idempotent for a given fixture. The `FixtureRegistry` is global for the test run and is **not** reset between tests, so keep fixture **keys and names unique across the suite**; co-locating them per test makes that easy. Registering from a shared JUnit extension (alongside `Kensa.konfigure { }`) works identically. Call `registerFixtures(...)` there instead of in each `init`.
 
 ## Using Fixtures in Tests
 
@@ -236,9 +236,9 @@ https://github.com/kensa-dev/clearwave-example/blob/master/src/test/java/com/cle
 </TabItem>
 </Tabs>
 
-### In the test body — the key rendering pattern
+### In the test body: the key rendering pattern
 
-The most important place to use fixture references is **directly in the test body**, passed as named arguments into assertion helpers. Kensa parses the test source code and when it sees `fixtures[voiceDownloadSpeed]` (Kotlin) or `fixtures(VOICE_DOWNLOAD_SPEED)` (Java) in the sentence it substitutes the fixture's display name — *Voice Download Speed* — rather than the raw value `900`. This makes reports self-documenting.
+The most important place to use fixture references is **directly in the test body**, passed as named arguments into assertion helpers. Kensa parses the test source code and when it sees `fixtures[voiceDownloadSpeed]` (Kotlin) or `fixtures(VOICE_DOWNLOAD_SPEED)` (Java) in the sentence it substitutes the fixture's display name (*Voice Download Speed*) rather than the raw value `900`. This makes reports self-documenting.
 
 <Tabs groupId="lang">
 <TabItem value="kotlin" label="Kotlin">
@@ -265,7 +265,7 @@ https://github.com/kensa-dev/clearwave-example/blob/master/src/test/java/com/cle
 </TabItem>
 </Tabs>
 
-The assertion helpers simply accept the fixture values as ordinary parameters — they have no special knowledge of Kensa:
+The assertion helpers simply accept the fixture values as ordinary parameters. They have no special knowledge of Kensa:
 
 <Tabs groupId="lang">
 <TabItem value="kotlin" label="Kotlin">
@@ -342,7 +342,7 @@ When many tests share a large `FixtureContainer`, importing every fixture indivi
 `WithFixturesSuite` is a Kotlin-only feature. Java tests access fixtures via static imports directly.
 :::
 
-**Without `WithFixturesSuite`** — each test file imports fixtures individually:
+**Without `WithFixturesSuite`**, each test file imports fixtures individually:
 
 ```kotlin
 import dev.kensa.fixture.TelecomsFixtures.AccountNumber
@@ -358,9 +358,9 @@ class FeasibilityServiceTest : KensaTest, WithHamkrest {
 }
 ```
 
-**With `WithFixturesSuite`** — one shared interface, block syntax in tests:
+**With `WithFixturesSuite`**, one shared interface and block syntax in tests:
 
-Step 1 — declare the interface once (e.g. in a shared support file):
+Step 1: declare the interface once (e.g. in a shared support file):
 
 ```kotlin
 interface WithTelecomsFixtures : WithFixturesSuite<TelecomsFixtures> {
@@ -368,7 +368,7 @@ interface WithTelecomsFixtures : WithFixturesSuite<TelecomsFixtures> {
 }
 ```
 
-Step 2 — implement it in test classes; access fixtures via a block lambda:
+Step 2: implement it in test classes; access fixtures via a block lambda:
 
 ```kotlin
 class FeasibilityServiceTest : KensaTest, WithTelecomsFixtures, WithHamkrest {
@@ -381,7 +381,7 @@ class FeasibilityServiceTest : KensaTest, WithTelecomsFixtures, WithHamkrest {
 }
 ```
 
-The block lambda (`fixtures { AccountNumber }`) is scoped to the `FixtureContainer` type, so the IDE offers autocomplete over exactly those fixtures — nothing more.
+The block lambda (`fixtures { AccountNumber }`) is scoped to the `FixtureContainer` type, so the IDE offers autocomplete over exactly those fixtures and nothing more.
 
 ### `WithFixturesSuite` API
 
@@ -397,19 +397,19 @@ The block lambda (`fixtures { AccountNumber }`) is scoped to the `FixtureContain
 ### `fixture()` factory (Kotlin)
 
 ```kotlin
-// Primary — no dependencies
+// Primary: no dependencies
 fun <T> fixture(key: String, highlighted: Boolean = false, factory: () -> T): PrimaryFixture<T>
 
-// Secondary — 1 parent
+// Secondary: 1 parent
 fun <T, P1> fixture(key: String, parent: Fixture<P1>, highlighted: Boolean = false, factory: (P1) -> T): SecondaryFixture<T>
 
-// Secondary — 2 parents
+// Secondary: 2 parents
 fun <T, P1, P2> fixture(key: String, parent1: Fixture<P1>, parent2: Fixture<P2>, highlighted: Boolean = false, factory: (P1, P2) -> T): SecondaryFixture<T>
 
-// Secondary — 3 parents
+// Secondary: 3 parents
 fun <T, P1, P2, P3> fixture(key: String, parent1: Fixture<P1>, parent2: Fixture<P2>, parent3: Fixture<P3>, highlighted: Boolean = false, factory: (P1, P2, P3) -> T): SecondaryFixture<T>
 
-// Parameter-derived — bound to a test parameter by name
+// Parameter-derived: bound to a test parameter by name
 fun <T, P> parameterFixture(key: String, from: String, highlighted: Boolean = false, transform: (P) -> T): ParameterFixture<T>
 ```
 
@@ -425,7 +425,7 @@ createFixture(String key, Fixture<P1> parent1, Fixture<P2> parent2, boolean high
 createFixture(String key, Fixture<P1> parent1, Fixture<P2> parent2, Fixture<P3> parent3, Function3<P1, P2, P3, T> factory)
 createFixture(String key, Fixture<P1> parent1, Fixture<P2> parent2, Fixture<P3> parent3, boolean highlighted, Function3<P1, P2, P3, T> factory)
 
-// Parameter-derived — bound to a test parameter by name
+// Parameter-derived: bound to a test parameter by name
 createParameterFixture(String key, String from, Function<P, T> transform)
 createParameterFixture(String key, String from, boolean highlighted, Function<P, T> transform)
 ```

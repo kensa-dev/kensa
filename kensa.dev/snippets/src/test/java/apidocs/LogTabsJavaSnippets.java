@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/log-tabs.md — Java registration
+// Snippet source for kensa.dev/docs/api/log-tabs.md: Java registration
 package apidocs;
 
 import dev.kensa.Configuration;

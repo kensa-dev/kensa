@@ -61,7 +61,7 @@ class TestNgKotlinQuickstartTest : KensaTest, WithKotest {
     private fun theLoanResult() = StateCollector { result }
 }
 
-// §5 — Adding Your Own TestNG Listeners
+// §5: Adding Your Own TestNG Listeners
 class MyAppListener : ISuiteListener {
     override fun onStart(suite: ISuite) {
         // start stubs, register fixtures, call Kensa.konfigure { ... }

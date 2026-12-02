@@ -2,7 +2,7 @@
 title: "Configuring Kensa: Properties & Options"
 sidebar_label: Configuration
 sidebar_position: 2
-description: Complete reference for configuring Kensa — output directory, issue tracker URL, report layout, sentence parsing, custom renderers, and source locations.
+description: "Complete reference for configuring Kensa: output directory, issue tracker URL, report layout, sentence parsing, custom renderers, and source locations."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 # Configuration
 
-Kensa is configured once, before your tests run. There are two styles — a Kotlin DSL and a fluent Java-friendly builder.
+Kensa is configured once, before your tests run. There are two styles: a Kotlin DSL and a fluent Java-friendly builder.
 
 ## Entry Points
 
@@ -18,7 +18,7 @@ Kensa is configured once, before your tests run. There are two styles — a Kotl
 <TabItem value="kotlin" label="Kotlin">
 
 ```kotlin
-// DSL style — preferred in Kotlin
+// DSL style: preferred in Kotlin
 Kensa.konfigure {
     outputDir = Path("build/kensa-output")
     issueTrackerUrl = URI("https://github.com/my-org/my-repo/issues/").toURL()
@@ -29,7 +29,7 @@ Kensa.konfigure {
 <TabItem value="java" label="Java">
 
 ```java
-// Builder style — preferred in Java
+// Builder style: preferred in Java
 Kensa.configure()
     .withOutputDir(Paths.get("build/kensa-output").toAbsolutePath())
     .withIssueTrackerUrl(URI.create("https://github.com/my-org/my-repo/issues/").toURL());
@@ -313,18 +313,18 @@ public class MyKensaConfiguration implements KensaConfigurationProvider {
 }
 ```
 
-```kotlin title="build.gradle(.kts) — test task"
+```kotlin title="build.gradle(.kts): test task"
 jvmArgs("-Ddev.kensa.ConfigurationProvider=com.example.MyKensaConfiguration")
 ```
 
-With a custom provider, the returned `Configuration` is the one Kensa uses — set all other configuration on the same instance rather than via `Kensa.configure()`. Boxes (`box { }`) are only available through the Kotlin DSL.
+With a custom provider, the returned `Configuration` is the one Kensa uses, so set all other configuration on the same instance rather than via `Kensa.configure()`. Boxes (`box { }`) are only available through the Kotlin DSL.
 
 </TabItem>
 </Tabs>
 
 ### Participants
 
-Eight participant kinds — each maps directly to a PlantUML participant type:
+Eight participant kinds, each mapping directly to a PlantUML participant type:
 
 | DSL method | PlantUML output |
 |------------|-----------------|
@@ -346,7 +346,7 @@ sequenceDiagram {
 }
 ```
 
-A `Party` overload is provided for each method — if your test suite already defines `Party` constants, pass them directly: `participant(MyParty.Orchestration)`.
+A `Party` overload is provided for each method. If your test suite already defines `Party` constants, pass them directly: `participant(MyParty.Orchestration)`.
 
 ### Boxes
 
@@ -376,7 +376,7 @@ sequenceDiagram {
 
 ### Primary Participant
 
-Mark a participant as **primary** to pin it as the leftmost participant in the diagram and to guarantee it is rendered even when a test captures only a divider (`SD-MARKER` value such as `==Setup==`) or no interactions at all — situations where PlantUML would otherwise fail to recognise the markup.
+Mark a participant as **primary** to pin it as the leftmost participant in the diagram and to guarantee it is rendered even when a test captures only a divider (`SD-MARKER` value such as `==Setup==`) or no interactions at all, situations where PlantUML would otherwise fail to recognise the markup.
 
 ```kotlin
 sequenceDiagram {
@@ -386,9 +386,9 @@ sequenceDiagram {
 }
 ```
 
-The primary is prepended to the participants emitted in the diagram, so a single declaration is enough — no need to also list the same name via `participant("SUT")`. If you do declare a participant with the same name elsewhere (top level or inside a `box { }`), the primary is suppressed so it is not double-emitted; your explicit declaration wins (and keeps its position).
+The primary is prepended to the participants emitted in the diagram, so a single declaration is enough, with no need to also list the same name via `participant("SUT")`. If you do declare a participant with the same name elsewhere (top level or inside a `box { }`), the primary is suppressed so it is not double-emitted; your explicit declaration wins (and keeps its position).
 
-`primary.<type>(name)` accepts the same eight participant kinds as the top-level methods and returns the same handle for `.withColour(...)` / `.withAlias(...)` chaining. Setting `primary` twice overwrites the previous value — only one primary is honoured.
+`primary.<type>(name)` accepts the same eight participant kinds as the top-level methods and returns the same handle for `.withColour(...)` / `.withAlias(...)` chaining. Setting `primary` twice overwrites the previous value, so only one primary is honoured.
 
 ### Replacement Semantics
 

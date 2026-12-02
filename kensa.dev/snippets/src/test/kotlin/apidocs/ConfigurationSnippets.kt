@@ -1,4 +1,4 @@
-// Snippet source for kensa.dev/docs/api/configuration.md — Kotlin tabs
+// Snippet source for kensa.dev/docs/api/configuration.md: Kotlin tabs
 package apidocs
 
 import dev.kensa.Kensa
