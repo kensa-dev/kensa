@@ -24,8 +24,7 @@ import kotlin.system.exitProcess
 import com.eclipsesource.json.Json.`object` as jsonObject
 
 /** The outcome of [ForkedOutput.merge]: how many partial bundles it read and which of them never finished. */
-@KensaInternalApi
-class MergeResult(val partials: Int, val unfinished: List<String>) {
+internal class MergeResult(val partials: Int, val unfinished: List<String>) {
     val finished: Boolean get() = partials > 0 && unfinished.isEmpty()
 }
 
@@ -39,7 +38,7 @@ object ForkedOutput {
 
     private const val PARTIALS = "partials"
 
-    fun prepare(outputDir: Path, pid: Long) {
+    internal fun prepare(outputDir: Path, pid: Long) {
         IoUtil.recreate(outputDir)
         val marker = jsonObject()
             .add("startedAt", Instant.now().toString())
@@ -49,16 +48,16 @@ object ForkedOutput {
         outputDir.resolve("run.json").replaceWith(marker.toString())
     }
 
-    fun merge(outputDir: Path): MergeResult {
-        val partials = partialDirs(outputDir)
+    internal fun merge(outputDir: Path): MergeResult {
+        val partials = Partials(partialDirs(outputDir))
         outputDir.createDirectories()
         mergeIndices(outputDir, partials)
         mergeSearchIndex(outputDir, partials)
-        mergeShell(outputDir, partials)
+        mergeShell(outputDir, partials.dirs)
         return mergeRun(outputDir, partials)
     }
 
-    fun run(args: Array<String>): Int {
+    internal fun run(args: Array<String>): Int {
         val command = args.firstOrNull()
         val pid = args.getOrNull(2)?.toLongOrNull()
         return when {
@@ -98,17 +97,47 @@ object ForkedOutput {
             ?: emptyList()
 
     private fun readJson(file: Path): JsonObject? =
-        file.takeIf { it.exists() }?.let { Json.parse(it.readText()).asObject() }
+        file.takeIf { it.exists() }?.let { runCatching { Json.parse(it.readText()).asObject() }.getOrNull() }
 
-    private fun mergeIndices(outputDir: Path, partials: List<Path>) {
+    /**
+     * The partial folders of a merge, oldest run first. A file that is missing is not an
+     * error (a JVM that never got that far also has no finishedAt), but one that exists
+     * and cannot be read is a JVM killed mid-write: the partial is recorded as damaged
+     * and whatever else it wrote is still merged.
+     */
+    private class Partials(unordered: List<Path>) {
+        val damaged = sortedSetOf<String>()
+
+        val dirs: List<Path> = unordered.sortedWith(
+            compareBy<Path>({ readJson(it.resolve("run.json"))?.getString("startedAt", "") ?: "" }, { it.name })
+        )
+
+        fun <T> read(dir: Path, block: () -> T?): T? =
+            try {
+                block()
+            } catch (e: Exception) {
+                damaged.add(dir.name)
+                null
+            }
+
+        fun json(dir: Path, file: String): JsonObject? =
+            read(dir) { dir.resolve(file).takeIf { it.exists() }?.let { Json.parse(it.readText()).asObject() } }
+
+        /** Entries of every partial, a class that appears in several kept once, from the latest partial. */
+        fun <T> perClass(file: String, entries: (JsonObject) -> List<T>, classOf: (T) -> String): List<T> =
+            dirs.flatMap { dir -> read(dir) { json(dir, file)?.let(entries) }.orEmpty() }
+                .asReversed().distinctBy(classOf).asReversed()
+    }
+
+    private fun mergeIndices(outputDir: Path, partials: Partials) {
         val indices = partials
-            .flatMap { readJson(it.resolve("indices.json"))?.get("indices")?.asArray()?.toList() ?: emptyList() }
-            .sortedBy { it.asObject().getString("testClass", "") }
+            .perClass("indices.json", { it.get("indices")?.asArray()?.map(JsonValue::asObject) ?: emptyList() }) { it.getString("testClass", "") }
+            .sortedBy { it.getString("testClass", "") }
 
         val edges = partials
-            .flatMap { readJson(it.resolve(DIAGRAM_EDGES_FILE))?.get("classes")?.asArray()?.map(JsonValue::asObject) ?: emptyList() }
-            .sortedBy { it.getString("testClass", "") }
-            .flatMap { entry -> entry.get("edges").asArray().map { it.asArray()[0].asString() to it.asArray()[1].asString() } }
+            .perClass(DIAGRAM_EDGES_FILE, { json -> json.get("classes")?.asArray()?.map(::classEdges) ?: emptyList() }) { it.first }
+            .sortedBy { it.first }
+            .flatMap { it.second }
         val diagram = ComponentDiagramFactory().createFromEdges(edges)
 
         val json = jsonObject()
@@ -117,8 +146,16 @@ object ForkedOutput {
         outputDir.resolve("indices.json").writeText(toJsonString()(json))
     }
 
-    private fun mergeSearchIndex(outputDir: Path, partials: List<Path>) {
-        val corpus = partials.mapNotNull { SearchCorpusFile.read(it) }.fold(SearchCorpus(emptyMap(), emptyList()), SearchCorpus::plus)
+    private fun classEdges(entry: JsonValue): Pair<String, List<Pair<String, String>>> {
+        val o = entry.asObject()
+        return o.getString("testClass", "") to o.get("edges").asArray().map { it.asArray()[0].asString() to it.asArray()[1].asString() }
+    }
+
+    private fun mergeSearchIndex(outputDir: Path, partials: Partials) {
+        val corpora = partials.dirs.mapNotNull { dir -> partials.read(dir) { SearchCorpusFile.read(dir) } }
+        val latestByClass = corpora.flatMapIndexed { i, corpus -> corpus.texts.map { it.testId to i } }.toMap()
+        val corpus = corpora.mapIndexed { i, c -> SearchCorpus(c.namesByValue, c.texts.filter { latestByClass[it.testId] == i }) }
+            .fold(SearchCorpus(emptyMap(), emptyList()), SearchCorpus::plus)
         SearchIndexWriter().write(outputDir, corpus.terms())
     }
 
@@ -131,9 +168,12 @@ object ForkedOutput {
         }
     }
 
-    private fun mergeRun(outputDir: Path, partials: List<Path>): MergeResult {
-        val markers = partials.map { it to readJson(it.resolve("run.json")) }
-        val unfinished = markers.filter { (_, marker) -> marker == null || marker.get("finishedAt")?.isString != true }.map { it.first.name }
+    private fun mergeRun(outputDir: Path, partialSet: Partials): MergeResult {
+        val partials = partialSet.dirs
+        val markers = partials.map { it to partialSet.json(it, "run.json") }
+        val unfinished = markers
+            .filter { (dir, marker) -> marker == null || marker.get("finishedAt")?.isString != true || dir.name in partialSet.damaged }
+            .map { it.first.name }
         val present = markers.mapNotNull { it.second }
         val base = present.firstOrNull() ?: readJson(outputDir.resolve("run.json"))
 
@@ -150,6 +190,7 @@ object ForkedOutput {
             .add("hostname", base?.getString("hostname", "") ?: localHostname())
             .add("finishedAt", finishedAt)
         listOf("classes", "passed", "failed", "disabled").forEach { key -> json.add(key, present.sumOf { it.getInt(key, 0) }) }
+        json.add("jvms", partials.size)
         if (unfinished.isNotEmpty()) json.add("unfinishedPartials", Json.array().apply { unfinished.forEach { add(it) } })
         present.firstNotNullOfOrNull { it.get("logSources")?.takeIf(JsonValue::isArray) }?.let { json.add("logSources", it) }
 

@@ -2,6 +2,7 @@ package dev.kensa.output.search
 
 import com.eclipsesource.json.Json
 import dev.kensa.context.TestContainer
+import dev.kensa.output.replaceWith
 import dev.kensa.output.json.JsonTransforms.toJsonString
 import dev.kensa.render.Renderers
 import dev.kensa.sentence.RenderedToken
@@ -168,7 +169,6 @@ internal class SearchIndexWriter {
     }
 }
 
-
 internal object SearchCorpusFile {
     const val NAME = "search-corpus.json"
 
@@ -189,7 +189,7 @@ internal object SearchCorpusFile {
                     )
                 }
             })
-        outputDir.resolve(NAME).writeText(toJsonString()(json))
+        outputDir.resolve(NAME).replaceWith(toJsonString()(json))
     }
 
     fun read(outputDir: Path): SearchCorpus? {

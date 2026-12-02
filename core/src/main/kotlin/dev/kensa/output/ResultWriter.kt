@@ -52,14 +52,13 @@ internal fun copyStaticResources(dir: Path) {
 internal class ResultWriter(
     private val configuration: Configuration,
     private val componentDiagramFactory: ComponentDiagramFactory,
-    id: String? = null,
 ) {
 
     private val startedAt: Instant = Instant.now()
     private val pid: Long = ProcessHandle.current().pid()
 
     // The start time keeps a recycled pid from reusing an earlier partial's folder.
-    private val partialId: String = id ?: "$pid-${startedAt.toEpochMilli()}"
+    private val partialId: String = "$pid-${startedAt.toEpochMilli()}"
     private val hostname: String = localHostname()
     private val partial: Boolean = configuration.partialOutput
 
@@ -238,7 +237,7 @@ internal class ResultWriter(
                     }
                 })
 
-            aggregateDir.resolve("configuration.json").writeText(json.toString())
+            aggregateDir.resolve("configuration.json").replaceWith(json.toString())
         }
 
     private fun acronymsAsJson(acronyms: Collection<Acronym>) = jsonObject().apply {
@@ -277,7 +276,7 @@ internal class ResultWriter(
             </body>
             </html>
         """.trimIndent()
-        aggregateDir.resolve("index.html").writeText(html)
+        aggregateDir.resolve("index.html").replaceWith(html)
     }
 
     private fun writeSearchIndex(containers: List<TestContainer>) {
@@ -305,7 +304,7 @@ internal class ResultWriter(
                 .add("aggregateComponentDiagram", aggregateDiagram?.toString())
             val string = toJsonString()(json)
 
-            aggregateDir.resolve("indices.json").writeText(string)
+            aggregateDir.resolve("indices.json").replaceWith(string)
         }
         if (partial) writeDiagramEdges(containers)
     }
@@ -324,6 +323,6 @@ internal class ResultWriter(
                 }
             }
         )
-        aggregateDir.resolve(DIAGRAM_EDGES_FILE).writeText(toJsonString()(json))
+        aggregateDir.resolve(DIAGRAM_EDGES_FILE).replaceWith(toJsonString()(json))
     }
 }

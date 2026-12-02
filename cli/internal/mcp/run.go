@@ -47,6 +47,9 @@ type runMarker struct {
 	// UnfinishedPartials is written by the merge of a forked run: the JVMs
 	// that never finished. Their classes are missing from the aggregates.
 	UnfinishedPartials []string `json:"unfinishedPartials,omitempty"`
+	// Jvms is the number of JVM partials a merge folded in; only a merged
+	// marker has it. Zero means the merge found nothing to fold.
+	Jvms *int `json:"jvms"`
 }
 
 // runInfo describes the state of the run that produced a bundle.
@@ -160,19 +163,21 @@ func (s bundleShape) runInfo() runInfo {
 		info.RunFinishedAt = m.FinishedAt
 		return info
 	}
-	// A merged run with a JVM that died has an indices.json, but not for the whole run.
-	unfinishedPartials := len(m.UnfinishedPartials) > 0
+	// A merged run with a JVM that died, or with no JVM at all, has an
+	// indices.json but not for the whole run: a merge marker without
+	// finishedAt never means complete.
+	mergeUnfinished := len(m.UnfinishedPartials) > 0 || m.Jvms != nil
 	// indices.json only appears at the end of a run and the wipe at run start
 	// removes the previous one, so its presence beside an unfinished marker
 	// means the run finished and died (or is dying) before the marker was
 	// finalised. Decide that before probing the pid, which may be recycled.
-	if s.hasIndices() && !unfinishedPartials {
+	if s.hasIndices() && !mergeUnfinished {
 		info.RunState = runComplete
 		return info
 	}
 	// The pid is only meaningful on the host that ran the tests.
 	switch {
-	case unfinishedPartials:
+	case mergeUnfinished:
 		info.RunState = runIncomplete
 	case !sameHost(m.Hostname, localHostname()):
 		info.RunState = runIncomplete

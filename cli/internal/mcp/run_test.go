@@ -257,3 +257,34 @@ func TestRunInfoIncompleteWhenPartialsNeverFinished(t *testing.T) {
 		t.Errorf("got %+v", info)
 	}
 }
+
+func bundleWithMarker(t *testing.T, marker string) string {
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, "indices.json"), indicesJSON(t))
+	writeFile(t, filepath.Join(dir, "run.json"), marker)
+	return dir
+}
+
+func TestRunInfoIncompleteWhenAMergeFoundNoPartials(t *testing.T) {
+	dir := bundleWithMarker(t, `{"startedAt":"2026-08-27T09:00:00Z","pid":`+itoa(deadPid)+`,"finishedAt":null,"classes":0,"jvms":0}`)
+	info := runInfoOf(dir)
+	if info.RunState != "incomplete" {
+		t.Errorf("got %+v", info)
+	}
+}
+
+func TestRunInfoCompleteWhenAMergeFinished(t *testing.T) {
+	dir := bundleWithMarker(t, `{"startedAt":"2026-08-27T09:00:00Z","pid":1,"finishedAt":"2026-08-27T09:03:00Z","classes":3,"jvms":2}`)
+	info := runInfoOf(dir)
+	if info.RunState != "complete" || info.RunFinishedAt != "2026-08-27T09:03:00Z" {
+		t.Errorf("got %+v", info)
+	}
+}
+
+func TestRunInfoCompleteWhenUnfinishedMarkerWithoutJvmsHasIndices(t *testing.T) {
+	dir := bundleWithMarker(t, `{"startedAt":"2026-08-27T09:00:00Z","pid":`+itoa(deadPid)+`,"finishedAt":null,"classes":3}`)
+	info := runInfoOf(dir)
+	if info.RunState != "complete" {
+		t.Errorf("got %+v", info)
+	}
+}
