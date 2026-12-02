@@ -2,6 +2,9 @@
 
 ### v1.0.4
 
+Added:
+  - **UI tests take your own driver and common settings.** `createDriver()` on `KensaPlaywrightUiTest` and `KensaSeleniumUiTest` can now be overridden, and `PlaywrightBrowserDriver(page, closing)` closes only what it is handed, so a test can keep a browser it owns open. Hooks cover the usual changes without a custom driver: `browserType` and `configurePageOptions` for Playwright, `headless`, `remoteUrl` and `chromeDriverService` for Selenium. The defaults behave as before (#299).
+
 Fixes:
   - **A `PerSuite` tab renders once under parallel classes.** With JUnit running classes in parallel, two classes sharing a `PerSuite` tab could both render it and write its file at the same time, leaving the file torn or out of step with the report. The tab is now rendered once and every class points at that one result (#295).
   - **The report reads more easily.** Text that was faint or low-contrast is now clearer in light and dark mode: the sidebar, test cards, tables, interactions, search results and the overview panels.

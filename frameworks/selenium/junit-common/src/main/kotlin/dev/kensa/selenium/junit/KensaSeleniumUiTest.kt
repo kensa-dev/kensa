@@ -4,14 +4,19 @@ import dev.kensa.selenium.SeleniumBrowserDriver
 import dev.kensa.uitesting.UserStub
 import dev.kensa.uitesting.junit.KensaUiTest
 import org.openqa.selenium.chrome.ChromeDriver
+import org.openqa.selenium.chrome.ChromeDriverService
 import org.openqa.selenium.chrome.ChromeOptions
+import org.openqa.selenium.remote.RemoteWebDriver
+import java.net.URL
 
 /**
  * Base class for Kensa UI tests that use Selenium. Handles driver creation —
  * subclasses only need to provide the [UserStub].
  *
  * Defaults: headless Chrome with `--headless=new`, `--no-sandbox`,
- * `--disable-dev-shm-usage` (CI-friendly). Override [configureChromeOptions] to customise.
+ * `--disable-dev-shm-usage` (CI-friendly). Override [configureChromeOptions] to customise,
+ * [headless] to run headed, [remoteUrl] to use a grid, [chromeDriverService] to configure the
+ * local driver service, or [createDriver] to supply your own driver.
  *
  * Example (Kotlin):
  * ```kotlin
@@ -28,7 +33,7 @@ import org.openqa.selenium.chrome.ChromeOptions
  * ```java
  * public class LoginTest extends KensaSeleniumUiTest<TheUser> {
  *     @Override
- *     protected TheUser createUser(SeleniumBrowserDriver driver) {
+ *     public TheUser createUser(SeleniumBrowserDriver driver) {
  *         return new TheUser(driver);
  *     }
  *
@@ -44,11 +49,34 @@ abstract class KensaSeleniumUiTest<U : UserStub<SeleniumBrowserDriver>> : KensaU
     /** Customise the [ChromeOptions] before the browser is launched. Default: no-op. */
     protected open fun configureChromeOptions(options: ChromeOptions) {}
 
-    final override fun createDriver(): SeleniumBrowserDriver {
+    /** Whether to pass `--headless=new`. Default: `true`. */
+    protected open fun headless(): Boolean = true
+
+    /**
+     * URL of a remote WebDriver endpoint such as a grid. When non-null a [RemoteWebDriver] is used.
+     * A [RemoteWebDriver] is not a `ChromiumDriver`, so screenshots are viewport-only rather than full-page.
+     * Default: `null`.
+     */
+    protected open fun remoteUrl(): URL? = null
+
+    /**
+     * The [ChromeDriverService] for a local [ChromeDriver]. Not called when [remoteUrl] is set.
+     * Called once per test; the driver stops the service when it quits. Default: `null`.
+     */
+    protected open fun chromeDriverService(): ChromeDriverService? = null
+
+    /**
+     * Creates the browser driver. Anything you create yourself and do not hand to the driver is yours to close.
+     */
+    override fun createDriver(): SeleniumBrowserDriver {
         val options = ChromeOptions().apply {
-            addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage")
+            if (headless()) addArguments("--headless=new")
+            addArguments("--no-sandbox", "--disable-dev-shm-usage")
         }
         configureChromeOptions(options)
-        return SeleniumBrowserDriver(ChromeDriver(options))
+        val webDriver = remoteUrl()?.let { RemoteWebDriver(it, options) }
+            ?: chromeDriverService()?.let { ChromeDriver(it, options) }
+            ?: ChromeDriver(options)
+        return SeleniumBrowserDriver(webDriver)
     }
 }

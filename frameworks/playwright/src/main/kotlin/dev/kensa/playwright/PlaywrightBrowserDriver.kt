@@ -7,7 +7,10 @@ import dev.kensa.uitesting.BrowserDriver
 /**
  * [BrowserDriver] implementation backed by a Playwright [Page].
  *
- * Example:
+ * [quit] closes what the driver was given, in order, attempting every one. The first failure is
+ * rethrown and later ones are added to it as suppressed.
+ *
+ * Example, owning the whole stack:
  * ```kotlin
  * override fun createDriver(): BrowserDriver {
  *     val playwright = Playwright.create()
@@ -15,28 +18,37 @@ import dev.kensa.uitesting.BrowserDriver
  *     return PlaywrightBrowserDriver(browser.newPage(), playwright)
  * }
  * ```
+ *
+ * Example, owning only the page's context (the browser and Playwright are managed elsewhere):
+ * ```kotlin
+ * PlaywrightBrowserDriver(page, listOf(page.context()))
+ * ```
  */
-class PlaywrightBrowserDriver(
+class PlaywrightBrowserDriver private constructor(
     val page: Page,
-    private val playwright: Playwright,
+    private val closing: () -> List<AutoCloseable>,
 ) : BrowserDriver {
+
+    /** Closes the context, then its browser, then [playwright] on [quit]. */
+    constructor(page: Page, playwright: Playwright) : this(
+        page,
+        {
+            val context = page.context()
+            listOfNotNull(context, context.browser(), playwright)
+        },
+    )
+
+    /** Closes exactly [closing], in the order given, on [quit]. */
+    constructor(page: Page, closing: List<AutoCloseable>) : this(page, { closing })
 
     override fun takeScreenshot(): ByteArray =
         page.screenshot(Page.ScreenshotOptions().setFullPage(true))
 
     override fun quit() {
-        val context = page.context()
-        val browser = context.browser()
-        val closers = listOfNotNull(
-            context::close,
-            browser?.let { { it.close() } },
-            playwright::close,
-        )
-
         var primary: Throwable? = null
-        for (close in closers) {
+        for (closeable in closing()) {
             try {
-                close()
+                closeable.close()
             } catch (t: Throwable) {
                 if (primary == null) primary = t else primary.addSuppressed(t)
             }

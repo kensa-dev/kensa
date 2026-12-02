@@ -34,13 +34,13 @@ The `-junit5` and `-junit6` artifacts share the same source, so choose the one t
 |------|---------|---------|
 | `KensaPlaywrightUiTest<U>` | `dev.kensa.playwright.junit` | Base class for Playwright UI tests, driver creation handled |
 | `KensaSeleniumUiTest<U>` | `dev.kensa.selenium.junit` | Base class for Selenium UI tests, driver creation handled |
-| `KensaUiTest<D, U>` | `dev.kensa.uitesting.junit` | Lower-level base class if you want full control over driver creation (`D` = your `BrowserDriver` subtype) |
+| `KensaUiTest<D, U>` | `dev.kensa.uitesting.junit` | Lower-level base class if the hooks on the two classes above are not enough (`D` = your `BrowserDriver` subtype) |
 | `UserStub<D>` | `dev.kensa.uitesting` | Base class for page objects; exposes typed `driver` |
 | `BrowserDriver` | `dev.kensa.uitesting` | Common interface implemented by `PlaywrightBrowserDriver` and `SeleniumBrowserDriver` |
 | `screenshot(label)` | `dev.kensa.uitesting` | Called from a `UserStub` method to capture the current page state |
 | Screenshots tab | n/a | Report tab that renders all captured screenshots for a test invocation |
 
-In the common case, extend `KensaPlaywrightUiTest<U>` or `KensaSeleniumUiTest<U>` and implement just `createUser(driver)`. The base class supplies a sensible headless driver. Override `configureLaunchOptions` (Playwright) or `configureChromeOptions` (Selenium) to customise.
+In the common case, extend `KensaPlaywrightUiTest<U>` or `KensaSeleniumUiTest<U>` and implement just `createUser(driver)`. The base class supplies a sensible headless driver. Override `configureLaunchOptions` (Playwright) or `configureChromeOptions` (Selenium) to customise. From **1.0.4**, further hooks pick the browser type, run headed, or use a grid. See the [quickstart](./quickstart.md#customising-the-driver).
 
 The framework creates a fresh driver and user per test method, then disposes the driver after the test.
 

@@ -1,5 +1,6 @@
 package dev.kensa.playwright.junit
 
+import com.microsoft.playwright.Browser
 import com.microsoft.playwright.BrowserType
 import com.microsoft.playwright.Playwright
 import dev.kensa.playwright.PlaywrightBrowserDriver
@@ -10,7 +11,8 @@ import dev.kensa.uitesting.junit.KensaUiTest
  * Base class for Kensa UI tests that use Playwright. Handles driver creation —
  * subclasses only need to provide the [UserStub].
  *
- * Defaults: headless Chromium. Override [configureLaunchOptions] to customise.
+ * Defaults: headless Chromium. Override [configureLaunchOptions], [browserType] and
+ * [configurePageOptions] to customise, or [createDriver] to supply your own driver.
  *
  * Example (Kotlin):
  * ```kotlin
@@ -27,7 +29,7 @@ import dev.kensa.uitesting.junit.KensaUiTest
  * ```java
  * public class LoginTest extends KensaPlaywrightUiTest<TheUser> {
  *     @Override
- *     protected TheUser createUser(PlaywrightBrowserDriver driver) {
+ *     public TheUser createUser(PlaywrightBrowserDriver driver) {
  *         return new TheUser(driver);
  *     }
  *
@@ -43,13 +45,25 @@ abstract class KensaPlaywrightUiTest<U : UserStub<PlaywrightBrowserDriver>> : Ke
     /** Customise the [BrowserType.LaunchOptions] before the browser is launched. Default: no-op. */
     protected open fun configureLaunchOptions(options: BrowserType.LaunchOptions) {}
 
-    final override fun createDriver(): PlaywrightBrowserDriver {
+    /** The [BrowserType] to launch. Default: Chromium. */
+    protected open fun browserType(playwright: Playwright): BrowserType = playwright.chromium()
+
+    /** Customise the [Browser.NewPageOptions] used to open the page. Default: no-op. */
+    protected open fun configurePageOptions(options: Browser.NewPageOptions) {}
+
+    /**
+     * Launches the browser and opens a page. The returned driver closes the context, browser and
+     * Playwright on quit. Anything you create yourself and do not hand to the driver is yours to close.
+     */
+    override fun createDriver(): PlaywrightBrowserDriver {
         val playwright = Playwright.create()
         try {
             val launchOptions = BrowserType.LaunchOptions().setHeadless(true)
             configureLaunchOptions(launchOptions)
-            val browser = playwright.chromium().launch(launchOptions)
-            return PlaywrightBrowserDriver(browser.newPage(), playwright)
+            val browser = browserType(playwright).launch(launchOptions)
+            val pageOptions = Browser.NewPageOptions()
+            configurePageOptions(pageOptions)
+            return PlaywrightBrowserDriver(browser.newPage(pageOptions), playwright)
         } catch (t: Throwable) {
             runCatching { playwright.close() }
             throw t
