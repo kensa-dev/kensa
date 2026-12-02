@@ -55,7 +55,7 @@ export function StackedBarPanel({title, groups, prefix, onFilter}: StackedBarPan
                             <div
                                 key={group.key}
                                 style={{height: bandHeight}}
-                                className="-mx-1 flex items-center justify-between gap-1 rounded px-1 text-left text-[11px] text-muted-foreground"
+                                className="-mx-1 flex items-center justify-between gap-1 rounded px-1 text-left text-xs text-muted-foreground"
                                 title="(default package)"
                             >
                                 <span className="truncate">(default package)</span>
@@ -67,7 +67,7 @@ export function StackedBarPanel({title, groups, prefix, onFilter}: StackedBarPan
                                 type="button"
                                 onClick={() => onFilter(prefix + group.key)}
                                 style={{height: bandHeight}}
-                                className="-mx-1 flex items-center justify-between gap-1 rounded px-1 text-left text-[11px] hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                className="-mx-1 flex items-center justify-between gap-1 rounded px-1 text-left text-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                 title={group.key}
                             >
                                 <span className="truncate">{group.key.split('.').slice(trimmed).join('.')}</span>
@@ -86,7 +86,7 @@ export function StackedBarPanel({title, groups, prefix, onFilter}: StackedBarPan
                         </BarChart>
                     </ChartContainer>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 pt-2 text-[10px] text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-muted-foreground">
                     {activeKeys.map(key => (
                         <span key={key} className="flex items-center gap-1">
                             <span className="h-2 w-2 rounded-[2px]" style={{background: RESULT_CHART_CONFIG[key].color}}/>

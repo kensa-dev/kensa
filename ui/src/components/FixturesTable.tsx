@@ -46,8 +46,8 @@ export const FixturesTable = ({fixtures, fixtureSpecs, testState, highlights = [
 
             <TableHeader>
                 <TableRow className="border-b border-border hover:bg-transparent">
-                    <TableHead className="h-8 py-2 text-[10px] uppercase tracking-widest">Name</TableHead>
-                    <TableHead className="h-8 py-2 text-[10px] uppercase tracking-widest">Value</TableHead>
+                    <TableHead className="h-8 py-2 text-[11px] uppercase tracking-widest">Name</TableHead>
+                    <TableHead className="h-8 py-2 text-[11px] uppercase tracking-widest">Value</TableHead>
                 </TableRow>
             </TableHeader>
 
@@ -58,7 +58,7 @@ export const FixturesTable = ({fixtures, fixtureSpecs, testState, highlights = [
                             {row.depth > 0 ? (
                                 <span className="inline-flex items-center gap-1">
                                     <span
-                                        className="text-muted-foreground/50 select-none shrink-0"
+                                        className="text-muted-foreground select-none shrink-0"
                                         style={{paddingLeft: `${(row.depth - 1) * 12}px`}}
                                     >↳</span>
                                     <span>{row.key}</span>

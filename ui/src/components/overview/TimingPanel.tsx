@@ -30,11 +30,11 @@ export function TimingPanel({timing}: TimingPanelProps) {
                 />
                 <StatTile label="peak concurrent tests" value={`${timing.peak}`}/>
                 <div className="min-w-[240px] flex-1">
-                    <p className="pb-1 text-[10px] text-muted-foreground">concurrency over wall clock</p>
+                    <p className="pb-1 text-xs text-muted-foreground">concurrency over wall clock</p>
                     <ChartContainer config={CHART_CONFIG} className="aspect-auto h-[90px] w-full">
                         <AreaChart data={timing.steps} margin={{top: 0, right: 0, bottom: 0, left: 0}}>
-                            <XAxis dataKey="t" type="number" domain={[0, timing.wallClockMs]} tickFormatter={formatMs} tickLine={false} axisLine={false} tickMargin={4} className="text-[10px]"/>
-                            <YAxis allowDecimals={false} width={24} tickLine={false} axisLine={false} tickMargin={2} className="text-[10px]"/>
+                            <XAxis dataKey="t" type="number" domain={[0, timing.wallClockMs]} tickFormatter={formatMs} tickLine={false} axisLine={false} tickMargin={4} className="text-[11px]"/>
+                            <YAxis allowDecimals={false} width={24} tickLine={false} axisLine={false} tickMargin={2} className="text-[11px]"/>
                             <ChartTooltip content={<ChartTooltipContent labelFormatter={label => formatMs(Number(label))}/>}/>
                             <Area type="stepAfter" dataKey="running" stroke={SERIES_COLOURS[0]} strokeWidth={1} fill={SERIES_COLOURS[0]} fillOpacity={0.25} isAnimationActive={false}/>
                         </AreaChart>

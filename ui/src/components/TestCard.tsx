@@ -129,19 +129,19 @@ export const TestCard = ({ test, initialExpanded = false, initialExpandedInvocat
                 )}
                 onClick={() => !isDisabled && setIsExpanded(!isExpanded)}
             >
-                <h3 className={"font-bold flex items-center gap-2 text-sm tracking-tight"}>
+                <h2 className={"font-bold flex items-center gap-2 text-sm tracking-tight"}>
                     <StateIcon state={state} />
                     {test.displayName}
                     <AnchorLink testId={testId} method={test.testMethod} />
                     <AnchorLink testId={testId} method={test.testMethod} embed />
-                </h3>
+                </h2>
 
                 <div className="flex items-center gap-1.5 ml-4">
                     <EpicList epics={test.epics} testState={state} />
                     <IssueList issues={test.issues} testState={state} />
                     <TagList tags={test.tags} />
                     {!isDisabled && !isExpanded && test.invocations.length > 1 && (
-                        <span className="text-[10px] font-mono text-muted-foreground/60 tabular-nums">
+                        <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
                             {test.invocations.length}×
                         </span>
                     )}

@@ -202,7 +202,7 @@ export const InteractionContent = ({
                 )}>
                     <div
                         className={cn(
-                            "px-4 py-1.5 border-b flex items-center gap-2 text-[10px] font-black uppercase tracking-widest shrink-0",
+                            "px-4 py-1.5 border-b flex items-center gap-2 text-[11px] font-black uppercase tracking-widest shrink-0",
                             "bg-background border-border/20 text-muted-foreground/90",
                             "rounded-t-xl"
                         )}
@@ -248,7 +248,7 @@ export const InteractionContent = ({
                     <div className="bg-muted/40 px-3 py-1.5 border-b border-border/50 flex justify-between items-center shrink-0 gap-4">
                         <div className="flex items-center gap-2 shrink-0 text-muted-foreground">
                             <FileJson size={14} className="text-primary/60"/>
-                            <span className="text-[10px] font-mono uppercase tracking-widest">{payloads[0].name}</span>
+                            <span className="text-[11px] font-mono uppercase tracking-widest">{payloads[0].name}</span>
                         </div>
 
                         {/* Search Toolbar */}
@@ -272,7 +272,7 @@ export const InteractionContent = ({
                             />
                             {searchQuery && (
                                 <div className="flex items-center gap-1 shrink-0">
-                                    <span className="text-[9px] font-mono text-muted-foreground px-1 border-r border-border mr-1">
+                                    <span className="text-[11px] font-mono text-muted-foreground px-1 border-r border-border mr-1">
                                         {matchCount > 0 ? `${currentIndex + 1}/${matchCount}` : "0/0"}
                                     </span>
                                     <button onClick={prevMatch} className="text-muted-foreground hover:text-foreground p-0.5"><ChevronUp size={12}/></button>
@@ -302,7 +302,7 @@ export const InteractionContent = ({
                                 <WrapText size={14}/>
                             </button>
                             <button onClick={onCopy} className="p-1.5 text-muted-foreground hover:text-foreground" title="Copy"><Copy size={14}/></button>
-                            <span className="text-[9px] font-bold text-accent-foreground uppercase bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20 ml-1">
+                            <span className="text-[11px] font-bold text-accent-foreground uppercase bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20 ml-1">
                                 {payloads[0].language}
                             </span>
                         </div>

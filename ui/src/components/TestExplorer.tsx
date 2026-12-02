@@ -351,7 +351,7 @@ export const TestExplorer = React.memo(function TestExplorer({indices, sourceMet
 
                                     <div className="flex flex-wrap items-center gap-1 pl-7 w-full">
                                         {queryMeta.packages.map(p => (
-                                            <Badge key={p} variant="secondary" className="h-5 text-[9px] gap-1 px-1 bg-primary/10 text-accent-foreground border-primary/40 max-w-[160px]">
+                                            <Badge key={p} variant="secondary" className="h-5 text-[11px] gap-1 px-1 bg-primary/10 text-accent-foreground border-primary/40 max-w-[160px]">
                                                 <span className="truncate">pkg:{p}</span>
                                                 <span className="cursor-pointer shrink-0" onPointerDown={(e) => { e.stopPropagation(); e.preventDefault(); handleRemoveBadge(`pkg:${p}`); }}>
                                                     <X size={10} className="pointer-events-none" />
@@ -359,7 +359,7 @@ export const TestExplorer = React.memo(function TestExplorer({indices, sourceMet
                                             </Badge>
                                         ))}
                                         {queryMeta.states.map(s => (
-                                            <Badge key={s} variant="secondary" className="h-5 text-[9px] gap-1 px-1 bg-blue-500/10 text-blue-600 border-blue-200">
+                                            <Badge key={s} variant="secondary" className="h-5 text-[11px] gap-1 px-1 bg-blue-500/10 text-blue-600 border-blue-200">
                                                 state:{s}
                                                 <span className="cursor-pointer" onPointerDown={(e) => { e.stopPropagation(); e.preventDefault(); handleRemoveBadge(`state:${s}`); }}>
                                                         <X size={10} className="pointer-events-none" />
@@ -367,7 +367,7 @@ export const TestExplorer = React.memo(function TestExplorer({indices, sourceMet
                                             </Badge>
                                         ))}
                                         {queryMeta.issues.map(i => (
-                                            <Badge key={i} variant="secondary" className="h-5 text-[9px] gap-1 px-1 bg-amber-500/10 text-amber-600 border-amber-200">
+                                            <Badge key={i} variant="secondary" className="h-5 text-[11px] gap-1 px-1 bg-amber-500/10 text-amber-600 border-amber-200">
                                                 issue:{i}
                                                 <span className="cursor-pointer" onPointerDown={(e) => { e.stopPropagation(); e.preventDefault(); handleRemoveBadge(`issue:${i}`); }}>
                                                         <X size={10} className="pointer-events-none" />
@@ -375,7 +375,7 @@ export const TestExplorer = React.memo(function TestExplorer({indices, sourceMet
                                             </Badge>
                                         ))}
                                         {queryMeta.epics.map(e => (
-                                            <Badge key={e} variant="secondary" className="h-5 text-[9px] gap-1 px-1 bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-200 dark:border-violet-800">
+                                            <Badge key={e} variant="secondary" className="h-5 text-[11px] gap-1 px-1 bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-200 dark:border-violet-800">
                                                 epic:{e}
                                                 <span className="cursor-pointer" onPointerDown={(ev) => { ev.stopPropagation(); ev.preventDefault(); handleRemoveBadge(`epic:${e}`); }}>
                                                         <X size={10} className="pointer-events-none" />
@@ -383,7 +383,7 @@ export const TestExplorer = React.memo(function TestExplorer({indices, sourceMet
                                             </Badge>
                                         ))}
                                         {queryMeta.tags.map(t => (
-                                            <Badge key={t} variant="secondary" className="h-5 text-[9px] gap-1 px-1 bg-neutral-500/10 text-neutral-700 dark:text-neutral-300 border-neutral-400/60 max-w-[160px]">
+                                            <Badge key={t} variant="secondary" className="h-5 text-[11px] gap-1 px-1 bg-neutral-500/10 text-neutral-700 dark:text-neutral-300 border-neutral-400/60 max-w-[160px]">
                                                 <span className="truncate">tag:{t}</span>
                                                 <span className="cursor-pointer shrink-0" onPointerDown={(e) => { e.stopPropagation(); e.preventDefault(); handleRemoveBadge(`tag:${t}`); }}>
                                                     <X size={10} className="pointer-events-none" />
@@ -391,7 +391,7 @@ export const TestExplorer = React.memo(function TestExplorer({indices, sourceMet
                                             </Badge>
                                         ))}
                                         {queryMeta.text && (
-                                            <Badge variant="secondary" className="h-5 text-[9px] gap-1 px-1 bg-muted/80 text-muted-foreground border-border max-w-[160px]">
+                                            <Badge variant="secondary" className="h-5 text-[11px] gap-1 px-1 bg-muted/80 text-muted-foreground border-border max-w-[160px]">
                                                 <span className="truncate">{queryMeta.text}</span>
                                                 <span className="cursor-pointer shrink-0" onPointerDown={(e) => { e.stopPropagation(); e.preventDefault(); handleRemoveText(); }}>
                                                     <X size={10} className="pointer-events-none" />
@@ -402,7 +402,7 @@ export const TestExplorer = React.memo(function TestExplorer({indices, sourceMet
                                         <input
                                             ref={inputRef}
                                             placeholder="Filter tests..."
-                                            className="flex-1 bg-transparent border-none py-0.5 text-[13px] outline-none min-w-[120px]"
+                                            className="flex-1 bg-transparent border-none py-0.5 text-[13px] outline-none placeholder:text-muted-foreground min-w-[120px]"
                                             value={inputValue}
                                             onChange={(e) => handleInputChange(e.target.value)}
                                             onKeyDown={(e) => {
@@ -501,7 +501,7 @@ export const TestExplorer = React.memo(function TestExplorer({indices, sourceMet
 
                 <SidebarContent className="px-2 gap-1">
                     <SidebarGroup className="p-1">
-                        <SidebarGroupLabel className="flex items-center justify-between h-7 px-2 text-[10px] uppercase tracking-widest font-bold text-muted-foreground/90">
+                        <SidebarGroupLabel className="flex items-center justify-between h-7 px-2 text-[11px] uppercase tracking-widest font-bold text-muted-foreground">
                             <span>Test Explorer</span>
                             <div className="group-data-[collapsible=icon]:hidden">
                                 <SidebarTreeToolbar/>
@@ -561,12 +561,12 @@ function StateBadges({counts}: StateBadgesProps) {
     return (
         <span className="flex items-center gap-1 shrink-0 ml-auto">
             {counts.failed > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-failure/10 text-failure text-[9px] font-bold px-1">
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-failure/10 text-failure text-[11px] font-bold px-1">
                     {counts.failed}
                 </span>
             )}
             {counts.disabled > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-disabled/10 text-disabled text-[9px] font-bold px-1">
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-disabled/10 text-disabled text-[11px] font-bold px-1">
                     {counts.disabled}
                 </span>
             )}
@@ -630,7 +630,7 @@ function StateCountBar({counts, activeStates, onToggle}: StateCountBarProps) {
                             onClick={() => onToggle(seg.key)}
                             title={pressed ? `Remove ${seg.key} filter` : `Show only ${seg.key} tests`}
                             className={cn(
-                                "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold cursor-pointer transition-all",
+                                "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold cursor-pointer transition-all",
                                 seg.color, seg.bg,
                                 HOVER_BG_BY_KEY[seg.key],
                                 pressed && cn("ring-1", RING_BY_KEY[seg.key]),
@@ -695,7 +695,7 @@ function CollapsibleMenuNode({node, onSelect, selectedId, stateCountsById, iconT
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <span
-                                        className="text-[10px] font-mono text-muted-foreground/40 select-none whitespace-nowrap shrink-0 group-data-[collapsible=icon]:hidden"
+                                        className="text-[11px] font-mono text-muted-foreground select-none whitespace-nowrap shrink-0 group-data-[collapsible=icon]:hidden"
                                         onClick={(e) => e.stopPropagation()}
                                     >
                                         {formatRelative(generatedAt)}

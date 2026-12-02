@@ -172,7 +172,7 @@ export const Tabs = ({invocation, testState, autoOpenTab}: TabProps) => {
                             {tab.label}
                             {'count' in tab && tab.count != null && tab.count > 0 && (
                                 <span className={cn(
-                                    "ml-1.5 inline-flex items-center justify-center rounded-full px-1.5 py-0 min-w-[18px] h-[16px] text-[10px] font-bold tabular-nums leading-none",
+                                    "ml-1.5 inline-flex items-center justify-center rounded-full px-1.5 py-0 min-w-[18px] h-[16px] text-[11px] font-bold tabular-nums leading-none",
                                     "bg-foreground/8 text-muted-foreground",
                                     "data-[state=active]:bg-current/10"
                                 )}>

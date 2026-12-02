@@ -260,7 +260,7 @@ const NoteToken = ({value}: NoteTokenProps) => {
                         "inline-flex items-baseline transition-all duration-200 ease-out mx-1",
                         isExpanded
                             ? "border-l-2 border-muted-foreground/25 pl-2 pr-1 rounded-r-sm bg-muted/30 cursor-default text-foreground/80 whitespace-pre-wrap leading-normal"
-                            : "rounded px-1.5 py-0.5 bg-muted/40 hover:bg-muted/70 cursor-help text-muted-foreground/50 leading-none"
+                            : "rounded px-1.5 py-0.5 bg-muted/40 hover:bg-muted/70 cursor-help text-muted-foreground leading-none"
                     )}
                 >
                     {isExpanded ? (
@@ -393,7 +393,7 @@ export const Token = ({token, inheritedKeyword}: TokenProps) => {
         return (
             <Tooltip delayDuration={200}>
                 <TooltipTrigger asChild>
-                    <span className="cursor-help font-medium text-amber-600 dark:text-amber-400 underline decoration-dotted decoration-amber-500/60 underline-offset-2 hover:decoration-amber-500">
+                    <span className="cursor-help font-medium text-amber-700 dark:text-amber-400 underline decoration-dotted decoration-amber-500/60 underline-offset-2 hover:decoration-amber-500">
                         {errorData.text}
                     </span>
                 </TooltipTrigger>

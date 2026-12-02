@@ -12,7 +12,7 @@ const NULL_CLASS = 'text-muted-foreground/70 italic';
 const NUMBER_CLASS = 'text-blue-500';
 const BOOLEAN_CLASS = 'text-orange-500';
 const JSON_CLASS = 'text-emerald-500/90 font-mono whitespace-pre-wrap';
-const STRING_CLASS = 'text-emerald-600';
+const STRING_CLASS = 'text-emerald-700 dark:text-emerald-600';
 
 const NUMBER_RE = /^-?\d+(\.\d+)?$/;
 

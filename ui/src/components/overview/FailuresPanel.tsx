@@ -5,7 +5,7 @@ import {PANEL_TITLE_CLASS, simpleName} from "./chartConfig";
 
 const MAX_ROWS = 8;
 
-const TAG_BUTTON_CLASS = "rounded border border-border px-1 font-mono text-[10px] text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
+const TAG_BUTTON_CLASS = "rounded border border-border px-1 font-mono text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
 
 interface FailuresPanelProps {
     model: FailuresModel;
@@ -56,7 +56,7 @@ export function FailuresPanel({model, onFilter, onNavigate}: FailuresPanelProps)
                         ))}
                     </TableBody>
                 </Table>
-                {(hidden > 0 || model.concentration) && <p className="pt-2 text-[10px] text-muted-foreground">
+                {(hidden > 0 || model.concentration) && <p className="pt-2 text-xs text-muted-foreground">
                     {hidden > 0 && <span>+{hidden} more</span>}
                     {hidden > 0 && model.concentration && <span> · </span>}
                     {model.concentration && (

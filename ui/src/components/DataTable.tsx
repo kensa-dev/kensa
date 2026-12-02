@@ -38,8 +38,8 @@ export const DataTable = ({data, testState, highlights = []}: DataTableProps) =>
 
         <TableHeader>
             <TableRow className="border-b border-border hover:bg-transparent">
-                <TableHead className="h-8 py-2 text-[10px] uppercase tracking-widest">Name</TableHead>
-                <TableHead className="h-8 py-2 text-[10px] uppercase tracking-widest">Value</TableHead>
+                <TableHead className="h-8 py-2 text-[11px] uppercase tracking-widest">Name</TableHead>
+                <TableHead className="h-8 py-2 text-[11px] uppercase tracking-widest">Value</TableHead>
             </TableRow>
         </TableHeader>
 

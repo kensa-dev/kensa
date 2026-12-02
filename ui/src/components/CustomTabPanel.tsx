@@ -307,7 +307,7 @@ const TextTabPanel: React.FC<{content: string; testState?: TestState; maxHeight:
                 />
                 {searchQuery && (
                     <div className="flex items-center gap-1 shrink-0">
-                        <span className="text-[9px] font-mono text-muted-foreground px-1 border-r border-border mr-1">
+                        <span className="text-[11px] font-mono text-muted-foreground px-1 border-r border-border mr-1">
                             {matchCount > 0 ? `${Math.min(currentIndex + 1, matchCount)}/${matchCount}` : "0/0"}
                         </span>
                         <button onClick={prevMatch} className="text-muted-foreground hover:text-foreground p-0.5"><ChevronUp size={12}/></button>
@@ -341,7 +341,7 @@ const TextTabPanel: React.FC<{content: string; testState?: TestState; maxHeight:
                     <Copy size={14}/>
                 </button>
 
-                <span className="text-[9px] font-bold text-accent-foreground uppercase bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20 ml-1">
+                <span className="text-[11px] font-bold text-accent-foreground uppercase bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20 ml-1">
                     {"plaintext"}
                 </span>
             </div>

@@ -93,7 +93,7 @@ function renderInlineNodes(nodes: InlineNode[], keyPrefix = '', onTestLink?: OnT
                             onClick={() => onTestLink?.(method)}
                             className={cn(
                                 "underline underline-offset-2 decoration-amber-400/60 cursor-pointer",
-                                "text-amber-600 dark:text-amber-400",
+                                "text-amber-700 dark:text-amber-400",
                                 "hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                             )}
                         >
@@ -109,7 +109,7 @@ function renderInlineNodes(nodes: InlineNode[], keyPrefix = '', onTestLink?: OnT
                         rel="noreferrer"
                         className={cn(
                             "underline underline-offset-2 decoration-amber-400/60",
-                            "text-amber-600 dark:text-amber-400",
+                            "text-amber-700 dark:text-amber-400",
                             "hover:text-amber-800 dark:hover:text-amber-300 transition-colors"
                         )}
                     >
@@ -198,9 +198,8 @@ export const NotesCard = ({ notes, onTestLink, className }: NotesCardProps) => {
             className={cn(
                 // shape — mirrors collapsed TestCard
                 "rounded-xl shadow-sm overflow-hidden",
-                // amber border with left accent
+                // amber border
                 "border border-amber-300/40 dark:border-amber-700/30",
-                "border-l-[3px] border-l-amber-400/70 dark:border-l-amber-500/60",
                 // fill
                 "bg-amber-50/60 dark:bg-amber-950/25",
                 // layout
@@ -208,7 +207,7 @@ export const NotesCard = ({ notes, onTestLink, className }: NotesCardProps) => {
                 className
             )}
         >
-            <p className="text-[10px] font-black uppercase tracking-widest text-amber-500/55 dark:text-amber-400/50 mb-1.5 select-none">
+            <p className="text-[11px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400 mb-1.5 select-none">
                 Notes
             </p>
             {content}

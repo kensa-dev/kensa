@@ -23,7 +23,7 @@ export function DensityPanel({model, onNavigate}: DensityPanelProps) {
                     <StatTile label="parameterised tests" value={`${model.parameterised}`}/>
                 </div>
                 {weakest && (
-                    <p className="pt-3 text-[10px] text-muted-foreground">
+                    <p className="pt-3 text-xs text-muted-foreground">
                         Weakest:{' '}
                         <button
                             type="button"

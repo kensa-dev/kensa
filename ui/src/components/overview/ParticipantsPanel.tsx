@@ -30,13 +30,13 @@ export function ParticipantsPanel({groups}: ParticipantsPanelProps) {
             <CardContent>
                 <ChartContainer config={CHART_CONFIG} className="aspect-auto w-full" style={{height}}>
                     <BarChart data={shown} layout="vertical" margin={{top: 0, right: 0, bottom: 0, left: 0}} barCategoryGap="25%">
-                        <YAxis dataKey="key" type="category" width={110} tickLine={false} axisLine={false} tickMargin={4} className="text-[10px]"/>
+                        <YAxis dataKey="key" type="category" interval={0} width={110} tickLine={false} axisLine={false} tickMargin={4} className="text-[11px]"/>
                         <XAxis type="number" hide allowDecimals={false}/>
                         <ChartTooltip content={<ChartTooltipContent/>}/>
                         <Bar dataKey="count" maxBarSize={12} radius={2} fill={SERIES_COLOURS[1]} isAnimationActive={false}/>
                     </BarChart>
                 </ChartContainer>
-                <p className="pt-2 text-[10px] text-muted-foreground">
+                <p className="pt-2 text-xs text-muted-foreground">
                     {messages} messages captured
                     {hidden > 0 && <span> · +{hidden} more participants</span>}
                 </p>

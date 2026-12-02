@@ -45,14 +45,14 @@ export const InvocationCard = React.forwardRef<HTMLDivElement, InvocationCardPro
                     <div className="flex items-center gap-3 overflow-hidden min-w-0">
                         {expanded ? <ChevronDown size={14} className="shrink-0 opacity-50"/> : <ChevronRight size={14} className="shrink-0 opacity-50"/>}
                         {index !== undefined && (
-                            <span className="text-[10px] font-mono font-bold text-muted-foreground/70 shrink-0 tabular-nums">
+                            <span className="text-[11px] font-mono font-bold text-muted-foreground/70 shrink-0 tabular-nums">
                                 #{index + 1}
                             </span>
                         )}
                         {summary.kind === 'chip' ? (
                             <Tooltip delayDuration={200}>
                                 <TooltipTrigger asChild>
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-muted/60 text-muted-foreground font-bold shrink-0">
+                                    <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-muted/60 text-muted-foreground font-bold shrink-0">
                                         {summary.count} params
                                     </span>
                                 </TooltipTrigger>
@@ -78,7 +78,7 @@ export const InvocationCard = React.forwardRef<HTMLDivElement, InvocationCardPro
                         )}
                         <AnchorLink testId={testId} method={method} invocation={invocationIdx} />
                     </div>
-                    {invocation.elapsedTime && <span className="text-[10px] font-mono opacity-40 shrink-0 ml-2">{invocation.elapsedTime}</span>}
+                    {invocation.elapsedTime && <span className="text-[11px] font-mono opacity-40 shrink-0 ml-2">{invocation.elapsedTime}</span>}
                 </div>
 
                 {expanded && (

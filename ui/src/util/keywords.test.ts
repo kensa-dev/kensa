@@ -12,8 +12,8 @@ describe('inheritedKeywords', () => {
 
         const inherited = inheritedKeywords(sentence, undefined);
 
-        expect(keywordClass('And', inherited[3])).toContain('text-emerald-600');
-        expect(keywordClass('And', inherited[6])).toContain('text-emerald-600');
+        expect(keywordClass('And', inherited[3])).toContain('text-emerald-700');
+        expect(keywordClass('And', inherited[6])).toContain('text-emerald-700');
     });
 
     it('a leading And keeps the keyword inherited from the previous sentence', () => {
@@ -21,8 +21,8 @@ describe('inheritedKeywords', () => {
 
         const inherited = inheritedKeywords(sentence, 'when');
 
-        expect(keywordClass('And', inherited[0])).toContain('text-amber-600');
-        expect(keywordClass('And', inherited[3])).toContain('text-amber-600');
+        expect(keywordClass('And', inherited[0])).toContain('text-amber-700');
+        expect(keywordClass('And', inherited[3])).toContain('text-amber-700');
     });
 
     it('a later major keyword replaces the inherited one', () => {
@@ -30,7 +30,7 @@ describe('inheritedKeywords', () => {
 
         const inherited = inheritedKeywords(sentence, undefined);
 
-        expect(keywordClass('And', inherited[6])).toContain('text-amber-600');
+        expect(keywordClass('And', inherited[6])).toContain('text-amber-700');
     });
 
     it('non-keyword tokens carry nothing', () => {

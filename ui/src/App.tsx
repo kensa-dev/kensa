@@ -578,7 +578,7 @@ const App = () => {
                                                 </Badge>
                                             )}
                                         </div>
-                                        <div className="flex items-center gap-1.5 text-[10px] opacity-50 font-mono truncate">
+                                        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-mono truncate">
                                             <span className="text-primary font-bold uppercase">{test.envName}</span>
                                             <span>/</span>
                                             <span className="font-bold text-foreground/70">{test.projectName}</span>
@@ -689,7 +689,7 @@ const App = () => {
                                                 )}
                                             >
                                                 <Breadcrumb>
-                                                    <BreadcrumbList className="font-mono text-[10px] tracking-wide opacity-60 flex-nowrap">
+                                                    <BreadcrumbList className="font-mono text-[11px] tracking-wide text-muted-foreground flex-nowrap">
                                                         {selectedIndex.testClass.split('.').map((segment, i, arr) => {
                                                             const fullPackage = arr.slice(0, i + 1).join('.');
                                                             const pkgToken = `pkg:${fullPackage}`;
@@ -718,7 +718,7 @@ const App = () => {
                                                                 </Fragment>
                                                             ) : (
                                                                 <BreadcrumbItem key={i}>
-                                                                    <BreadcrumbPage className="font-mono text-[10px] font-semibold text-neutral-700 dark:text-neutral-200">{segment}</BreadcrumbPage>
+                                                                    <BreadcrumbPage className="font-mono text-[11px] font-semibold text-neutral-700 dark:text-neutral-200">{segment}</BreadcrumbPage>
                                                                 </BreadcrumbItem>
                                                             );
                                                         })}

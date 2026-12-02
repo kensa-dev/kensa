@@ -60,7 +60,7 @@ export function ResultsPanel({counts, onFilter}: ResultsPanelProps) {
                             <span className="text-muted-foreground">{RESULT_CHART_CONFIG[key].label}</span>
                         </button>
                     ))}
-                    <span className="pt-1 text-[10px] text-muted-foreground">{counts.total} tests</span>
+                    <span className="pt-1 text-xs text-muted-foreground">{counts.total} tests</span>
                 </div>
             </CardContent>
         </Card>

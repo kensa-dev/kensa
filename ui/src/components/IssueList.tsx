@@ -54,7 +54,7 @@ export const IssueList = ({issues = [], limit = 3, testState}: IssueListProps) =
                             className={cn(
                                 moreBadgeClasses,
                                 "inline-flex items-center justify-center",
-                                "text-[10px] h-5 px-2 font-bold whitespace-nowrap",
+                                "text-[11px] h-5 px-2 font-bold whitespace-nowrap",
                                 "outline-none cursor-pointer select-none"
                             )}
                         >
@@ -69,7 +69,7 @@ export const IssueList = ({issues = [], limit = 3, testState}: IssueListProps) =
                         sideOffset={10}
                     >
                         <div className="space-y-3">
-                            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 px-0.5">
+                            <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground px-0.5">
                                 All Related Issues ({issues.length})
                             </p>
 

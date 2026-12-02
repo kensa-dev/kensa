@@ -9,7 +9,7 @@ const ICON_BTN =
 const TIP = "text-[11px] leading-none px-2 py-1 normal-case tracking-normal font-normal flex items-center gap-2";
 
 function Shortcut({keys}: {keys: string}) {
-    return <kbd className="font-sans opacity-60 text-[10px] tracking-tight">{keys}</kbd>;
+    return <kbd className="font-sans opacity-60 text-[11px] tracking-tight">{keys}</kbd>;
 }
 
 export function SidebarTreeToolbar() {

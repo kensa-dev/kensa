@@ -172,7 +172,7 @@ export const SuiteSearchResults = ({ sourceTitles, onNavigate, selectedNodeId, s
             <div className="flex-1 overflow-y-auto p-2">
                 {projects.map((project) => (
                     <div key={project.sourceId} className="mb-3">
-                        <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
                             {sourceTitles[project.sourceId] ?? project.sourceId}
                         </div>
 
@@ -199,9 +199,9 @@ export const SuiteSearchResults = ({ sourceTitles, onNavigate, selectedNodeId, s
                                             {classOpen ? <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
                                             <span className="flex min-w-0 flex-col">
                                                 <span className="truncate text-sm font-semibold">{shortClass}</span>
-                                                {pkg && <span className="truncate font-mono text-[10px] text-muted-foreground">{pkg}</span>}
+                                                {pkg && <span className="truncate font-mono text-[11px] text-muted-foreground">{pkg}</span>}
                                             </span>
-                                            <span className="ml-auto flex shrink-0 items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
+                                            <span className="ml-auto flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
                                                 <span className="rounded bg-muted px-1">{cls.methods.length} {cls.methods.length === 1 ? 'method' : 'methods'}</span>
                                                 <span className="rounded bg-violet-500/10 px-1 text-violet-600 dark:text-violet-300">{classHits}×</span>
                                             </span>
@@ -228,7 +228,7 @@ export const SuiteSearchResults = ({ sourceTitles, onNavigate, selectedNodeId, s
                                                                 )}
                                                             >
                                                                 <span className={cn('truncate text-[13px] font-medium', active && 'text-violet-700 dark:text-violet-300')}>{method.testMethod}</span>
-                                                                <span className="shrink-0 rounded bg-violet-500/10 px-1 font-mono text-[10px] text-violet-600 dark:text-violet-300">{loc.count}×</span>
+                                                                <span className="shrink-0 rounded bg-violet-500/10 px-1 font-mono text-[11px] text-violet-600 dark:text-violet-300">{loc.count}×</span>
                                                             </button>
                                                         );
                                                     }
@@ -247,7 +247,7 @@ export const SuiteSearchResults = ({ sourceTitles, onNavigate, selectedNodeId, s
                                                             >
                                                                 {methodOpen ? <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" /> : <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />}
                                                                 <span className={cn('truncate text-[13px] font-medium', methodActive && 'text-violet-700 dark:text-violet-300')}>{method.testMethod}</span>
-                                                                <span className="ml-auto flex shrink-0 items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
+                                                                <span className="ml-auto flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
                                                                     <span className="rounded bg-muted px-1">{method.locations.length} runs</span>
                                                                     <span className="rounded bg-violet-500/10 px-1 text-violet-600 dark:text-violet-300">{methodHits}×</span>
                                                                 </span>
@@ -270,7 +270,7 @@ export const SuiteSearchResults = ({ sourceTitles, onNavigate, selectedNodeId, s
                                                                                 )}
                                                                             >
                                                                                 <span className={cn('truncate font-mono text-[11px]', active ? 'text-violet-700 dark:text-violet-300' : 'text-muted-foreground')}>{label}</span>
-                                                                                <span className="shrink-0 rounded bg-violet-500/10 px-1 font-mono text-[10px] text-violet-600 dark:text-violet-300">{loc.count}×</span>
+                                                                                <span className="shrink-0 rounded bg-violet-500/10 px-1 font-mono text-[11px] text-violet-600 dark:text-violet-300">{loc.count}×</span>
                                                                             </button>
                                                                         );
                                                                     })}

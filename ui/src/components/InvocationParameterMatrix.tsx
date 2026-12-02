@@ -82,7 +82,7 @@ export const InvocationParameterMatrix = React.forwardRef<HTMLDivElement, Invoca
                                 >
                                     <TableCell className="sticky left-0 bg-background px-4 py-2 z-10 whitespace-nowrap w-[1%]">
                                         <span className={cn(
-                                            "inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold",
+                                            "inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded text-[11px] font-mono font-bold",
                                             statePill[inv.state]
                                         )}>
                                             <span className="opacity-60">#{idx + 1}</span>
@@ -93,7 +93,7 @@ export const InvocationParameterMatrix = React.forwardRef<HTMLDivElement, Invoca
                                         const raw = lookupParam(inv.parameters, name);
                                         if (raw === undefined) {
                                             return (
-                                                <TableCell key={name} className="px-4 py-2 text-muted-foreground/40">—</TableCell>
+                                                <TableCell key={name} className="px-4 py-2 text-muted-foreground">—</TableCell>
                                             );
                                         }
                                         const classified = classifyParamValue(raw, inv.parameterKinds?.[name]);

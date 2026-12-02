@@ -33,7 +33,7 @@ function MiniBar({counts}: {counts: StateCounts}) {
 function Counts({counts}: {counts: StateCounts}) {
     const present = RESULT_KEYS.filter(key => counts[key] > 0);
     return (
-        <span className="whitespace-nowrap text-[10px] text-muted-foreground">
+        <span className="whitespace-nowrap text-xs text-muted-foreground">
             {present.map((key, index) => (
                 <span key={key}>
                     {index > 0 && ' · '}
@@ -74,7 +74,7 @@ export function EpicsPanel({groups, onFilter}: EpicsPanelProps) {
                                                 {isExpanded ? <ChevronDown size={12}/> : <ChevronRight size={12}/>}
                                             </button>
                                             <button type="button" onClick={() => onFilter(`epic:${group.epic}`)} className={cn(ID_BUTTON_CLASS, "font-bold")}>{group.epic}</button>
-                                            <span className="text-[10px] text-muted-foreground">{group.total} tests</span>
+                                            <span className="text-xs text-muted-foreground">{group.total} tests</span>
                                         </span>
                                     </TableCell>
                                     <TableCell className="px-0 py-1">
@@ -99,7 +99,7 @@ export function EpicsPanel({groups, onFilter}: EpicsPanelProps) {
                                 )) : []),
                                 ...(isExpanded && group.epicOnly > 0 ? [
                                     <TableRow key={`${group.epic}/epic-only`}>
-                                        <TableCell className="px-0 py-0.5 pl-5 text-[10px] text-muted-foreground" colSpan={2}>
+                                        <TableCell className="px-0 py-0.5 pl-5 text-xs text-muted-foreground" colSpan={2}>
                                             {group.epicOnly} tests on epic only
                                         </TableCell>
                                     </TableRow>,
@@ -108,7 +108,7 @@ export function EpicsPanel({groups, onFilter}: EpicsPanelProps) {
                         })}
                     </TableBody>
                 </Table>
-                <p className="pt-2 text-[10px] text-muted-foreground">{groups.length} epics · {issueCount} issues</p>
+                <p className="pt-2 text-xs text-muted-foreground">{groups.length} epics · {issueCount} issues</p>
             </CardContent>
         </Card>
     );

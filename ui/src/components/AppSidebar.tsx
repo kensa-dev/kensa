@@ -58,7 +58,7 @@ function ReportMeta() {
 
     return (
         <div className="flex items-center justify-center gap-1.5 pt-1.5 border-t border-border/30 group-data-[collapsible=icon]:hidden">
-            <span className="text-[9px] font-mono text-muted-foreground/55 select-none tracking-wide">
+            <span className="text-[11px] font-mono text-muted-foreground select-none tracking-wide">
                 v{kensaVersion}
             </span>
         </div>

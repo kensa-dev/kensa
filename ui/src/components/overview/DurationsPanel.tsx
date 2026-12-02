@@ -24,25 +24,25 @@ export function DurationsPanel({buckets, onBucketClick}: DurationsPanelProps) {
             <CardContent>
                 <ChartContainer config={CHART_CONFIG} className="aspect-auto h-[150px] w-full">
                     <BarChart data={buckets} margin={{top: 0, right: 0, bottom: 0, left: 0}}>
-                        <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={6} className="text-[10px]"/>
+                        <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={6} className="text-[11px]"/>
                         <YAxis hide allowDecimals={false}/>
                         <ChartTooltip content={<ChartTooltipContent/>}/>
                         <Bar dataKey="count" maxBarSize={36} radius={2} fill={SERIES_COLOURS[0]} onClick={onBucketClick} isAnimationActive={false} className="cursor-pointer"/>
                     </BarChart>
                 </ChartContainer>
-                <div className="flex flex-wrap items-center gap-1 pt-2">
+                <div className="flex flex-wrap items-center gap-0.5 pt-2">
                     {buckets.map(bucket => (
                         <button
                             key={bucket.label}
                             type="button"
                             onClick={onBucketClick}
-                            className="rounded border border-border px-1 font-mono text-[10px] text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            className="rounded border border-border px-0.5 font-mono text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                         >
                             {bucket.label} {bucket.count}
                         </button>
                     ))}
                 </div>
-                <p className="pt-2 text-[10px] text-muted-foreground">{total} timed tests</p>
+                <p className="pt-2 text-xs text-muted-foreground">{total} timed tests</p>
             </CardContent>
         </Card>
     );

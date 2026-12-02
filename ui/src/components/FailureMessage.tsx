@@ -19,7 +19,7 @@ export const FailureMessage = ({ invocation }: FailureMessageProps) => {
                     </p>
                     {ex.stackTrace && (
                         <details className="group">
-                            <summary className="text-[10px] font-black uppercase tracking-widest text-failure cursor-pointer hover:text-failure transition-colors list-none">
+                            <summary className="text-[11px] font-black uppercase tracking-widest text-failure cursor-pointer hover:text-failure transition-colors list-none">
                                 View Stacktrace
                             </summary>
                             <pre className="mt-3 p-4 bg-failure/10 text-failure text-[11px] font-mono rounded-md overflow-auto max-h-[300px] shadow-inner selection:bg-failure/10">
