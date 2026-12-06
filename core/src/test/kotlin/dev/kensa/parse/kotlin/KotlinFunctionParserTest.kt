@@ -10,6 +10,7 @@ import dev.kensa.parse.CompositeParserDelegate
 import dev.kensa.parse.ElementDescriptor.*
 import dev.kensa.parse.MethodParser
 import dev.kensa.parse.ParsedExpandableMethod
+import dev.kensa.parse.ParsedMethod
 import dev.kensa.parse.ParserCache
 import dev.kensa.sentence.ProtectedPhrase
 import dev.kensa.sentence.TemplateSentence
@@ -1836,6 +1837,50 @@ internal class KotlinFunctionParserTest {
     }
 
     private fun aFunctionNamed(functionName: String): (KotlinParser.FunctionDeclarationContext) -> Boolean = { it.simpleIdentifier().text == functionName.substringBefore("$") }
+
+    @Nested
+    inner class LocalDeclarations {
+
+        private fun parse(name: String) =
+            createParserFor(aFunctionNamed(name)).parse(KotlinWithLocalDeclarations::class.java.findMethod(name))
+
+        private fun ParsedMethod.templates(): List<List<String>> =
+            sentences.map { sentence -> sentence.tokens.map { it.template }.filter { it.isNotBlank() } }
+
+        private val whenStep = listOf("When", "some", "action", "is", "performed")
+
+        @Test
+        fun `local lambda is skipped without an error`() {
+            val parsed = parse("localLambda")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates() shouldBe listOf(whenStep)
+        }
+
+        @Test
+        fun `local lambda in the middle keeps the steps either side`() {
+            val parsed = parse("localLambdaInTheMiddle")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates() shouldBe listOf(whenStep, whenStep)
+        }
+
+        @Test
+        fun `local function is skipped without an error`() {
+            val parsed = parse("localFunction")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates() shouldBe listOf(whenStep)
+        }
+
+        @Test
+        fun `local function with a block body keeps the steps either side`() {
+            val parsed = parse("localFunctionWithBlockBody")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates() shouldBe listOf(whenStep, whenStep)
+        }
+    }
 
     private fun createParserFor(isTest: (KotlinParser.FunctionDeclarationContext) -> Boolean): MethodParser =
         MethodParser(

@@ -7,9 +7,11 @@ import dev.kensa.attachments.Attachments
 import dev.kensa.context.ExpandableInvocationContext
 import dev.kensa.context.ExpandableInvocationContextHolder
 import dev.kensa.context.TestContext
+import dev.kensa.example.JavaWithLocalVariables
 import dev.kensa.example.KotlinWithScenario
 import dev.kensa.fixture.Fixtures
 import dev.kensa.outputs.CapturedOutputs
+import dev.kensa.parse.java.JavaParserDelegate
 import dev.kensa.parse.kotlin.KotlinParser
 import dev.kensa.parse.kotlin.KotlinParserDelegate
 import dev.kensa.render.diagram.ComponentDiagramFactory
@@ -173,6 +175,49 @@ class ParseAndRenderIntegrationTest {
 
         returnedParseErrors shouldHaveSize 1
         returnedParseErrors[0].lineNumber shouldBe 10
+    }
+
+    @Test
+    fun `java local in the middle renders every step through the full pipeline`() {
+        val configuration = Configuration().apply { sourceLocations = listOf(Path("src/example/java")) }
+        val methodName = "aLocalVariableInTheMiddle"
+        val parser = MethodParser(
+            ParserCache(),
+            configuration,
+            CompositeParserDelegate(
+                configuration.sourceCode,
+                listOf(
+                    JavaParserDelegate(
+                        { it.methodHeader()?.methodDeclarator()?.identifier()?.text == methodName },
+                        { false },
+                        configuration.antlrErrorListenerDisabled,
+                        configuration.antlrPredicationMode,
+                        configuration.sourceCode
+                    )
+                )
+            )
+        )
+        val method = JavaWithLocalVariables::class.java.getDeclaredMethod(methodName)
+        val context = TestInvocationContext(
+            instance = JavaWithLocalVariables(),
+            method = method,
+            arguments = emptyArray(),
+            displayName = methodName,
+            startTimeMs = 0L,
+            fixtures = Fixtures(),
+            capturedOutputs = CapturedOutputs()
+        )
+
+        val (invocation, renderErrors) = TestInvocationParser(configuration).parse(context, parser)
+
+        renderErrors.shouldBeEmpty()
+        parser.parse(method).parseErrors.shouldBeEmpty()
+        invocation.sentences.map { sentence -> sentence.tokens.map { it.value }.filter { it.isNotBlank() } } shouldBe listOf(
+            listOf("Given", "a name of", "Kensa"),
+            listOf("expected", "=", "Hello, Kensa"),
+            listOf("When", "the greeting is built"),
+            listOf("Then", "the greeting expected"),
+        )
     }
 
     companion object {

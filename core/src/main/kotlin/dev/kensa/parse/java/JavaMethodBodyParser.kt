@@ -16,10 +16,12 @@ import dev.kensa.parse.ParseContext.Companion.asMultilineString
 import dev.kensa.parse.ParseContext.Companion.asNote
 import dev.kensa.parse.ParseContext.Companion.asNullLiteral
 import dev.kensa.parse.ParseContext.Companion.asNumberLiteral
+import dev.kensa.parse.ParseContext.Companion.asOperator
 import dev.kensa.parse.ParseContext.Companion.asReplaceSentenceHint
 import dev.kensa.parse.ParseContext.Companion.asStringLiteral
 import dev.kensa.parse.ParserStateMachine
 import dev.kensa.parse.ReplaceSentenceHintParser
+import dev.kensa.parse.unwrapped
 import dev.kensa.parse.java.Java20Lexer.*
 import dev.kensa.parse.java.Java20Parser.TextBlock
 import org.antlr.v4.runtime.ParserRuleContext
@@ -33,6 +35,7 @@ internal class JavaMethodBodyParser(
 ) : Java20ParserBaseListener() {
 
     private var replacedStatementDepth = 0
+    private var localVariableTypeDepth = 0
     private var suppressedConstantMember: Java20Parser.IdentifierContext? = null
     private val suppressedContainerMembers = HashSet<Java20Parser.IdentifierContext>()
     private val suppressedMomentMarkings = HashSet<Java20Parser.IdentifierContext>()
@@ -71,6 +74,10 @@ internal class JavaMethodBodyParser(
             replacedStatementDepth++
             return
         }
+        enterRenderedStatement(ctx)
+    }
+
+    private fun enterRenderedStatement(ctx: ParserRuleContext) {
         ctx.asNote()?.also { stateMachine.apply(it) }
         stateMachine.apply(ctx.asEnterStatement())
         ctx.asReplaceSentenceHint()?.also { hint ->
@@ -86,6 +93,47 @@ internal class JavaMethodBodyParser(
             return
         }
         stateMachine.apply(ExitStatement)
+    }
+
+    override fun enterLocalVariableDeclarationStatement(ctx: Java20Parser.LocalVariableDeclarationStatementContext) {
+        if (replacedStatementDepth > 0) {
+            replacedStatementDepth++
+            return
+        }
+        if (ctx.initialisesWithLambdaOrMethodReference()) {
+            replacedStatementDepth = 1
+            return
+        }
+        enterRenderedStatement(ctx)
+    }
+
+    override fun exitLocalVariableDeclarationStatement(ctx: Java20Parser.LocalVariableDeclarationStatementContext) {
+        if (replacedStatementDepth > 0) {
+            replacedStatementDepth--
+            if (replacedStatementDepth == 0 && !ctx.initialisesWithLambdaOrMethodReference()) stateMachine.apply(ExitStatement)
+            return
+        }
+        stateMachine.apply(ExitStatement)
+    }
+
+    private fun Java20Parser.LocalVariableDeclarationStatementContext.initialisesWithLambdaOrMethodReference(): Boolean =
+        localVariableDeclaration().variableDeclaratorList()?.variableDeclarator().orEmpty().any { declarator ->
+            when (val initialiser = declarator.variableInitializer()?.expression()?.unwrapped()) {
+                null -> false
+                is Java20Parser.LambdaExpressionContext -> true
+                else -> initialiser.isMethodReference()
+            }
+        }
+
+    private fun ParseTree.isMethodReference(): Boolean =
+        (this as? ParserRuleContext)?.children.orEmpty().any { it.text == "::" || (it is Java20Parser.PNNAContext && it.getChild(0).text == "::") }
+
+    override fun enterLocalVariableType(ctx: Java20Parser.LocalVariableTypeContext) {
+        localVariableTypeDepth++
+    }
+
+    override fun exitLocalVariableType(ctx: Java20Parser.LocalVariableTypeContext) {
+        localVariableTypeDepth--
     }
 
     override fun enterMethodInvocation(ctx: Java20Parser.MethodInvocationContext) {
@@ -116,7 +164,7 @@ internal class JavaMethodBodyParser(
     }
 
     override fun enterIdentifier(ctx: Java20Parser.IdentifierContext) {
-        if (replacedStatementDepth > 0) return
+        if (replacedStatementDepth > 0 || localVariableTypeDepth > 0) return
         emitIgnoreHint(ctx)
         if (ctx === suppressedConstantMember) {
             suppressedConstantMember = null
@@ -203,12 +251,12 @@ internal class JavaMethodBodyParser(
     }
 
     override fun enterTypeArguments(ctx: Java20Parser.TypeArgumentsContext) {
-        if (replacedStatementDepth > 0) return
+        if (replacedStatementDepth > 0 || localVariableTypeDepth > 0) return
         stateMachine.apply(EnterTypeArguments)
     }
 
     override fun exitTypeArguments(ctx: Java20Parser.TypeArgumentsContext) {
-        if (replacedStatementDepth > 0) return
+        if (replacedStatementDepth > 0 || localVariableTypeDepth > 0) return
         stateMachine.apply(ExitTypeArguments)
     }
 
@@ -217,6 +265,7 @@ internal class JavaMethodBodyParser(
         with(parseContext) {
             with(node) {
                 when (symbol.type) {
+                    ASSIGN -> if (node.parent is Java20Parser.VariableDeclaratorContext) stateMachine.apply(asOperator())
                     RPAREN, RBRACE -> node.asNote()?.also { stateMachine.apply(it) }
                     BooleanLiteral -> stateMachine.apply(asBooleanLiteral())
                     IntegerLiteral, FloatingPointLiteral -> stateMachine.apply(asNumberLiteral())

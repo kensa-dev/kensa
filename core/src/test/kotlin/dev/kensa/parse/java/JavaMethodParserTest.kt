@@ -518,6 +518,15 @@ internal class JavaMethodParserTest {
             )).tokens
         }
 
+        @Test
+        fun `replaces a local variable declaration`() {
+            val sentences = parseMethod("replacedLocalVariable")
+            sentences.map { sentence -> sentence.tokens.map { it.template }.filter { it.isNotBlank() } } shouldBe listOf(
+                listOf("Given", "a", "simple", "replacement"),
+                listOf("When"),
+            )
+        }
+
         private fun parseMethod(methodName: String): List<TemplateSentence> {
             val parser = createParserFor(classMethodNamed(methodName))
             val method = JavaWithReplaceSentence::class.java.findMethod(methodName)
@@ -594,6 +603,113 @@ internal class JavaMethodParserTest {
             templates.shouldContain("use")
             templates.shouldContain("case")
             templates.shouldContain("plain")
+        }
+    }
+
+    @Nested
+    inner class LocalVariables {
+
+        private fun parse(name: String): ParsedMethod =
+            createParserFor(classMethodNamed(name)).parse(JavaWithLocalVariables::class.java.findMethod(name))
+
+        private fun ParsedMethod.templates(): List<List<String>> =
+            sentences.map { sentence -> sentence.tokens.map { it.template }.filter { it.isNotBlank() } }
+
+        @Test
+        fun `method without a local renders every step`() {
+            val parsed = parse("withoutALocalVariableEveryStepIsRendered")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates() shouldBe listOf(
+                listOf("Given", "a", "name", "of", "Kensa"),
+                listOf("When", "the", "greeting", "is", "built"),
+                listOf("Then", "the", "greeting", "Hello, Kensa"),
+            )
+        }
+
+        @Test
+        fun `local in the middle renders as a sentence and later steps render`() {
+            val parsed = parse("aLocalVariableInTheMiddle")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates() shouldBe listOf(
+                listOf("Given", "a", "name", "of", "Kensa"),
+                listOf("expected", "=", "Hello, Kensa"),
+                listOf("When", "the", "greeting", "is", "built"),
+                listOf("Then", "the", "greeting", "expected"),
+            )
+        }
+
+        @Test
+        fun `int local at the start renders`() {
+            val parsed = parse("primitiveLocalAtTheStart")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates() shouldBe listOf(
+                listOf("x", "=", "5"),
+                listOf("When", "the", "greeting", "is", "built"),
+            )
+        }
+
+        @Test
+        fun `var local at the start renders`() {
+            val parsed = parse("varLocalAtTheStart")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates() shouldBe listOf(
+                listOf("x", "=", "5"),
+                listOf("When", "the", "greeting", "is", "built"),
+            )
+        }
+
+        @Test
+        fun `final local at the start renders`() {
+            val parsed = parse("finalLocalAtTheStart")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates() shouldBe listOf(
+                listOf("x", "=", "5"),
+                listOf("When", "the", "greeting", "is", "built"),
+            )
+        }
+
+        @Test
+        fun `lambda local at the start is left out and later steps render`() {
+            val parsed = parse("lambdaLocalAtTheStart")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates() shouldBe listOf(
+                listOf("When", "the", "greeting", "is", "built"),
+            )
+        }
+
+        @Test
+        fun `method reference local in the middle is left out and steps either side render`() {
+            val parsed = parse("methodReferenceLocalInTheMiddle")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates() shouldBe listOf(
+                listOf("Given", "a", "name", "of", "Kensa"),
+                listOf("When", "the", "greeting", "is", "built"),
+            )
+        }
+
+        @Test
+        fun `local inside a lambda block does not stop later steps`() {
+            val parsed = parse("localInsideALambdaBlock")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates().last() shouldBe listOf("When", "the", "greeting", "is", "built")
+        }
+
+        @Test
+        fun `local inside a lambda local block leaves out the whole lambda`() {
+            val parsed = parse("localInsideALambdaLocalBlock")
+
+            parsed.parseErrors.shouldBeEmpty()
+            parsed.templates() shouldBe listOf(
+                listOf("When", "the", "greeting", "is", "built"),
+            )
         }
     }
 

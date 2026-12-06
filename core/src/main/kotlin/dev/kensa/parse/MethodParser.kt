@@ -134,7 +134,7 @@ internal class MethodParser(
                         dc.name,
                         parameters
                     ) {
-                        ParserStateMachine(sentenceBuilder()).run {
+                        ParserStateMachine(dc.startLine, sentenceBuilder()).run {
                             with(parserDelegate) {
                                 parse(this@run, parseContext.copy(parameters.descriptors), dc)
                             }
@@ -160,7 +160,7 @@ internal class MethodParser(
             } ?: throw KensaException("Did not find expandable method [${dc.name}] in class [${this.name}]")
 
     private fun Class<*>.prepareTestMethodSentences(methodDeclarationContext: MethodDeclarationContext, parseContext: ParseContext): Pair<List<TemplateSentence>, List<ParseError>> =
-        ParserStateMachine(sentenceBuilder()).run {
+        ParserStateMachine(methodDeclarationContext.startLine, sentenceBuilder()).run {
             with(parserDelegate) {
                 parse(this@run, parseContext, methodDeclarationContext)
             }

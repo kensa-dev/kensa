@@ -22,6 +22,8 @@ private fun <T : ParserRuleContext> T.detachedFromParent(): T = apply { parent =
 private fun KotlinParser.FunctionValueParameterContext.isVararg(): Boolean =
     parameterModifiers()?.parameterModifier()?.any { it.VARARG() != null } == true
 
+internal fun ParseTree.unwrapped(): ParseTree = generateSequence(this) { node -> node.takeIf { it.childCount == 1 }?.getChild(0) }.last()
+
 internal interface MethodDeclarationContext {
     val name: String
     val body: ParseTree

@@ -5,7 +5,9 @@ import dev.kensa.parse.LocatedEvent.EnterStatement
 import dev.kensa.sentence.Dictionary
 import dev.kensa.sentence.SentenceBuilder
 import dev.kensa.sentence.TemplateToken.ErrorTemplateToken
+import io.kotest.matchers.collections.shouldBeSingleton
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.Test
@@ -19,7 +21,7 @@ class ParserStateMachineRecoveryTest {
     private fun createSentenceBuilder(isNote: Boolean, location: Location): SentenceBuilder =
         SentenceBuilder(isNote, location, Dictionary(), tabSize = 4)
 
-    private fun newStateMachine() = ParserStateMachine(::createSentenceBuilder)
+    private fun newStateMachine(declarationLine: Int = -1) = ParserStateMachine(declarationLine, ::createSentenceBuilder)
 
     @Test
     fun `failed statement produces error in parseErrors and error sentence`() {
@@ -79,5 +81,45 @@ class ParserStateMachineRecoveryTest {
         sm.sentences[0].tokens.single().shouldBeInstanceOf<ErrorTemplateToken>()
         sm.sentences[1].tokens.none { it is ErrorTemplateToken } shouldBe true
         sm.sentences[1].lineNumber shouldBe 20
+    }
+
+    @Test
+    fun `error between statements costs only the stray events`() {
+        val sm = newStateMachine()
+
+        with(sm) {
+            apply(EnterMethod)
+            apply(EnterBlock)
+            apply(LocatedEvent.Identifier(location10, "x"))
+            apply(LocatedEvent.Identifier(location10, "y"))
+
+            apply(EnterStatement(location20))
+            apply(LocatedEvent.Identifier(location20, "whenever"))
+            apply(ExitStatement)
+
+            apply(EnterStatement(location30))
+            apply(LocatedEvent.Identifier(location30, "then"))
+            apply(ExitStatement)
+        }
+
+        sm.parseErrors.shouldBeSingleton { it.lineNumber shouldBe 10 }
+        sm.sentences.shouldHaveSize(3).should { sentences ->
+            sentences[0].tokens.single().shouldBeInstanceOf<ErrorTemplateToken>()
+            sentences[1].tokens.none { it is ErrorTemplateToken } shouldBe true
+            sentences[2].tokens.none { it is ErrorTemplateToken } shouldBe true
+        }
+    }
+
+    @Test
+    fun `error with no statement location uses the declaration line`() {
+        val sm = newStateMachine(7)
+
+        with(sm) {
+            apply(EnterMethod)
+            apply(ExitBlock)
+        }
+
+        sm.parseErrors.shouldBeSingleton { it.lineNumber shouldBe 7 }
+        sm.sentences.shouldBeSingleton { it.lineNumber shouldBe 7 }
     }
 }

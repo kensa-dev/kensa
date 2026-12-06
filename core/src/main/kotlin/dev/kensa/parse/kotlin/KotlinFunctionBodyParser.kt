@@ -23,6 +23,7 @@ import dev.kensa.parse.ParseContext.Companion.asReplaceSentenceHint
 import dev.kensa.parse.ParseContext.Companion.asStringLiteral
 import dev.kensa.parse.ParserStateMachine
 import dev.kensa.parse.ReplaceSentenceHintParser
+import dev.kensa.parse.unwrapped
 import org.antlr.v4.runtime.ParserRuleContext
 import org.antlr.v4.runtime.tree.TerminalNode
 
@@ -33,6 +34,7 @@ internal class KotlinFunctionBodyParser(
 ) : KotlinParserBaseListener() {
 
     private var replacedStatementDepth = 0
+    private var skippingLocalDefinition = false
     private var renderableBody: RenderableBody? = null
     private var suppressedConstantMember: KotlinParser.SimpleIdentifierContext? = null
     private val suppressedContainerMembers = HashSet<KotlinParser.SimpleIdentifierContext>()
@@ -138,6 +140,11 @@ internal class KotlinFunctionBodyParser(
             replacedStatementDepth++
             return
         }
+        if (ctx.isLocalFunctionOrLambda()) {
+            replacedStatementDepth = 1
+            skippingLocalDefinition = true
+            return
+        }
         ctx.asNote()?.also { stateMachine.apply(it) }
         stateMachine.apply(ctx.asEnterStatement())
         ctx.asReplaceSentenceHint()?.also { hint ->
@@ -146,10 +153,19 @@ internal class KotlinFunctionBodyParser(
         }
     }
 
+    private fun KotlinParser.StatementContext.isLocalFunctionOrLambda(): Boolean {
+        val declaration = declaration() ?: return false
+        if (declaration.functionDeclaration() != null) return true
+        val initialiser = declaration.propertyDeclaration()?.expression()?.unwrapped()
+        return initialiser is KotlinParser.LambdaLiteralContext || initialiser is KotlinParser.AnonymousFunctionContext
+    }
+
     override fun exitStatement(ctx: KotlinParser.StatementContext) {
         if (replacedStatementDepth > 0) {
             replacedStatementDepth--
-            if (replacedStatementDepth == 0) stateMachine.apply(ExitStatement)
+            if (replacedStatementDepth == 0) {
+                if (skippingLocalDefinition) skippingLocalDefinition = false else stateMachine.apply(ExitStatement)
+            }
             return
         }
         stateMachine.apply(ExitStatement)

@@ -17,7 +17,10 @@ import dev.kensa.sentence.TemplateToken.Type.Indent
 import dev.kensa.sentence.TemplateToken.Type.NewLine
 import dev.kensa.sentence.TemplateSentence
 
-internal class ParserStateMachine internal constructor(private val createSentenceBuilder: (Boolean, Location) -> SentenceBuilder) {
+internal class ParserStateMachine internal constructor(
+    private val declarationLine: Int,
+    private val createSentenceBuilder: (Boolean, Location) -> SentenceBuilder,
+) {
 
     private val _sentences: MutableList<TemplateSentence> = ArrayList()
     val sentences: List<TemplateSentence>
@@ -27,6 +30,7 @@ internal class ParserStateMachine internal constructor(private val createSentenc
     val parseErrors: List<ParseError> get() = _parseErrors
 
     private var skipDepth: Int = 0
+    private var discardingUntilStatement = false
     private var statementEntryState: State? = null
     private var currentStatementLocation: Location? = null
     private var statementCallee: String? = null
@@ -566,6 +570,7 @@ internal class ParserStateMachine internal constructor(private val createSentenc
             handleSkipping(event)
             return
         }
+        if (isDiscarded(event)) return
         if (event is IgnoreLines) {
             val from = event.location.lineNumber
             (from until from + event.count).forEach { ignoredLines.add(it) }
@@ -580,10 +585,16 @@ internal class ParserStateMachine internal constructor(private val createSentenc
         try {
             stateMachine.apply(event)
         } catch (e: Exception) {
-            val location = currentStatementLocation
             val msg = e.message ?: e.javaClass.name
-            _parseErrors += ParseError(location?.lineNumber ?: -1, msg)
-            skipDepth = 1
+            if (event !is EnterStatement && stateMachine.state.isBetweenStatements()) {
+                val location = (event as? LocatedEvent)?.location
+                _parseErrors += ParseError(location?.lineNumber ?: declarationLine, msg)
+                _sentences += errorPlaceholderSentence(location)
+                discardingUntilStatement = true
+            } else {
+                _parseErrors += ParseError(currentStatementLocation?.lineNumber ?: declarationLine, msg)
+                skipDepth = 1
+            }
         }
     }
 
@@ -601,12 +612,23 @@ internal class ParserStateMachine internal constructor(private val createSentenc
         }
     }
 
+    private fun isDiscarded(event: Event): Boolean {
+        if (!discardingUntilStatement) return false
+        val endsDiscarding = event is EnterStatement || event is ExitBlock || event is ExitMethod
+        if (endsDiscarding) discardingUntilStatement = false
+        return !endsDiscarding
+    }
+
+    private fun State.isBetweenStatements() = this is TestBlock || this is InMethod || this is Start || this is End
+
     private fun errorPlaceholderSentence(location: Location?): TemplateSentence {
-        val lineNumber = location?.lineNumber ?: 0
-        return TemplateSentence(listOf(ErrorTemplateToken("Could not parse this statement")), lineNumber)
+        val lineNumber = location?.lineNumber ?: declarationLine.coerceAtLeast(0)
+        return TemplateSentence(listOf(ErrorTemplateToken(UNPARSABLE_STATEMENT)), lineNumber)
     }
 
     companion object {
+        private const val UNPARSABLE_STATEMENT = "Could not parse this statement"
+
         private val POLLING_BLOCK_CALLEES = setOf("thenEventually", "andEventually", "thenContinually", "andContinually")
     }
 }

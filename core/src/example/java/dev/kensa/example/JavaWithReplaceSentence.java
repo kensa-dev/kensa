@@ -28,6 +28,13 @@ public class JavaWithReplaceSentence {
         });
     }
 
+    public void replacedLocalVariable() {
+        /*+ ReplaceSentence: given a simple replacement */
+        String text = "a";
+        when(() -> {
+        });
+    }
+
     private void given(Runnable block) {
         block.run();
     }
