@@ -83,6 +83,14 @@ Kensa.configure()
 
 ---
 
+## Report Errors
+
+| Builder method | DSL property | Type | Default | Description |
+|----------------|--------------|------|---------|-------------|
+| `withFailOnReportErrors(bool)` | `failOnReportErrors` | `Boolean` | `false` | Fail the build when the report has a parse or render error. The report renders the same either way. The `kensa.fail.on.report.errors` system property decides when set. See [Parse and render errors](./report-errors.md) |
+
+---
+
 ## Issue Tracker
 
 Annotate tests with `@Issue("PROJ-123")` and Kensa will link to the issue in the report. Set the base URL here:
