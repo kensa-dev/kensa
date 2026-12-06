@@ -39,7 +39,10 @@ internal class TestInvocationParser(private val configuration: Configuration) {
                     NamedValue(key, labelledValue(value, descriptor, argumentLabels))
                 }
         }.getOrElse { e ->
-            errors += RenderError("ValueResolution", e.message ?: e.javaClass.name)
+            val failing = parsedMethod.parameters.descriptors.entries.firstOrNull { (_, descriptor) ->
+                !descriptor.isParameterizedTestDescription && runCatching { descriptor.resolveValue(testInvocationContext.arguments) }.isFailure
+            }?.key
+            errors += valueResolutionError(e, failing, parsedMethod.sentences)
             emptyList()
         }
 
@@ -50,14 +53,21 @@ internal class TestInvocationParser(private val configuration: Configuration) {
                 }
                 .map { namedValue -> NamedValue(namedValue.name, configuration.renderers.renderValue(namedValue.value)) }
         }.getOrElse { e ->
-            errors += RenderError("ValueResolution", e.message ?: e.javaClass.name)
+            val failing = namedParameterValues.firstOrNull { namedValue ->
+                parsedMethod.parameters.descriptors[namedValue.name]?.isHighlight == true &&
+                    runCatching { configuration.renderers.renderValue(namedValue.value) }.isFailure
+            }?.name
+            errors += valueResolutionError(e, failing, parsedMethod.sentences)
             emptyList()
         }
 
         val highlightedPropertyVals = runCatching {
             highlightedPropertyValues(parsedMethod.properties, testInvocationContext.instance)
         }.getOrElse { e ->
-            errors += RenderError("ValueResolution", e.message ?: e.javaClass.name)
+            val failing = parsedMethod.properties.values.firstOrNull { descriptor ->
+                descriptor.isHighlight && runCatching { configuration.renderers.renderValue(descriptor.resolveValue(testInvocationContext.instance)) }.isFailure
+            }?.name
+            errors += valueResolutionError(e, failing, parsedMethod.sentences)
             emptySet()
         }
 
@@ -158,11 +168,18 @@ internal class TestInvocationParser(private val configuration: Configuration) {
         this !is Collection<*> && !javaClass.isArray &&
             toString() == "${javaClass.name}@${Integer.toHexString(System.identityHashCode(this))}"
 
+    private fun valueResolutionError(e: Throwable, valueName: String?, sentences: List<TemplateSentence>) =
+        RenderError(
+            "ValueResolution",
+            e.message ?: e.javaClass.name,
+            valueName?.let { name -> sentences.firstOrNull { sentence -> sentence.tokens.any { it.template == name } }?.lineNumber }
+        )
+
     private fun renderSentences(source: List<TemplateSentence>, renderer: TokenRenderer, errors: MutableList<RenderError>): List<RenderedSentence> =
         source.map { sentence ->
             runCatching { RenderedSentence(renderer.render(sentence.tokens), sentence.lineNumber) }
                 .getOrElse { e ->
-                    errors += RenderError("SentenceRender", e.message ?: e.javaClass.name)
+                    errors += RenderError("SentenceRender", e.message ?: e.javaClass.name, sentence.lineNumber)
                     RenderedSentence(listOf(RenderedToken.ErrorToken("Could not render sentence: ${e.message}")), sentence.lineNumber)
                 }
         }

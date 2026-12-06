@@ -33,6 +33,7 @@ internal class ParserStateMachine internal constructor(
     private var discardingUntilStatement = false
     private var statementEntryState: State? = null
     private var currentStatementLocation: Location? = null
+    private var currentStatementText: String? = null
     private var statementCallee: String? = null
 
     private val ignoredLines: MutableSet<Int> = HashSet()
@@ -578,7 +579,10 @@ internal class ParserStateMachine internal constructor(
         }
         if (event is EnterStatement) {
             statementEntryState = stateMachine.state
-            currentStatementLocation = event.location
+            if (stateMachine.state.isBetweenStatements() || stateMachine.state is ExpressionFn) {
+                currentStatementLocation = event.location
+                currentStatementText = event.sourceText
+            }
             if (stateMachine.state is TestBlock || stateMachine.state is ExpressionFn) statementCallee = null
         }
         if (event is Identifier && statementCallee == null) statementCallee = event.name
@@ -588,14 +592,19 @@ internal class ParserStateMachine internal constructor(
             val msg = e.message ?: e.javaClass.name
             if (event !is EnterStatement && stateMachine.state.isBetweenStatements()) {
                 val location = (event as? LocatedEvent)?.location
-                _parseErrors += ParseError(location?.lineNumber ?: declarationLine, msg)
+                _parseErrors += ParseError(location?.lineNumber ?: declarationLine, UNPARSABLE_STATEMENT, location?.linePosition, msg)
                 _sentences += errorPlaceholderSentence(location)
                 discardingUntilStatement = true
             } else {
-                _parseErrors += ParseError(currentStatementLocation?.lineNumber ?: declarationLine, msg)
+                _parseErrors += ParseError(currentStatementLocation?.lineNumber ?: declarationLine, readableMessage(currentStatementText), currentStatementLocation?.linePosition, msg)
                 skipDepth = 1
             }
         }
+    }
+
+    private fun readableMessage(statementText: String?): String {
+        val text = statementText?.replace(WHITESPACE, " ")?.trim()?.takeIf { it.isNotEmpty() } ?: return UNPARSABLE_STATEMENT
+        return "Could not parse: " + if (text.length > MAX_STATEMENT_TEXT) text.take(MAX_STATEMENT_TEXT) + "…" else text
     }
 
     private fun handleSkipping(event: Event) {
@@ -629,6 +638,8 @@ internal class ParserStateMachine internal constructor(
     companion object {
         private const val UNPARSABLE_STATEMENT = "Could not parse this statement"
 
+        private val WHITESPACE = Regex("\\s+")
+        private const val MAX_STATEMENT_TEXT = 120
         private val POLLING_BLOCK_CALLEES = setOf("thenEventually", "andEventually", "thenContinually", "andContinually")
     }
 }

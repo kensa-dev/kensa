@@ -16,6 +16,7 @@ import dev.kensa.parse.RegexPatterns.outputsByKeyPattern
 import dev.kensa.parse.RegexPatterns.outputsByNamePattern
 import dev.kensa.parse.RegexPatterns.matchSingleCallWithArguments
 import org.antlr.v4.runtime.ParserRuleContext
+import org.antlr.v4.runtime.misc.Interval
 import org.antlr.v4.runtime.tree.ParseTree
 import org.antlr.v4.runtime.tree.TerminalNode
 
@@ -181,7 +182,7 @@ internal class ParseContext(
         internal fun ParseTree.asNullLiteral() = NullLiteral(location)
         internal fun ParseTree.asMultilineString() = MultilineString(asTextBlock())
 
-        internal fun ParseTree.asEnterStatement() = EnterStatement(location)
+        internal fun ParseTree.asEnterStatement() = EnterStatement(location, sourceText)
         internal fun ParseTree.asEnterBodyExpression() = EnterBodyExpression(location)
         internal fun ParseTree.asEnterExpression() = EnterExpression(location)
         internal fun ParseTree.asMethodInvocation() = EnterMethodInvocation(location)
@@ -199,6 +200,13 @@ internal class ParseContext(
                 line.dropWhile { c -> c.isWhitespace() && count-- > 0 }
             }
         }
+
+        private val ParseTree.sourceText: String?
+            get() {
+                val ctx = this as? ParserRuleContext ?: return null
+                val stop = ctx.stop ?: return null
+                return runCatching { ctx.start.inputStream.getText(Interval.of(ctx.start.startIndex, stop.stopIndex)) }.getOrNull()
+            }
 
         private val ParseTree.location: Location get() = Location(lineNumber, linePosition)
 

@@ -29,7 +29,7 @@ internal sealed class Event {
 
 internal sealed class LocatedEvent(val location: Location) : Event() {
 
-    class EnterStatement(location: Location) : LocatedEvent(location)
+    class EnterStatement(location: Location, val sourceText: String? = null) : LocatedEvent(location)
     class EnterBodyExpression(location: Location) : LocatedEvent(location)
     class EnterMethodInvocation(location: Location) : LocatedEvent(location)
     class EnterExpression(location: Location) : LocatedEvent(location)

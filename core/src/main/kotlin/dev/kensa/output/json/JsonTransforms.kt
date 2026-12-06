@@ -80,7 +80,7 @@ internal object JsonTransforms {
 
                         i.renderErrors.takeIf { it.isNotEmpty() }?.let { errors ->
                             invocationJson.add("renderErrors", asJsonArray(errors) { e ->
-                                jsonObject().add("type", e.type).add("message", e.message)
+                                jsonObject().add("type", e.type).add("message", e.message).apply { e.line?.let { add("line", it) } }
                             })
                         }
 
@@ -103,10 +103,16 @@ internal object JsonTransforms {
                     .add("state", testMethodContainer.state.description)
                     .add("autoOpenTab", testMethodContainer.autoOpenTab.name)
                     .add("invocations", invocations)
+                    .apply {
+                        testMethodContainer.method.declaringClass.takeIf { it != container.testClass }?.let { add("declaringClass", it.name) }
+                    }
 
                 testMethodContainer.parseErrors.takeIf { it.isNotEmpty() }?.let { errors ->
                     methodJson.add("parseErrors", asJsonArray(errors) { e ->
-                        jsonObject().add("line", e.lineNumber).add("message", e.message)
+                        jsonObject().add("line", e.lineNumber).add("message", e.message).apply {
+                            e.column?.let { add("column", it) }
+                            e.detail?.let { add("detail", it) }
+                        }
                     })
                 }
 

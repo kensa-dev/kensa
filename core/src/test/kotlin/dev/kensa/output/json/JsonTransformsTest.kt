@@ -8,6 +8,7 @@ import com.eclipsesource.json.WriterConfig
 import dev.kensa.KensaException
 import dev.kensa.context.SimpleOrgFlowSpec
 import dev.kensa.fixture.FixtureSpec
+import dev.kensa.output.JavaInheritedTests
 import dev.kensa.parse.ParseError
 import dev.kensa.parse.RenderError
 import dev.kensa.render.InteractionRenderer
@@ -24,6 +25,7 @@ import dev.kensa.state.Party
 import dev.kensa.state.TestState
 import dev.kensa.util.Attributes
 import dev.kensa.util.NamedValue
+import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -47,6 +49,12 @@ class JsonTransformsTest {
         @Suppress("unused") fun alpha() = Unit
         @Suppress("unused") fun beta() = Unit
     }
+
+    private abstract class KotlinBaseTests {
+        @Suppress("unused") fun inheritedFromBase() = Unit
+    }
+
+    private class KotlinBaseSubTests : KotlinBaseTests()
 
     private data class RateQuote(val currency: String, val rate: String, val statusCode: Int, val headers: List<Pair<String, String>>)
 
@@ -168,6 +176,44 @@ class JsonTransformsTest {
             val container = fakeTestContainer(testClass = sampleClass, methodContainers = listOf(
                 fakeTestMethodContainer(method = alpha)))
             render(container).get("tests").asArray()[0].asObject().get("orgFlow") shouldBe null
+        }
+    }
+
+    @Nested
+    inner class DeclaringClass {
+
+        private fun declaringClassOf(testClass: Class<*>, method: java.lang.reflect.Method): JsonValue? {
+            val container = fakeTestContainer(testClass = testClass, methodContainers = listOf(fakeTestMethodContainer(method = method)))
+            return render(container).get("tests").asArray()[0].asObject().get("declaringClass")
+        }
+
+        @Test
+        fun `omitted for a method declared on the test class`() {
+            declaringClassOf(sampleClass, alpha).shouldBeNull()
+        }
+
+        @Test
+        fun `names the superclass for an inherited Kotlin test`() {
+            declaringClassOf(KotlinBaseSubTests::class.java, KotlinBaseSubTests::class.java.getMethod("inheritedFromBase"))
+                ?.asString() shouldBe KotlinBaseTests::class.java.name
+        }
+
+        @Test
+        fun `names the superclass for an inherited Java test`() {
+            declaringClassOf(JavaInheritedTests.BaseTests::class.java, JavaInheritedTests.BaseTests::class.java.getMethod("inheritedFromBase"))
+                ?.asString() shouldBe JavaInheritedTests.TestsFromABase::class.java.name
+        }
+
+        @Test
+        fun `names the interface for an inherited Java default method`() {
+            declaringClassOf(JavaInheritedTests.InterfaceTests::class.java, JavaInheritedTests.InterfaceTests::class.java.getMethod("inheritedFromInterface"))
+                ?.asString() shouldBe JavaInheritedTests.TestsFromAnInterface::class.java.name
+        }
+
+        @Test
+        fun `omitted for a Java method declared on the test class`() {
+            declaringClassOf(JavaInheritedTests.BaseTests::class.java, JavaInheritedTests.BaseTests::class.java.getMethod("declaredHere"))
+                .shouldBeNull()
         }
     }
 
@@ -721,6 +767,44 @@ class JsonTransformsTest {
             arr[0].asObject().getInt("line", 0) shouldBe 5
             arr[0].asObject().getString("message", null) shouldBe "unexpected token"
             arr[1].asObject().getInt("line", 0) shouldBe 12
+        }
+
+        @Test
+        fun `parseErrors carry column and detail when known`() {
+            val errors = listOf(
+                ParseError(lineNumber = 5, message = "Could not parse: int x", column = 8, detail = "No transition for state A -> event B"),
+                ParseError(lineNumber = 12, message = "Could not parse this statement"),
+            )
+            val method = fakeTestMethodContainer(method = alpha, parseErrors = errors, invocations = listOf(fakeTestInvocation()))
+            val container = fakeTestContainer(testClass = sampleClass, methodContainers = listOf(method))
+
+            val arr = render(container).get("tests").asArray()[0].asObject().get("parseErrors").asArray()
+
+            assertSoftly(arr[0].asObject()) {
+                getInt("column", -1) shouldBe 8
+                getString("detail", null) shouldBe "No transition for state A -> event B"
+                getString("message", null) shouldBe "Could not parse: int x"
+            }
+            assertSoftly(arr[1].asObject()) {
+                get("column").shouldBeNull()
+                get("detail").shouldBeNull()
+            }
+        }
+
+        @Test
+        fun `renderErrors carry line when known`() {
+            val errors = listOf(
+                RenderError("SentenceRender", "render failed", line = 14),
+                RenderError("ValueResolution", "field x not found"),
+            )
+            val method = fakeTestMethodContainer(method = alpha, invocations = listOf(fakeTestInvocation(renderErrors = errors)))
+            val container = fakeTestContainer(testClass = sampleClass, methodContainers = listOf(method))
+
+            val arr = render(container).get("tests").asArray()[0].asObject()
+                .get("invocations").asArray()[0].asObject().get("renderErrors").asArray()
+
+            arr[0].asObject().getInt("line", -1) shouldBe 14
+            arr[1].asObject().get("line").shouldBeNull()
         }
 
         @Test
