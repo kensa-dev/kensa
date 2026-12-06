@@ -1,4 +1,6 @@
 // Snippet source for kensa.dev/docs/api/annotations.md: @ParameterizedTestDescription, @OrgFlow, @OrgFlowMarker
+@file:OptIn(dev.kensa.KensaExperimental::class)
+
 package apidocs
 
 import dev.kensa.OrgFlow

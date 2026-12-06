@@ -692,6 +692,8 @@ Marks a test as the canonical slice of a named org-wide business flow. One tag p
 **Targets:** `FUNCTION`
 
 ```kotlin
+@file:OptIn(dev.kensa.KensaExperimental::class)
+
 @OrgFlow(category = "Payments", name = "Card checkout", product = "Web")
 @Test
 fun canCheckOutWithACard() { ... }
@@ -702,6 +704,8 @@ fun canCheckOutWithACard() { ... }
 Meta-annotation for a typed alternative to `@OrgFlow` string arguments. Put it on your own annotation whose single member is an enum implementing `dev.kensa.context.OrgFlowSpec`; Kensa resolves the test's org-flow from the enum constant:
 
 ```kotlin
+@file:OptIn(dev.kensa.KensaExperimental::class)
+
 enum class CheckoutFlow(
     override val category: String,
     override val flowName: String,

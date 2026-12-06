@@ -14,7 +14,6 @@ import dev.kensa.sentence.TemplateToken.Type.*
 import dev.kensa.sentence.scanner.Index
 import dev.kensa.sentence.scanner.TokenScanner
 import java.util.*
-import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
 internal class SentenceBuilder(val isNoteBlock: Boolean, private val startingLocation: Location, private val dictionary: Dictionary, private val tabSize: Int) {
@@ -263,7 +262,6 @@ internal class SentenceBuilder(val isNoteBlock: Boolean, private val startingLoc
 
     fun build(): TemplateSentence = TemplateSentence(tokens, startingLocation.lineNumber)
 
-    @OptIn(ExperimentalContracts::class)
     private fun <T : Any> requireForExpandable(value: T?): T {
         contract {
             returns() implies (value != null)

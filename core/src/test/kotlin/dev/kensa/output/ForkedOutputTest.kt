@@ -1,5 +1,3 @@
-@file:OptIn(dev.kensa.KensaInternalApi::class, dev.kensa.KensaExperimental::class)
-
 package dev.kensa.output
 
 import com.eclipsesource.json.Json

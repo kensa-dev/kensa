@@ -2,7 +2,6 @@ package dev.kensa.parse
 
 import dev.kensa.parse.KensaToken.Companion.withNote
 import org.antlr.v4.runtime.Token
-import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
 internal class KensaLexer(
@@ -90,7 +89,6 @@ internal class KensaLexer(
     }
 
     // End-of-line notes are only valid after a closing parenthesis or curly brace
-    @OptIn(ExperimentalContracts::class)
     private fun PreviousToken?.canHaveEndOfLineKensaNote(): Boolean {
         contract {
             returns(true) implies (this@canHaveEndOfLineKensaNote != null)

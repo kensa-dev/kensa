@@ -1,5 +1,3 @@
-@file:OptIn(dev.kensa.KensaInternalApi::class)
-
 package dev.kensa.runtime
 
 import dev.kensa.context.ExpandableInvocationContextHolder
