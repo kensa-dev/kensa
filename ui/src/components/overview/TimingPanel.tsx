@@ -1,7 +1,7 @@
 import {Area, AreaChart, XAxis, YAxis} from "recharts";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
 import {ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent} from "@/components/ui/chart";
-import {TimingModel} from "@/lib/overviewTiming";
+import {jvmTile, speedupTile, TimingModel} from "@/lib/overviewTiming";
 import {formatMs} from "@/util/formatMs";
 import {PANEL_TITLE_CLASS, SERIES_COLOURS} from "./chartConfig";
 import {StatTile} from "./StatTile";
@@ -12,9 +12,12 @@ const CHART_CONFIG = {
 
 interface TimingPanelProps {
     timing: TimingModel;
+    jvms?: number;
 }
 
-export function TimingPanel({timing}: TimingPanelProps) {
+export function TimingPanel({timing, jvms}: TimingPanelProps) {
+    const speedup = speedupTile(timing);
+    const jvmCount = jvmTile(jvms);
     return (
         <Card className="h-full">
             <CardHeader className="pb-2">
@@ -23,12 +26,9 @@ export function TimingPanel({timing}: TimingPanelProps) {
             <CardContent className="flex flex-wrap items-center gap-8">
                 <StatTile label="wall clock" value={formatMs(timing.wallClockMs)}/>
                 <StatTile label="total elapsed" value={formatMs(timing.totalElapsedMs)}/>
-                <StatTile
-                    label={timing.speedup > 1 ? `parallel speed-up · ${formatMs(timing.savedMs)} saved` : 'no parallel speed-up'}
-                    value={timing.speedup > 1 ? `${timing.speedup.toFixed(1)}×` : 'sequential'}
-                    tone={timing.speedup > 1.05 ? 'success' : 'default'}
-                />
+                <StatTile label={speedup.label} value={speedup.value} tone={speedup.success ? 'success' : 'default'}/>
                 <StatTile label="peak concurrent tests" value={`${timing.peak}`}/>
+                {jvmCount && <StatTile label="test JVMs" value={jvmCount}/>}
                 <div className="min-w-[240px] flex-1">
                     <p className="pb-1 text-xs text-muted-foreground">concurrency over wall clock</p>
                     <ChartContainer config={CHART_CONFIG} className="aspect-auto h-[90px] w-full">

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {collectIntervals, computeTiming} from './overviewTiming';
+import {collectIntervals, computeTiming, jvmTile, speedupTile} from './overviewTiming';
 import {Indices} from '@/types/Index';
 
 describe('computeTiming', () => {
@@ -47,5 +47,49 @@ describe('collectIntervals', () => {
             ],
         }];
         expect(collectIntervals(nodes)).toEqual([[1, 2], [3, 4]]);
+    });
+});
+
+describe('zero-length tests', () => {
+    it('never drives concurrency negative', () => {
+        const t = computeTiming([[0, 0], [0, 0], [50, 0], [50, 100]])!;
+        expect(Math.min(...t.steps.map(s => s.running))).toBeGreaterThanOrEqual(0);
+        expect(t.steps[t.steps.length - 1].running).toBe(0);
+    });
+
+    it('a lone 0 ms test peaks at 1', () => {
+        const t = computeTiming([[10, 0]])!;
+        expect(t.peak).toBe(1);
+        expect(t.steps).toEqual([{t: 0, running: 1}, {t: 0, running: 0}]);
+    });
+});
+
+describe('speedupTile', () => {
+    it('peak 2 with ratio below 1 is not called sequential', () => {
+        const t = computeTiming([[0, 20], [10, 20], [1000, 0], [1500, 0]])!;
+        expect(t.peak).toBe(2);
+        expect(t.speedup).toBeLessThan(1);
+        expect(speedupTile(t)).toMatchObject({label: 'no parallel speed-up', value: `${t.speedup.toFixed(1)}×`, success: false});
+    });
+
+    it('peak 1 is sequential', () => {
+        expect(speedupTile(computeTiming([[0, 100], [200, 100]])!)).toMatchObject({value: 'sequential', success: false});
+    });
+
+    it('shows the ratio when overlap speeds the run up', () => {
+        expect(speedupTile(computeTiming([[0, 1000], [200, 1000]])!).value).toBe('1.7×');
+    });
+});
+
+describe('jvmTile', () => {
+    it('shows for 2 or more', () => {
+        expect(jvmTile(2)).toBe('2');
+        expect(jvmTile(4)).toBe('4');
+    });
+
+    it('hides for 1 or absent', () => {
+        expect(jvmTile(1)).toBeNull();
+        expect(jvmTile(0)).toBeNull();
+        expect(jvmTile(undefined)).toBeNull();
     });
 });

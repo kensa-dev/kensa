@@ -1,4 +1,5 @@
 import {Indices} from '@/types/Index';
+import {formatMs} from '@/util/formatMs';
 
 export interface ConcurrencyStep { t: number; running: number }
 
@@ -32,12 +33,13 @@ export function computeTiming(intervals: [number, number][]): TimingModel | null
     const totalElapsedMs = intervals.reduce((acc, [, e]) => acc + e, 0);
     const wallClockMs = Math.max(runEnd - runStart, 1);
 
-    const events: {t: number; delta: number}[] = [];
+    // Tie order: ends of real tests, then starts, then ends of 0 ms tests. Ends-first dips a 0 ms test to -1; starts-first would make back-to-back tests overlap.
+    const events: {t: number; rank: number; delta: number}[] = [];
     for (const [s, e] of intervals) {
-        events.push({t: s - runStart, delta: 1});
-        events.push({t: s - runStart + e, delta: -1});
+        events.push({t: s - runStart, rank: 1, delta: 1});
+        events.push({t: s - runStart + e, rank: e === 0 ? 2 : 0, delta: -1});
     }
-    events.sort((a, b) => a.t - b.t || a.delta - b.delta);
+    events.sort((a, b) => a.t - b.t || a.rank - b.rank);
 
     let running = 0;
     let peak = 0;
@@ -50,6 +52,17 @@ export function computeTiming(intervals: [number, number][]): TimingModel | null
 
     const steps = raw.length <= MAX_STEPS ? raw : bucket(raw, wallClockMs);
     return {wallClockMs, totalElapsedMs, speedup: totalElapsedMs / wallClockMs, savedMs: totalElapsedMs - wallClockMs, peak, steps};
+}
+
+export interface SpeedupTile { label: string; value: string; success: boolean }
+
+export function speedupTile(t: TimingModel): SpeedupTile {
+    if (t.speedup > 1) return {label: `parallel speed-up · ${formatMs(t.savedMs)} saved`, value: `${t.speedup.toFixed(1)}×`, success: t.speedup > 1.05};
+    return {label: 'no parallel speed-up', value: t.peak > 1 ? `${t.speedup.toFixed(1)}×` : 'sequential', success: false};
+}
+
+export function jvmTile(jvms: number | undefined): string | null {
+    return jvms !== undefined && jvms > 1 ? `${jvms}` : null;
 }
 
 function bucket(raw: ConcurrencyStep[], wallClockMs: number): ConcurrencyStep[] {

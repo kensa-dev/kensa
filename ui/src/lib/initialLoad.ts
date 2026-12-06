@@ -11,6 +11,7 @@ export interface TreeData {
     sourceConfigsMap: Record<string, KensaConfig>;
     urls: Record<string, string>;
     titles: Record<string, string>;
+    jvmsBySource: Record<string, number>;
     failedSourceIds: string[];
 }
 
@@ -24,19 +25,22 @@ const tagWithSourceId = (nodes: Indices, sourceId: string): Indices =>
 
 export async function loadTreeData(manifest: Manifest): Promise<TreeData> {
     const perSource = await Promise.all(manifest.sources.map(async (source) => {
-        const [config, indicesData] = await Promise.all([
+        const [config, indicesData, run] = await Promise.all([
             loadJson<KensaConfig>('configuration.json', `Configuration (${source.id})`, {baseUrl: source.url}),
             loadJson<{ indices: Indices; aggregateComponentDiagram?: string }>('indices.json', `Indices tree (${source.id})`, {baseUrl: source.url}),
+            loadJson<{ jvms?: number }>('run.json', `Run (${source.id})`, {baseUrl: source.url}),
         ]);
-        return {source, config, indicesData};
+        return {source, config, indicesData, run};
     }));
 
     const sourceConfigsMap: Record<string, KensaConfig> = {};
     const roots: Indices = [];
     const diagramsBySource: Record<string, string> = {};
+    const jvmsBySource: Record<string, number> = {};
     const failedSourceIds: string[] = [];
-    for (const {source, config, indicesData} of perSource) {
+    for (const {source, config, indicesData, run} of perSource) {
         if (config) sourceConfigsMap[source.id] = config;
+        if (typeof run?.jvms === 'number') jvmsBySource[source.id] = run.jvms;
         // A genuinely empty report still serves indices.json with an empty list;
         // a missing/unreachable one is a failed source.
         if (indicesData === null) {
@@ -92,7 +96,7 @@ export async function loadTreeData(manifest: Manifest): Promise<TreeData> {
         titles[source.id] = sourceConfigsMap[source.id]?.titleText || source.title || source.id;
     }
 
-    return {roots, diagramsBySource, sourceConfigsMap, urls, titles, failedSourceIds};
+    return {roots, diagramsBySource, sourceConfigsMap, urls, titles, jvmsBySource, failedSourceIds};
 }
 
 export type LoadStatus = 'loading' | 'ready' | 'error';

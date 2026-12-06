@@ -29,6 +29,7 @@ function isFullyInViewport(element: HTMLElement): boolean {
 
 interface OverviewPageProps {
     sourceId: string;
+    jvms?: number;
     indices: Indices;
     searchQuery: string;
     onSearchChange: (query: string) => void;
@@ -38,7 +39,7 @@ interface OverviewPageProps {
     onSourceChange: (sourceId: string) => void;
 }
 
-export function OverviewPage({sourceId, indices, searchQuery, onSearchChange, packageDepth, onNavigate, sources, onSourceChange}: OverviewPageProps) {
+export function OverviewPage({sourceId, jvms, indices, searchQuery, onSearchChange, packageDepth, onNavigate, sources, onSourceChange}: OverviewPageProps) {
     const sourceRoot = useMemo(() => indices.find(index => index.sourceId === sourceId), [indices, sourceId]);
     const filtered = useMemo(
         () => sourceRoot ? filterIndices([sourceRoot], parseQuery(searchQuery), '').filteredIndices : [],
@@ -84,7 +85,7 @@ export function OverviewPage({sourceId, indices, searchQuery, onSearchChange, pa
                         </Select>
                     )}
                 </div>
-                {timing && <TimingPanel timing={timing}/>}
+                {timing && <TimingPanel timing={timing} jvms={jvms}/>}
                 {model.results ? (
                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                         <div className="lg:col-span-3"><ResultsPanel counts={model.results} onFilter={onFilter}/></div>

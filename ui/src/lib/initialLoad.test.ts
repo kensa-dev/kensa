@@ -26,6 +26,19 @@ afterEach(() => {
 });
 
 describe('loadTreeData', () => {
+    it('reads jvms from run.json per source and omits it when absent', async () => {
+        vi.stubGlobal('fetch', fetchByPath({
+            'sources/a/run.json': () => json({jvms: 4}),
+            'sources/b/run.json': () => json({classes: 3}),
+            'configuration.json': () => json(config),
+            'indices.json': () => json({indices: [suiteIndex]}),
+        }));
+
+        const result = await loadTreeData(manifestFor('a', 'b'));
+
+        expect(result.jvmsBySource).toEqual({a: 4});
+    });
+
     it('builds a tagged root with Overview and System View children when an aggregate diagram is present', async () => {
         vi.stubGlobal('fetch', fetchByPath({
             'configuration.json': () => json(config),

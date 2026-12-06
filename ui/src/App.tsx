@@ -79,6 +79,7 @@ const App = () => {
     const [commandQuery, setCommandQuery] = useState("");
     const [sourceConfigs, setSourceConfigs] = useState<Record<string, KensaConfig>>({});
     const [sourceUrls, setSourceUrls] = useState<Record<string, string>>({});
+    const [jvmsBySource, setJvmsBySource] = useState<Record<string, number>>({});
     const [sourceTitles, setSourceTitles] = useState<Record<string, string>>({});
     const [mergedSearchIndex, setMergedSearchIndex] = useState<MergedIndex>({terms: []});
     const [suiteHighlightValue, setSuiteHighlightValue] = useState<string | null>(null);
@@ -301,6 +302,7 @@ const App = () => {
         setSourceConfigs(sourceConfigsMap);
         setSourceUrls(treeData.urls);
         setSourceTitles(treeData.titles);
+        setJvmsBySource(treeData.jvmsBySource);
         setIndices(treeData.roots);
         setAggregateComponentDiagramsBySource(treeData.diagramsBySource);
         // First source's config flows through ConfigContext until the user selects a test;
@@ -780,6 +782,7 @@ const App = () => {
                                     {isOverview && overviewSourceId ? (
                                         <OverviewPage
                                             sourceId={overviewSourceId}
+                                            jvms={jvmsBySource[overviewSourceId]}
                                             indices={indices}
                                             searchQuery={searchQuery}
                                             onSearchChange={onSearchChange}
