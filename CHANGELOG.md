@@ -4,6 +4,7 @@
 
 Added:
   - **UI tests take your own driver and common settings.** `createDriver()` on `KensaPlaywrightUiTest` and `KensaSeleniumUiTest` can now be overridden, and `PlaywrightBrowserDriver(page, closing)` closes only what it is handed, so a test can keep a browser it owns open. Hooks cover the usual changes without a custom driver: `browserType` and `configurePageOptions` for Playwright, `headless`, `remoteUrl` and `chromeDriverService` for Selenium. The defaults behave as before (#299).
+  - **A captured interaction's report JSON is public.** `CapturedInteractions.reportJson(renderers)` returns the JSON the report writes for its interactions, as one array string. `InteractionRenderer.renderAttributes(value, attributes)` lets a renderer build attribute groups from the entry's attributes; it defaults to the one-argument form, so existing renderers are unchanged (#304).
 
 Fixes:
   - **One complete report from a test task that runs in several JVMs.** With Gradle `maxParallelForks` or `forkEvery`, or Surefire `forkCount` or `reuseForks=false`, every test JVM wiped the output folder and wrote its own index over the others', so the report was silently missing classes and a test could fail with `Unable to recreate directory`. Core gains a partial output mode, in which a JVM never deletes the shared folder and keeps its index to itself, and a merge that builds the one report. The build plugins switch it on and run the merge: this needs the Gradle or Maven plugin 1.0.3. A run in one JVM, JUnit parallel execution included, is unchanged (#294).

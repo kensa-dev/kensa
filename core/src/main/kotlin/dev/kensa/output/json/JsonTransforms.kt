@@ -67,7 +67,7 @@ internal object JsonTransforms {
                             .add("sentences", asJsonArray(i.sentences, sentenceAsJson()))
                             .add("parameters", asJsonArray(i.parameters, nvAsJson(renderers)))
                             .add("parameterKinds", parameterKindsAsJson(i.parameters))
-                            .add("capturedInteractions", asJsonArray(i.interactions.filter { it.isRenderedInteraction() }, interactionEntryAsJson(renderers)))
+                            .add("capturedInteractions", capturedInteractionsAsJson(i.interactions, renderers))
                             .add("capturedOutputs", asJsonArray(i.outputNamesAndValues, nvAsJson(renderers)))
                             .add("fixtures", asJsonArray(i.fixturesNamesAndValues, nvAsJson(renderers)))
                             .add("fixtureSpecs", asJsonArray(i.fixtures.specs(), fixtureSpecAsJson()))
@@ -267,6 +267,9 @@ internal object JsonTransforms {
             .forEach { add(it) }
     }
 
+    fun capturedInteractionsAsJson(entries: Collection<KensaMap.Entry>, renderers: Renderers): JsonArray =
+        asJsonArray(entries.filter { it.isRenderedInteraction() }, interactionEntryAsJson(renderers))
+
     private fun interactionEntryAsJson(renderers: Renderers): (KensaMap.Entry) -> JsonValue? = { entry ->
         entry.takeIf { it.isRenderedInteraction() }?.let {
             val implicitId = it.attributes.get<String>(Attributes.Key.InteractionId) ?: it.key.hashCode().toString()
@@ -300,7 +303,7 @@ internal object JsonTransforms {
     private fun renderedInteractionAsJson(value: Any, attributes: Attributes, renderers: Renderers): JsonValue =
         jsonObject()
             .add("values", renderedInteractionValuesAsJson(value, attributes, renderers))
-            .add("attributes", renderedInteractionAttributesAsJson(value, renderers))
+            .add("attributes", renderedInteractionAttributesAsJson(value, attributes, renderers))
 
     private fun renderedInteractionValuesAsJson(value: Any, attributes: Attributes, renderers: Renderers): JsonArray =
         renderers.renderInteraction(value, attributes).fold(Json.array()) { parent, ri ->
@@ -311,8 +314,8 @@ internal object JsonTransforms {
             )
         }
 
-    private fun renderedInteractionAttributesAsJson(value: Any, renderers: Renderers): JsonArray =
-        renderers.renderInteractionAttributes(value).fold(Json.array()) { parent, ra ->
+    private fun renderedInteractionAttributesAsJson(value: Any, attributes: Attributes, renderers: Renderers): JsonArray =
+        renderers.renderInteractionAttributes(value, attributes).fold(Json.array()) { parent, ra ->
             parent.add(
                 jsonObject().add("name", ra.name)
                     .add("attributes", ra.attributes.fold(Json.array()) { array, nv ->

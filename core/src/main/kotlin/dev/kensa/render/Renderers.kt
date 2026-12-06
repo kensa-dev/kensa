@@ -77,6 +77,8 @@ class Renderers {
 
     fun renderInteractionAttributes(value: Any): List<RenderedAttributes> = interactionRendererFor(value::class)?.renderAttributes(value) ?: emptyList()
 
+    fun renderInteractionAttributes(value: Any, attributes: Attributes): List<RenderedAttributes> = interactionRendererFor(value::class)?.renderAttributes(value, attributes) ?: emptyList()
+
     private fun interactionRendererFor(kClass: KClass<*>): InteractionRenderer<Any>? =
         interactionRenderers.entries
             .filter { entry -> entry.key.isSuperclassOf(kClass) }

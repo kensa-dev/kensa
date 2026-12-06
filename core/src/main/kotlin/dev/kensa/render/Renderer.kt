@@ -17,6 +17,11 @@ fun interface ValueRenderer<T> {
 interface InteractionRenderer<T> {
     fun render(value: T, attributes: Attributes): List<RenderedInteraction>
     fun renderAttributes(value: T): List<RenderedAttributes>
+
+    /**
+     * Renders the attribute groups for [value] given the attributes of the captured entry. Defaults to [renderAttributes] with the value alone.
+     */
+    fun renderAttributes(value: T, attributes: Attributes): List<RenderedAttributes> = renderAttributes(value)
 }
 
 data class RenderedInteraction(val name: String, val value: String, val language: Language = PlainText)
