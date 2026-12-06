@@ -25,6 +25,7 @@ import kotlin.reflect.KClass
 
 private const val KENSA_OUTPUT_ROOT = "kensa.output.root"
 private const val KENSA_OUTPUT_PARTIAL = "kensa.output.partial"
+private const val KENSA_FAIL_ON_REPORT_ERRORS = "kensa.fail.on.report.errors"
 private const val KENSA_DISABLE_OUTPUT = "kensa.disable.output"
 private const val KENSA_OUTPUT_DIR = "kensa-output"
 private const val KENSA_SOURCE_ID = "kensa.source.id"
@@ -99,6 +100,9 @@ class KensaConfigurator(private val configuration: Configuration) {
 
     fun withAntlrPredicationMode(mode: PredictionMode): KensaConfigurator = apply { configuration.antlrPredicationMode = mode }
     fun withAntlrErrorListenerDisabled(value: Boolean): KensaConfigurator = apply { configuration.antlrErrorListenerDisabled = value }
+
+    /** Makes report errors fail the build; the report renders the same either way. See [Configuration.failOnReportErrors]. */
+    fun withFailOnReportErrors(value: Boolean): KensaConfigurator = apply { configuration.failOnReportErrors = value }
 }
 
 enum class PackageDisplay {
@@ -181,6 +185,18 @@ class Configuration {
         ?: true
     var antlrPredicationMode: PredictionMode = PredictionMode.LL
     var antlrErrorListenerDisabled: Boolean = true
+
+    /**
+     * When true, report errors fail the build: a parse error, or a render error on any invocation.
+     * The report renders the same either way; this only decides whether its errors fail. Under JUnit
+     * and Kotest the class fails once it has finished, after its results are written, and the tests
+     * keep their own results; under TestNG the test with the errors fails. Off by default.
+     *
+     * The system property `kensa.fail.on.report.errors` (`true` or `false`) decides when it is set
+     * and not blank, whatever is configured here.
+     */
+    var failOnReportErrors: Boolean = false
+        get() = System.getProperty(KENSA_FAIL_ON_REPORT_ERRORS)?.takeIf { it.isNotBlank() }?.toBoolean() ?: field
     val sequenceDiagram: SequenceDiagramConfiguration = SequenceDiagramConfiguration()
 
     @Deprecated(

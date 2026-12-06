@@ -44,8 +44,9 @@ class TestInvocationFactoryTest {
         val cause = RuntimeException("root cause detail")
         whenever(invocationParser.parse(any(), any())).thenThrow(KensaException("parse failed", RuntimeException("parse failed", cause)))
 
-        val (invocation) = factory.create(0L, 10.milliseconds, testContext, context, null, "display")
+        val (invocation, parseErrors) = factory.create(0L, 10.milliseconds, testContext, context, null, "display")
 
+        parseErrors shouldBe listOf(ParseError(-1, "Kensa was unable to parse this test: parse failed"))
         invocation.state shouldBe Passed
         invocation.sentences.shouldHaveSize(5)
         invocation.sentences[0].tokens[0].value shouldContain "unable to parse"
@@ -81,8 +82,9 @@ class TestInvocationFactoryTest {
         whenever(invocationParser.parse(any(), any())).thenReturn(parsedInvocation to emptyList<RenderError>())
         whenever(parser.parse(any())).thenReturn(parsedMethod)
 
-        val (invocation) = factory.create(0L, 10.milliseconds, testContext, context, null, "display")
+        val (invocation, parseErrors) = factory.create(0L, 10.milliseconds, testContext, context, null, "display")
 
         invocation.sentences shouldBe emptyList()
+        parseErrors shouldBe emptyList()
     }
 }

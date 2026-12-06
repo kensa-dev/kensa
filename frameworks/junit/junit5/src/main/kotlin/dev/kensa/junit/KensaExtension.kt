@@ -8,13 +8,17 @@ import org.junit.jupiter.api.extension.*
 import java.lang.reflect.Method
 import java.util.*
 
-class KensaExtension : Extension, BeforeAllCallback, BeforeEachCallback, AfterTestExecutionCallback, InvocationInterceptor {
+class KensaExtension : Extension, BeforeAllCallback, BeforeEachCallback, AfterTestExecutionCallback, AfterAllCallback, InvocationInterceptor {
 
     override fun beforeAll(context: ExtensionContext) {
         val manager = context.manager
         manager.beforeClass(context.requiredTestClass, context.displayName)?.let { container ->
             context.kensaStore.put(TEST_CONTAINER_KEY, CloseableTestContainer(manager, container))
         }
+    }
+
+    override fun afterAll(context: ExtensionContext) {
+        context.kensaStore.get(TEST_CONTAINER_KEY, CloseableTestContainer::class.java)?.finish()
     }
 
     override fun beforeEach(context: ExtensionContext) {
@@ -79,7 +83,17 @@ class KensaExtension : Extension, BeforeAllCallback, BeforeEachCallback, AfterTe
 // Spring Boot 3.5.x pins Jupiter to 5.12, where only CloseableResource is honoured.
 @Suppress("DEPRECATION")
 private class CloseableTestContainer(private val manager: KensaLifecycleManager, val container: TestContainer) : ExtensionContext.Store.CloseableResource {
+    private var written = false
+
+    fun finish() {
+        if (!manager.isFailingOnReportErrors || written) return
+        written = true
+        manager.afterClass(container)
+    }
+
     override fun close() {
+        if (written) return
+        written = true
         manager.writeTestResult(container)
     }
 }

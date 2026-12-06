@@ -20,18 +20,14 @@ internal class TestInvocationFactory(
 ) {
 
     fun create(startTimeMs: Long, elapsedTime: Duration, testContext: TestContext, testInvocationContext: TestInvocationContext, throwable: Throwable?, displayName: String): Pair<TestInvocation, List<ParseError>> {
-        val (parsedInvocation, renderErrors) = try {
-            testInvocationParser.parse(testInvocationContext, parser)
-        } catch (e: KensaException) {
-            parseFailedInvocation(testInvocationContext, e) to emptyList()
-        } catch (e: Exception) {
-            parseFailedInvocation(testInvocationContext, KensaException("Unexpected error during parsing", e)) to emptyList()
+        val invocationParse = attempt { testInvocationParser.parse(testInvocationContext, parser) }
+        val methodParse = attempt { parser.parse(testInvocationContext.method).parseErrors }
+        val (parsedInvocation, renderErrors) = invocationParse.getOrElse { e ->
+            parseFailedInvocation(testInvocationContext, e as? KensaException ?: KensaException("Unexpected error during parsing", e)) to emptyList()
         }
-        val parseErrors = try {
-            parser.parse(testInvocationContext.method).parseErrors
-        } catch (_: Exception) {
-            emptyList()
-        }
+        val unparsable = invocationParse.exceptionOrNull() ?: methodParse.exceptionOrNull()
+        val parseErrors = methodParse.getOrDefault(emptyList()) +
+                listOfNotNull(unparsable?.let { ParseError(-1, "Kensa was unable to parse this test: ${it.message ?: it.javaClass.name}") })
         val invocation = TestInvocation(
             startTimeMs,
             elapsedTime,
@@ -48,6 +44,13 @@ internal class TestInvocationFactory(
         )
         return invocation to parseErrors
     }
+
+    private inline fun <T> attempt(block: () -> T): Result<T> =
+        try {
+            Result.success(block())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
 
     private fun parseFailedInvocation(testInvocationContext: TestInvocationContext, e: Exception): ParsedInvocation {
         val method = testInvocationContext.method

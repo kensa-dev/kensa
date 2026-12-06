@@ -16,6 +16,7 @@ import dev.kensa.state.Inbound
 import dev.kensa.state.SeamDefinition
 import dev.kensa.state.TestInvocation
 import dev.kensa.state.TestMethodContainer
+import dev.kensa.state.hasErrors
 import dev.kensa.util.Attributes
 import dev.kensa.util.KensaMap
 import dev.kensa.util.NamedValue
@@ -179,15 +180,12 @@ internal object JsonTransforms {
                 }
                 IndexMetrics.assertionCount(invocation).takeIf { it > 0 }?.let { childIndexJson.add("assertions", it) }
                 IndexMetrics.expandableCount(invocation).takeIf { it > 0 }?.let { childIndexJson.add("expandables", it) }
-                if (methodHasErrors(invocation)) childIndexJson.add("hasErrors", true)
+                if (invocation.hasErrors) childIndexJson.add("hasErrors", true)
                 childIndexJson
             })
-        if (container.orderedMethodContainers.any { methodHasErrors(it) }) classJson.add("hasErrors", true)
+        if (container.orderedMethodContainers.any { it.hasErrors }) classJson.add("hasErrors", true)
         classJson
     }
-
-    private fun methodHasErrors(container: TestMethodContainer): Boolean =
-        container.parseErrors.isNotEmpty() || container.invocations.any { it.renderErrors.isNotEmpty() }
 
     fun toJsonString(): (JsonValue) -> String = { jv: JsonValue ->
         try {

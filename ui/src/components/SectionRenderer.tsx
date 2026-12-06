@@ -36,7 +36,7 @@ const ProblemsPanel = ({parseErrors, renderErrors}: ProblemsPanelProps) => {
                 <div className="px-3 pb-3 space-y-1.5 pt-1">
                     {parseErrors && parseErrors.map((e, i) => (
                         <div key={i} className="text-[11px] font-mono text-amber-800 dark:text-amber-300">
-                            <span className="opacity-60">line {e.line}:</span> {e.message}
+                            {e.line > 0 && <span className="opacity-60">line {e.line}: </span>}{e.message}
                         </div>
                     ))}
                     {renderErrors && renderErrors.map((e, i) => (

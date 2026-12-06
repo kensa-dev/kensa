@@ -75,8 +75,8 @@ class KensaKotestListener :
     }
 
     override suspend fun afterSpec(spec: Spec) {
-        containers.remove(spec::class.java.name)?.let {
-            KensaLifecycleManager.current()?.writeTestResult(it)
+        containers.remove(spec::class.java.name)?.let { container ->
+            KensaLifecycleManager.current()?.afterClass(container)
         }
     }
 

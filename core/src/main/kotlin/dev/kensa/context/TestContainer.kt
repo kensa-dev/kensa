@@ -1,5 +1,6 @@
 package dev.kensa.context
 
+import dev.kensa.state.TestInvocation
 import dev.kensa.state.TestMethodContainer
 import dev.kensa.state.TestState
 import dev.kensa.state.TestState.*
@@ -35,7 +36,8 @@ class TestContainer(
     fun startTestInvocation(testInstance: Any, method: Method, arguments: List<Any?>, displayName: String, startTimeMs: Long, testContext: TestContext): UUID =
         methodContainers.getValue(method).startTestInvocation(testInstance, arguments, displayName, startTimeMs, testContext)
 
-    fun endTestInvocation(method: Method, testContext: TestContext, testId: UUID, executionException: Throwable?, endTimeMs: Long) {
-        methodContainers.getValue(method).endTestInvocation(testContext, testId, executionException, endTimeMs)
+    fun endTestInvocation(method: Method, testContext: TestContext, testId: UUID, executionException: Throwable?, endTimeMs: Long): Pair<TestMethodContainer, TestInvocation> {
+        val methodContainer = methodContainers.getValue(method)
+        return methodContainer to methodContainer.endTestInvocationReturning(testContext, testId, executionException, endTimeMs)
     }
 }

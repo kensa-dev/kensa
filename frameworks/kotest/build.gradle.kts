@@ -14,13 +14,21 @@ dependencies {
     testImplementation(libs.junit5JupiterApi)
     testImplementation(libs.junit5JupiterEngine)
     testImplementation(libs.junit5PlatformLauncher)
+    testImplementation(libs.junit5PlatformTestKit)
 
     testImplementation(platform(libs.kotestBom))
     testImplementation(libs.kotestAssertionsCoreJvm)
     testImplementation(libs.kotestFrameworkEngine)
+    testImplementation(libs.kotestRunnerJunit5)
 }
 
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+}
+
+tasks.named<Test>("test") {
+    filter {
+        excludeTestsMatching("example.*")
+    }
 }

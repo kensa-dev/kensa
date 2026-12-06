@@ -42,6 +42,10 @@ class TestMethodContainer internal constructor(private val testInvocationFactory
     }
 
     fun endTestInvocation(testContext: TestContext, testId: UUID, executionException: Throwable?, endTimeMs: Long) {
+        endTestInvocationReturning(testContext, testId, executionException, endTimeMs)
+    }
+
+    internal fun endTestInvocationReturning(testContext: TestContext, testId: UUID, executionException: Throwable?, endTimeMs: Long): TestInvocation {
         val (invocation, parseErrors) = invocationContexts.getValue(testId).let { invocationContext ->
             testInvocationFactory.create(
                 invocationContext.startTimeMs,
@@ -54,6 +58,7 @@ class TestMethodContainer internal constructor(private val testInvocationFactory
         }
         _invocations.add(invocation)
         if (_parseErrors.isEmpty()) _parseErrors = parseErrors
+        return invocation
     }
 
     val state: TestState
@@ -61,3 +66,6 @@ class TestMethodContainer internal constructor(private val testInvocationFactory
             state.overallStateFrom(invocation.state)
         }
 }
+
+internal val TestMethodContainer.hasErrors: Boolean
+    get() = parseErrors.isNotEmpty() || invocations.any { it.renderErrors.isNotEmpty() }
