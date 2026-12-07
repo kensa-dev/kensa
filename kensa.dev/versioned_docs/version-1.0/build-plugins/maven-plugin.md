@@ -45,6 +45,7 @@ Since plugin v0.9.0, the Maven plugin and `kensa-core` version independently.
 
 | Plugin     | Default kensa-core | Min kensa-core | Notes                                |
 | ---------- | ------------------ | -------------- | ------------------------------------ |
+| 1.0.3      | 1.0.4              | 1.0.0          | `prepare-forked-output` and `merge-forked-output` goals for forked Surefire and Failsafe JVMs, need kensa-core 1.0.4 (#294). Default kensa-core bumped to 1.0.4 (#303, #299, #304, #306, #305, #298, #295, report contrast) |
 | 1.0.2      | 1.0.3              | 1.0.0          | Default kensa-core bumped to 1.0.3 (`$name` in a string #275; vararg sugar #283; parser heap growth #281; `@Sources` inherited members #289; themed scrollbars #279); no Maven changes |
 | 1.0.1      | 1.0.2              | 1.0.0          | Default kensa-core bumped to 1.0.2 (`thenContinually` window from the action #243; dark-mode diagrams #255; #234, #232, #260, #230, #268 fixes; 1.0.1 restored diagram styling #254); no Maven changes |
 | 1.0.0      | 1.0.0              | 1.0.0          | Built with Kotlin 2.4.21. Minimum consumer Kotlin is now 2.4.21; default kensa-core 1.0.0 (Java throwing lambdas #253, `Named` labels fix #250); min kensa-core raised to 1.0.0 |
@@ -172,6 +173,37 @@ Same contract as Gradle:
 | `kensa.source.title` | Overrides `Configuration.titleText`: the label shown for that source in the sidebar. |
 
 If `kensa.source.title` is not set, the source's sidebar label falls back to whatever `Configuration.titleText` was set to programmatically (or `"Index"` if untouched).
+
+## Tests that run in several JVMs
+
+Surefire and Failsafe run tests in several JVMs with `forkCount > 1` or `reuseForks=false`. Without the plugin, every JVM wipes the shared output folder and overwrites the others' index, so the report is silently incomplete. JUnit parallel execution (threads in one JVM) is not affected.
+
+With `kensa-core` 1.0.4 or later and plugin 1.0.3, declare the plugin as a build extension and run `prepare-forked-output`. It is safe to add whether or not the tests fork.
+
+```xml title="pom.xml"
+<plugin>
+  <groupId>dev.kensa</groupId>
+  <artifactId>kensa-maven-plugin</artifactId>
+  <version>${kensa.plugin.version}</version>
+  <extensions>true</extensions>
+  <executions>
+    <execution>
+      <goals><goal>prepare-forked-output</goal></goals>
+    </execution>
+  </executions>
+</plugin>
+```
+
+The goal adds the flags that make each JVM write partial output to the `argLine` property. The extension merges that output into one report when the build ends, whether or not tests failed. A `partials/` folder inside the output is temporary and removed by the merge.
+
+:::warning
+A hard-coded `<argLine>` replaces the property, so the flags never arrive. Include it: `<argLine>-Xmx512m @{argLine}</argLine>`. The goal warns when an `<argLine>` refers to no property.
+:::
+
+- **Without the extension:** bind `merge-forked-output` after the tests, or run `mvn kensa:merge-forked-output`. Whichever of the two runs second does nothing.
+- **Where the report lands:** `<outputRoot>/kensa-output`. `<outputRoot>` (`-Dkensa.output.root`) defaults to `${project.build.directory}`, or to the `kensa.output.root` already set in `systemPropertyVariables`. Surefire applies `systemPropertyVariables` after the `argLine`, so the two must agree.
+- **Separate Surefire and Failsafe reports:** one `prepare-forked-output` execution each, with its own `<propertyName>` (for example `itArgLine`) and `<outputRoot>`; refer to `@{itArgLine}` in Failsafe's `<argLine>`. Run `merge-forked-output` per root.
+- **Older core:** with a `kensa-core` older than 1.0.4 the goal logs one warning and changes nothing, so the report stays incomplete.
 
 ## Limitations relative to the Gradle plugin
 

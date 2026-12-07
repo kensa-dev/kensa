@@ -82,7 +82,39 @@ override fun configureLaunchOptions(options: BrowserType.LaunchOptions) {
 }
 ```
 
-If you need full control over driver creation (different browser type, custom `BrowserContext`, etc.), extend `KensaUiTest<D, U>` directly (where `D` is your `BrowserDriver` subtype) and implement `createDriver()` / `createUser()` yourself.
+From **1.0.4** you can also pick the browser type and configure the page:
+
+```kotlin
+override fun browserType(playwright: Playwright): BrowserType = playwright.firefox()
+
+override fun configurePageOptions(options: Browser.NewPageOptions) {
+    options.setViewportSize(1280, 720).setLocale("fr-FR")
+}
+```
+
+`createDriver()` is overridable when you need to build the whole stack yourself. `PlaywrightBrowserDriver(page, playwright)` closes the context, browser and Playwright on `quit()`. `PlaywrightBrowserDriver(page, listOf(...))` closes only what you give it, in that order, so a Playwright or browser you manage elsewhere is left alone.
+
+```kotlin
+override fun createDriver(): PlaywrightBrowserDriver {
+    val page = sharedBrowser.newPage()
+    return PlaywrightBrowserDriver(page, listOf(page.context()))
+}
+```
+
+For Selenium, `KensaSeleniumUiTest<U>` runs headless Chrome by default. From **1.0.4** these hooks are available:
+
+```kotlin
+override fun headless(): Boolean = false
+
+override fun remoteUrl(): URL? = URI.create("http://grid.example:4444/wd/hub").toURL()
+
+override fun chromeDriverService(): ChromeDriverService? =
+    ChromeDriverService.Builder().usingDriverExecutable(File("/opt/chromedriver")).build()
+```
+
+`remoteUrl()` selects a `RemoteWebDriver`, and `chromeDriverService()` is then not called. A `RemoteWebDriver` takes viewport-only screenshots, not full-page ones. `createDriver()` is overridable here too.
+
+If you need something the hooks do not cover, extend `KensaUiTest<D, U>` directly (where `D` is your `BrowserDriver` subtype) and implement `createDriver()` / `createUser()` yourself.
 
 ## 4. Run the Tests
 

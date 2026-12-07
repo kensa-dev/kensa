@@ -6,7 +6,7 @@ description: Where Kensa is heading, covering the road to 1.0 and the stub serve
 
 # Roadmap
 
-Kensa is at **1.0.3**. See [GitHub releases](https://github.com/kensa-dev/kensa/releases) for detailed release notes.
+Kensa is at **1.0.4**. See [GitHub releases](https://github.com/kensa-dev/kensa/releases) for detailed release notes.
 
 ## v1.0
 
@@ -90,6 +90,17 @@ Smaller than the three above, and nearer. These are accepted and next in line on
 - **Wiki export**: copy a test or a sequence diagram in a form that pastes cleanly into a wiki page or a ticket, for the places an embed cannot go.
 
 ## Recently shipped
+
+### v1.0.4
+- One complete report from a test task that runs in several JVMs (Gradle `maxParallelForks` or `forkEvery`, Surefire `forkCount`), with build plugin 1.0.3
+- Opt-in `failOnReportErrors` fails the build when the report has a parse or render error
+- Parse errors carry a column and a readable message; render errors a line; inherited tests their declaring class
+- Java local variables render as sentences instead of losing the method
+- UI tests take your own driver, with hooks for the browser type, headed runs and a Selenium grid
+- `CapturedInteractions.reportJson` gives tools the report's JSON for captured interactions
+- The overview timing panel shows overlap honestly and counts the test JVMs
+- A `PerSuite` tab renders once under parallel classes
+- Clearer text in light and dark mode
 
 ### v1.0.3
 - A `$name` reference inside a Kotlin string renders its value, as `${name}` already did

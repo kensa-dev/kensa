@@ -36,6 +36,7 @@ The plugin embeds the `kensa-core` / `kensa-compiler-plugin` coordinates it was 
 
 | Plugin     | Default kensa-core | Min kensa-core | Notes                                |
 | ---------- | ------------------ | -------------- | ------------------------------------ |
+| 1.0.3      | 1.0.4              | 1.0.0          | One complete report from a `Test` task that forks (`maxParallelForks`, `forkEvery`), needs kensa-core 1.0.4 (#294); the report folder is a declared task output. Default kensa-core bumped to 1.0.4 (`failOnReportErrors` #303; UI-test driver hooks #299; interaction report JSON #304; parse error detail #306; Java locals #305; timing panel #298; `PerSuite` tab #295; report contrast). Kotlin floor stays 2.4.21, Gradle 9.9.3 |
 | 1.0.2      | 1.0.3              | 1.0.0          | Default kensa-core bumped to 1.0.3 (`$name` in a string #275; `having`, `including`, `containing` and vararg sugar #283; parser heap growth #281; members an `@Sources` object inherits #289; themed scrollbars #279). No plugin-side change; Kotlin floor stays 2.4.21, Gradle 9.9.2 |
 | 1.0.1      | 1.0.2              | 1.0.0          | Default kensa-core bumped to 1.0.2 (`thenContinually` window measured from the action #243; dark-mode diagrams #255; primary participant shape #234; stable interaction ids #232; same-millisecond interaction order #260; `@ExpandableRenderedValue` on a field or property #230; nested And/But colour #268; 1.0.1 restored diagram styling #254). No plugin-side change; Kotlin floor stays 2.4.21, Gradle 9.8.2 |
 | 1.0.0      | 1.0.0              | 1.0.0          | Built with Kotlin 2.4.21. Apply-time minimum consumer Kotlin is now 2.4.21. Default kensa-core bumped to 1.0.0 (Java throwing lambdas #253, `CapturedOutputs.highlight`, `Named` labels fix #250). Min kensa-core raised to 1.0.0, as older cores carry a 2.4.20 compiler plugin; stay on 0.9.19 until your project reaches Kotlin 2.4.21 |
@@ -199,6 +200,18 @@ Override one explicitly: tasks.named<Test>("<name>") { systemProperty("kensa.sou
 ```
 
 In a multi-module aggregator build, contributors' source ids are automatically prefixed by a slug derived from the project path (`:web` → `web__test`), so two subprojects can both have a `test` source set without colliding. See [Site Mode: Namespaced source ids](./site-mode.md#namespaced-source-ids).
+
+## Tests that run in several JVMs
+
+A `Test` task with `maxParallelForks > 1` or `forkEvery` runs its tests in more than one JVM. Without the plugin, every JVM wipes the shared output folder and overwrites the others' index, so the report is silently incomplete. JUnit parallel execution (threads in one JVM) is not affected.
+
+With the plugin applied and `kensa-core` 1.0.4 or later, there is nothing to configure: the test JVMs write partial output and the plugin merges it into one report when the task ends, whether or not tests failed. Needs plugin 1.0.3. For a working build, see [example-forked-tests](https://github.com/kensa-dev/example-forked-tests).
+
+- Outside site mode, a forking `Test` task writes its report to `build/kensa/<task>/kensa-output`. Set the `kensa.output.root` system property on the task to put it elsewhere.
+- An output folder set in code (`outputDir = ...` in `Kensa.konfigure`) is ignored for a forking task.
+- The report folder is a declared task output, so a task restored from the build cache brings its report back.
+- A `partials/` folder inside the output is temporary and removed by the merge.
+- With a `kensa-core` older than 1.0.4 the plugin logs one warning and the run behaves as before, with the incomplete report.
 
 ## Maven plugin
 

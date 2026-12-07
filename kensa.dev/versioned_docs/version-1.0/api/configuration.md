@@ -59,6 +59,8 @@ Configuration is typically placed in a test base class, a JUnit 5 `@BeforeAll`, 
 | `kensa.output.root` | Overrides the output directory root |
 | `kensa.disable.output` | Set to any value to disable output, including no value at all. Set to `false` to leave output enabled |
 
+Tests that run in several JVMs (Gradle `maxParallelForks` or `forkEvery`, Surefire `forkCount` or `reuseForks=false`) need the build plugin to produce one complete report: see the [Gradle](../build-plugins/gradle-plugin.md#tests-that-run-in-several-jvms) and [Maven](../build-plugins/maven-plugin.md#tests-that-run-in-several-jvms) plugin pages. JUnit parallel execution in one JVM needs nothing extra.
+
 <Tabs groupId="lang">
 <TabItem value="kotlin" label="Kotlin">
 

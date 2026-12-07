@@ -20,6 +20,7 @@ When Kensa records interactions between actors it needs to know how to display t
 interface InteractionRenderer<T> {
     fun render(value: T, attributes: Attributes): List<RenderedInteraction>
     fun renderAttributes(value: T): List<RenderedAttributes>
+    fun renderAttributes(value: T, attributes: Attributes): List<RenderedAttributes> = renderAttributes(value)
 }
 ```
 
@@ -27,6 +28,7 @@ interface InteractionRenderer<T> {
 |--------|---------|
 | `render` | Returns the body content of the interaction, which is what appears in the main panel |
 | `renderAttributes` | Returns supplementary key/value groups shown alongside the interaction (e.g. status code, headers) |
+| `renderAttributes` with `attributes` | From **1.0.4**. The same groups, built with the captured entry's attributes as well. Defaults to the one-argument form; see [The `Attributes` parameter](#the-attributes-parameter) |
 
 ### `RenderedInteraction`
 
@@ -156,6 +158,27 @@ val group: String? = attributes.group
 val arrowStyle: ArrowStyle = attributes.arrowStyle
 ```
 
+From **1.0.4**, attribute groups can use them too. Kensa calls `renderAttributes(value, attributes)`, which by default calls `renderAttributes(value)`, so existing renderers are unchanged. Override the two-argument form when a group depends on the entry's attributes. The one-argument form is still required; it can return an empty list.
+
+---
+
+## The report JSON for captured interactions
+
+From **1.0.4**, a tool that shows captured interactions in its own report components can get the JSON the report writes for them:
+
+```kotlin
+import dev.kensa.output.json.reportJson
+
+val json: String = capturedInteractions.reportJson(renderers)
+```
+
+In Java the extension is a static method: `CapturedInteractionsJsonKt.reportJson(capturedInteractions, renderers)`.
+
+- The result is one JSON array as a string, with an entry per rendered interaction in capture order. Dividers, time-passing notes and the diagram marker are left out.
+- Each entry has `id`, `name`, `from`, `to`, `rendered` (`values` and `attributes`) and `attributes`, plus `seam` when the entry carries one. The report uses the same function, so the two cannot differ.
+- For interactions captured through `CapturedInteractionBuilder`, `id` matches the interaction id in the sequence diagram SVG for the same `CapturedInteractions`. An entry put into the map directly gets a hash of its key instead, which the diagram does not accept.
+- Pass the `Renderers` the report would use. A renderer that throws propagates, as it does in the report.
+
 ---
 
 ## API Reference
@@ -166,6 +189,7 @@ val arrowStyle: ArrowStyle = attributes.arrowStyle
 |--------|-----------|-------------|
 | `render` | `(value: T, attributes: Attributes) -> List<RenderedInteraction>` | Body content for the interaction panel |
 | `renderAttributes` | `(value: T) -> List<RenderedAttributes>` | Supplementary attribute groups shown alongside the interaction |
+| `renderAttributes` | `(value: T, attributes: Attributes) -> List<RenderedAttributes>` | From **1.0.4**. Attribute groups that may use the entry's attributes. Defaults to `renderAttributes(value)` |
 
 ### `RenderedInteraction`
 
