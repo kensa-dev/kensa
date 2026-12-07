@@ -114,3 +114,5 @@ See the [AI Agent Skills docs](https://kensa.dev/docs/agent-skills) for OpenCode
 ## Community
 
 Questions, ideas, and feedback welcome in [GitHub Discussions](https://github.com/kensa-dev/kensa/discussions).
+
+<img referrerpolicy="no-referrer-when-downgrade" src="https://pixel.kensa.dev/a.png?x-pxid=7bf98287-8922-411b-9e30-83795b548c1f" />

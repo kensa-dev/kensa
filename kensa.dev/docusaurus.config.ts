@@ -201,7 +201,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Kensa is Apache 2.0, built by Paul Brooks. Questions and ideas go to <a href="https://github.com/kensa-dev/kensa/discussions">GitHub Discussions</a>.<br/>© ${new Date().getFullYear()} Kensa: BDD Testing for Kotlin &amp; Java<span class="footer__company">Seru Systems Limited, registered in England and Wales, no. 04819260. Registered office: 71-75 Shelton Street, Covent Garden, London WC2H 9JQ.</span>`,
+      copyright: `Kensa is Apache 2.0, built by Paul Brooks. Questions and ideas go to <a href="https://github.com/kensa-dev/kensa/discussions">GitHub Discussions</a>.<br/>© ${new Date().getFullYear()} Kensa: BDD Testing for Kotlin &amp; Java<span class="footer__company">Seru Systems Limited, registered in England and Wales, no. 04819260. Registered office: 71-75 Shelton Street, Covent Garden, London WC2H 9JQ.</span><img referrerpolicy="no-referrer-when-downgrade" src="https://pixel.kensa.dev/a.png?x-pxid=7bf98287-8922-411b-9e30-83795b548c1f" alt="" aria-hidden="true" width="1" height="1" />`,
     },
     prism: {
       theme: kensaLight,
