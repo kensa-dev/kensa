@@ -12,6 +12,8 @@ import TabItem from '@theme/TabItem';
 
 Kensa builds a report by parsing your test source and rendering values into sentences. Two things can go wrong.
 
+From **1.0.4**: `failOnReportErrors`, a readable message, `column` and `detail` on each parse error, `line` on render errors, `declaringClass` on inherited tests, and Java local variables that render instead of losing the method. Before 1.0.4 the report shows parse and render errors with the parser's own message, and they never fail the build.
+
 | Error | Meaning |
 |-------|---------|
 | **Parse error** | Kensa could not parse a statement in the test source. The sentence reads "Could not parse this statement", and the error quotes the statement: "Could not parse: ...". |

@@ -87,7 +87,7 @@ Kensa.configure()
 
 | Builder method | DSL property | Type | Default | Description |
 |----------------|--------------|------|---------|-------------|
-| `withFailOnReportErrors(bool)` | `failOnReportErrors` | `Boolean` | `false` | Fail the build when the report has a parse or render error. The report renders the same either way. The `kensa.fail.on.report.errors` system property decides when set. See [Parse and render errors](./report-errors.md) |
+| `withFailOnReportErrors(bool)` | `failOnReportErrors` | `Boolean` | `false` | From **1.0.4**. Fail the build when the report has a parse or render error. The report renders the same either way. The `kensa.fail.on.report.errors` system property decides when set. See [Parse and render errors](./report-errors.md) |
 
 ---
 
