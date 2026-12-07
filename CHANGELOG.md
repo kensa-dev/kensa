@@ -15,6 +15,9 @@ Fixes:
   - **The report reads more easily.** Text that was faint or low-contrast is now clearer in light and dark mode: the sidebar, test cards, tables, interactions, search results and the overview panels.
   - **A local variable no longer breaks the parse.** In Java, a local such as `int x = 5;` or `String expected = "...";` lost the whole method's sentences; it now renders as `x = 5`, the way a Kotlin `val` does, and the steps after it render. A local is no longer an error, so it does not fail the build under `failOnReportErrors`. A local lambda or method reference in Java, and a Kotlin local lambda, anonymous function or local function, is now left out of the report. Before, one with parameters replaced its statement with "Could not parse this statement", and a Kotlin lambda without, such as `val f = { 1 }`, rendered as `f = 1`. A parse error outside a statement costs only that spot, with the method's line when no statement line is known (#305).
 
+Changed:
+  - **Selenium 4.54.0.** Dependency bumps; no API changes. Also Awaitility 4.4.0, Gradle 9.9.3.
+
 ### v1.0.3
 
 Added:
