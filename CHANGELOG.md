@@ -1,5 +1,10 @@
 <h2 class="github">Changelog</h2>
 
+### v1.0.5
+
+Fixes:
+  - **kensa-core no longer ships guava, ELK and EMF unrelocated.** PlantUML's bundled copies now sit under `dev.kensa.internal`, so they cannot clash with your own. Unused OpenPDF and Brotli4j are dropped: jar 21.8 MB to 19.9 MB (#311).
+
 ### v1.0.4
 
 Added:

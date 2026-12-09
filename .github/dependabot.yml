@@ -13,6 +13,9 @@ updates:
     schedule:
       interval: daily
     open-pull-requests-limit: 10
+    ignore:
+      # Pinned deliberately: the sequence-diagram SVG guard (#254) broke on 1.2026.8.
+      - dependency-name: "net.sourceforge.plantuml:plantuml"
 
   # Keep npm dependencies up to date in each frontend package
   #- package-ecosystem: npm

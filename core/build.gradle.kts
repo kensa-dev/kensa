@@ -1,4 +1,5 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import java.util.zip.ZipFile
 
 apply(plugin = "com.gradleup.shadow")
 
@@ -68,6 +69,14 @@ val plantUmlBundle: Configuration by configurations.creating {
     isVisible = false
 }
 
+// plantuml's jar already bundles ELK, EMF, guava and friends; its POM would pull them again, one with an open guava range (#311).
+val plantUmlExcludes: ExternalModuleDependency.() -> Unit = {
+    listOf(
+        "org.eclipse.elk", "org.eclipse.emf", "com.google.guava", "com.google.errorprone", "com.google.j2objc",
+        "org.jspecify", "com.github.librepdf", "com.aayushatharva.brotli4j", "org.scilab.forge"
+    ).forEach { exclude(group = it) }
+}
+
 dependencies {
     compileOnly(project(":antlr"))
     // Only for KensaThreadContextElement, which exists for the assertion bridges. They bring coroutines
@@ -76,8 +85,8 @@ dependencies {
     implementation(libs.antlrRuntime)
     implementation(libs.kotlinReflect)
     implementation(libs.minimalJson)
-    compileOnly(libs.plantuml)
-    plantUmlBundle(libs.plantuml)
+    compileOnly(libs.plantuml, plantUmlExcludes)
+    plantUmlBundle(libs.plantuml, plantUmlExcludes)
     "agentImplementation"(libs.byteBuddyCore)
 
     testImplementation(libs.kotlinCoroutines)
@@ -92,7 +101,7 @@ dependencies {
     testImplementation(libs.kotestAssertionsCoreJvm)
     testImplementation(libs.hamcrestCore)
     testImplementation(libs.mockitoKotlin)
-    testImplementation(libs.plantuml)
+    testImplementation(libs.plantuml, plantUmlExcludes)
     testImplementation(libs.kotlinCompilerEmbeddable)
     testImplementation(sourceSets["example"].output)
 
@@ -136,6 +145,9 @@ tasks {
         relocate("net.sourceforge.plantuml", "dev.kensa.internal.plantuml")
         relocate("net.atmp", "dev.kensa.internal.atmp")
         relocate("com.plantuml", "dev.kensa.internal.com.plantuml")
+        relocate("com.google", "dev.kensa.internal.com.google")
+        relocate("org.eclipse", "dev.kensa.internal.org.eclipse")
+        relocate("org.jspecify", "dev.kensa.internal.org.jspecify")
         dependsOn(":ui:viteEmbedBuild")
         from(project(":antlr").sourceSets["main"].output)
         from(project(":ui").layout.buildDirectory.dir("js").get()) {
@@ -144,6 +156,8 @@ tasks {
         configurations = listOf(plantUmlBundle)
         exclude(
             "org/scilab/**",
+            "org/openpdf/**",
+            "com/aayushatharva/**",
             "META-INF/INDEX.LIST",
             "META-INF/*.SF",
             "META-INF/*.DSA",
@@ -168,6 +182,26 @@ tasks {
         )
         mergeServiceFiles()
     }
+
+    val verifyShadowJarPackages by registering {
+        val shadowJarTask = named<ShadowJar>("shadowJar")
+        dependsOn(shadowJarTask)
+        val jarFile = shadowJarTask.flatMap { it.archiveFile }
+        doLast {
+            // plantuml bundles smetana (a Graphviz port) in these roots; left unrelocated as it already was in 1.0.4.
+            val allowed = listOf("dev/kensa/", "gen/", "h/", "smetana/", "UnicodeClasses.class")
+            val offenders = mutableListOf<String>()
+            ZipFile(jarFile.get().asFile).use { zip ->
+                zip.entries().asSequence().map { it.name }
+                    .filter { it.endsWith(".class") && allowed.none { root -> it.startsWith(root) } }
+                    .forEach { offenders += it }
+            }
+            check(offenders.isEmpty()) {
+                "kensa-core jar has unrelocated classes: ${offenders.map { it.substringBeforeLast('/') }.distinct().take(10)}"
+            }
+        }
+    }
+    named("check") { dependsOn(verifyShadowJarPackages) }
 
     jar { enabled = false }
 }
