@@ -116,6 +116,45 @@ override fun chromeDriverService(): ChromeDriverService? =
 
 If you need something the hooks do not cover, extend `KensaUiTest<D, U>` directly (where `D` is your `BrowserDriver` subtype) and implement `createDriver()` / `createUser()` yourself.
 
+### Attach Playwright to an existing Chromium browser
+
+From **1.0.4**, if Chrome is already running outside the test process, override `createDriver()` to connect over the Chrome DevTools Protocol (CDP). Supply the browser-level endpoint through `BROWSER_CDP_URL`, using your CI secret store when the URL carries credentials. For example, a [Cloudbrowser virtual browser](https://cloudbrowser.tv/virtual-browser) provides a CDP endpoint for a separately managed Chrome instance.
+
+The Java example below goes in a `KensaPlaywrightUiTest` subclass. It gives each test a new browser context and gives Kensa ownership of that context and the Playwright client.
+
+```java
+import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Playwright;
+import dev.kensa.playwright.PlaywrightBrowserDriver;
+
+import java.util.List;
+import java.util.Objects;
+
+// Inside your KensaPlaywrightUiTest subclass:
+@Override
+public PlaywrightBrowserDriver createDriver() {
+    var endpoint = Objects.requireNonNull(System.getenv("BROWSER_CDP_URL"), "Set BROWSER_CDP_URL");
+    var playwright = Playwright.create();
+    BrowserContext context = null;
+    try {
+        var browser = playwright.chromium().connectOverCDP(endpoint);
+        context = browser.newContext();
+        return new PlaywrightBrowserDriver(context.newPage(), List.of(context, playwright));
+    } catch (RuntimeException failure) {
+        try {
+            if (context != null) {
+                context.close();
+            }
+        } finally {
+            playwright.close();
+        }
+        throw failure;
+    }
+}
+```
+
+When the test ends, Kensa closes the test's context and Playwright connection in that order. The browser owner still manages Chrome and any other tabs. The remote browser must be able to reach the app under test. In particular, `localhost` in a page URL refers to the machine running Chrome.
+
 ## 4. Run the Tests
 
 If you've placed UI tests in a custom source set (e.g., `uiTest`):
