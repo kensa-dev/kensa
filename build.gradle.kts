@@ -25,6 +25,11 @@ subprojects {
         mavenCentral()
     }
 
+    // Tests never come from the build cache: some use state that is not a task input.
+    tasks.withType<Test>().configureEach {
+        outputs.doNotCacheIf("Tests always run") { true }
+    }
+
     if (name != "ui" && name != "bom" && name != "antlr") {
         apply(plugin = "org.jetbrains.kotlin.jvm")
         apply(plugin = "java-library")
