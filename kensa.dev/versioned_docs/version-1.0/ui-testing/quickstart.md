@@ -157,6 +157,50 @@ override fun chromeDriverService(): ChromeDriverService? =
 
 `remoteUrl()` selects a `RemoteWebDriver`, and `chromeDriverService()` is then not called. A `RemoteWebDriver` takes viewport-only screenshots, not full-page ones. `createDriver()` is overridable here too.
 
+A hosted grid works the same way. Read the endpoint from the environment, because it usually carries your credentials. The options from `configureChromeOptions` are sent to the remote browser, so set the provider's capabilities there. Those options include `--headless=new` by default, so turn `headless()` off if the provider records video:
+
+<Tabs groupId="lang">
+<TabItem value="kotlin" label="Kotlin">
+
+```kotlin
+override fun remoteUrl(): URL? = URI.create(System.getenv("SELENIUM_REMOTE_URL")).toURL()
+
+override fun headless(): Boolean = false
+
+override fun configureChromeOptions(options: ChromeOptions) {
+    options.setCapability("provider:options", mapOf("name" to "ui-tests"))
+}
+```
+
+</TabItem>
+<TabItem value="java" label="Java">
+
+```java
+@Override
+protected URL remoteUrl() {
+    try {
+        return URI.create(System.getenv("SELENIUM_REMOTE_URL")).toURL();
+    } catch (MalformedURLException e) {
+        throw new IllegalStateException(e);
+    }
+}
+
+@Override
+protected boolean headless() {
+    return false;
+}
+
+@Override
+protected void configureChromeOptions(ChromeOptions options) {
+    options.setCapability("provider:options", Map.of("name", "ui-tests"));
+}
+```
+
+</TabItem>
+</Tabs>
+
+Replace `provider:options` with the capability key your provider documents.
+
 If you need something the hooks do not cover, extend `KensaUiTest<D, U>` directly (where `D` is your `BrowserDriver` subtype) and implement `createDriver()` / `createUser()` yourself.
 
 ## 4. Run the Tests
