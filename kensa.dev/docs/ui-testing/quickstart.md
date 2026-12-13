@@ -5,6 +5,9 @@ sidebar_position: 2
 description: Step-by-step guide to writing a Kensa UI test with Playwright or Selenium, including dependencies, user stubs, and running the tests.
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
 # UI Testing: Quickstart
 
 This guide walks through setting up a UI test using Playwright. A [Selenium variant](#5-selenium-variant) is shown at the end.
@@ -100,6 +103,46 @@ override fun createDriver(): PlaywrightBrowserDriver {
     return PlaywrightBrowserDriver(page, listOf(page.context()))
 }
 ```
+
+To attach to a Chrome that is already running, such as a remote or containerised browser, connect over CDP. Each test gets its own context. Kensa closes that context and the Playwright connection, and leaves the browser and its other tabs alone:
+
+<Tabs groupId="lang">
+<TabItem value="kotlin" label="Kotlin">
+
+```kotlin
+override fun createDriver(): PlaywrightBrowserDriver {
+    val playwright = Playwright.create()
+    return try {
+        val context = playwright.chromium().connectOverCDP(System.getenv("BROWSER_CDP_URL")).newContext()
+        PlaywrightBrowserDriver(context.newPage(), listOf(context, playwright))
+    } catch (e: Exception) {
+        playwright.close()
+        throw e
+    }
+}
+```
+
+</TabItem>
+<TabItem value="java" label="Java">
+
+```java
+@Override
+public PlaywrightBrowserDriver createDriver() {
+    var playwright = Playwright.create();
+    try {
+        var context = playwright.chromium().connectOverCDP(System.getenv("BROWSER_CDP_URL")).newContext();
+        return new PlaywrightBrowserDriver(context.newPage(), List.of(context, playwright));
+    } catch (RuntimeException e) {
+        playwright.close();
+        throw e;
+    }
+}
+```
+
+</TabItem>
+</Tabs>
+
+The browser must be able to reach the app under test: `localhost` in a page URL means the machine running Chrome.
 
 For Selenium, `KensaSeleniumUiTest<U>` runs headless Chrome by default. From **1.0.4** these hooks are available:
 
