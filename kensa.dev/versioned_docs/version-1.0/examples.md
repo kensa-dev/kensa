@@ -2,7 +2,7 @@
 title: Example Projects
 sidebar_label: Examples
 sidebar_position: 96
-description: The Kensa example projects (the in-repo adoptabot module and the three Clearwave showcases for JUnit, Spring Boot and TestNG), what each one demonstrates, and where to read its report.
+description: The Kensa example projects (the in-repo adoptabot module and the four Clearwave showcases for JUnit, Spring Boot, TestNG and Kotest), what each one demonstrates, and where to read its report.
 ---
 
 # Examples
@@ -15,6 +15,7 @@ The example projects are complete, runnable test suites that show Kensa features
 | clearwave-example | [kensa-dev/clearwave-example](https://github.com/kensa-dev/clearwave-example) | JUnit 6, Kotlin and Java | http4k stubs, fixtures and captured outputs, async assertions, the field assertion DSL, Playwright and Selenium UI tests, site mode, System View | [Live report](https://clearwave.kensa.dev) |
 | clearwave-spring-example | [kensa-dev/clearwave-spring-example](https://github.com/kensa-dev/clearwave-spring-example) | JUnit 5, Spring Boot 3.5 | The Spring Boot starter and web module, auto-captured HTTP traffic with custom parties, async supplier callbacks | [Live report](https://clearwave-spring.kensa.dev) |
 | clearwave-testng-example | [kensa-dev/clearwave-testng-example](https://github.com/kensa-dev/clearwave-testng-example) | TestNG, Kotlin and Java | The clearwave-example service tests on TestNG | [Live report](https://clearwave-testng.kensa.dev) |
+| clearwave-kotest-example | [kensa-dev/clearwave-kotest-example](https://github.com/kensa-dev/clearwave-kotest-example) | Kotest, Kotlin | The clearwave-example service tests on Kotest | [Live report](https://clearwave-kotest.kensa.dev) |
 
 ## Adoptabot
 
@@ -98,6 +99,24 @@ What it shows:
 
 - Tests implementing `dev.kensa.testng.KensaTest`. Kensa's own `KensaTestNgListener` is discovered through `ServiceLoader`, so the base class registers only the project's `ClearwaveTestNgListener` with `@Listeners`: an `ISuiteListener` that registers fixtures and captured outputs, calls `konfigure` and starts the stubs in `onStart`. See the [TestNG quickstart](./quickstart/testng-quickstart.md).
 - Java tests with `WithHamcrest`, the field assertion DSL example with `@Sources`, `thenEventually`, `@Notes` and `@UseSetupStrategy(SetupStrategy.Grouped)`, as in the JUnit project.
+- The Gradle plugin in site mode with a single `test` source.
+
+Run it from a clone of the repository:
+
+```bash
+./gradlew test assembleKensaSite
+```
+
+The site is assembled at `build/kensa-site`; open it with `kensa --dir build/kensa-site`.
+
+## Clearwave Kotest
+
+The Kotlin service tests from clearwave-example, on Kotest. The domain, the stubs, the tracking-id pattern and the Kensa configuration are unchanged; only the runner differs. There are no Java tests, because Kensa's Kotest base class builds on Kotest's `AnnotationSpec`.
+
+What it shows:
+
+- Tests extending `dev.kensa.kotest.KensaTest`. Kotest does not discover Kensa's `KensaKotestListener` by itself, so `ProjectConfig` registers it alongside the project's `ClearwaveKotestListener`: a `BeforeProjectListener` and `AfterProjectListener` that registers fixtures and captured outputs, calls `konfigure`, and starts and stops the stubs. See the [Kotest quickstart](./quickstart/kotest-quickstart.md).
+- The field assertion DSL example with `@Sources`, `thenEventually`, `@Notes` and `@UseSetupStrategy(SetupStrategy.Grouped)`, as in the JUnit project.
 - The Gradle plugin in site mode with a single `test` source.
 
 Run it from a clone of the repository:

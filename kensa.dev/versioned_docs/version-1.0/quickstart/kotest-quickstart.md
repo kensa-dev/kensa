@@ -9,6 +9,8 @@ description: Step-by-step guide to adding Kensa to a Kotlin project with Kotest,
 
 This guide walks through setting up Kensa with Kotest and writing your first test. The Given–When–Then DSL is identical to the JUnit and TestNG variants: only the dependency, the base class, and the listener registration differ.
 
+A full reference project is published at [kensa-dev/clearwave-kotest-example](https://github.com/kensa-dev/clearwave-kotest-example), the Kotest counterpart of [clearwave-example](https://github.com/kensa-dev/clearwave-example). Its report is live at [clearwave-kotest.kensa.dev](https://clearwave-kotest.kensa.dev).
+
 ## 1. Apply the Kensa Gradle Plugin
 
 The Kensa Gradle plugin wires the Kotlin compiler plugin (so `@RenderedValue` and `@ExpandableSentence` capture values) and pulls the right `kensa-core` variant onto your compilation. Apply it alongside Kotlin:
