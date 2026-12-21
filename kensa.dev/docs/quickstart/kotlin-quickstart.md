@@ -36,8 +36,18 @@ dependencies {
     // Pick one assertions bridge (or use multiple)
     testImplementation("dev.kensa:kensa-assertions-kotest")     // Kotest matchers
     testImplementation("dev.kensa:kensa-assertions-hamkrest")   // HamKrest
+
+    testImplementation(platform("io.kotest:kotest-bom:<kotest-version>"))   // needed by kensa-assertions-kotest
+    testImplementation(platform("org.junit:junit-bom:<junit-version>"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 ```
+
+The [support matrix](../support-matrix.md) lists the JUnit and Kotest versions each Kensa release is built against.
 
 The Gradle plugin adds `kensa-core` (with the `core-hooks` capability the compiler plugin needs) onto your compilation. You don't need to declare it here. Find the latest kensa-core version on [GitHub releases](https://github.com/kensa-dev/kensa/releases).
 

@@ -45,6 +45,8 @@ dependencies {
     // Pick one assertions bridge (or use multiple)
     testImplementation("dev.kensa:kensa-assertions-kotest")     // Kotest matchers
     testImplementation("dev.kensa:kensa-assertions-hamkrest")   // HamKrest
+
+    testImplementation(platform("io.kotest:kotest-bom:<kotest-version>"))   // needed by kensa-assertions-kotest
 }
 
 tasks.test {

@@ -21,8 +21,17 @@ dependencies {
     // Pick one assertions bridge (or use multiple)
     testImplementation 'dev.kensa:kensa-assertions-assertj'    // AssertJ
     testImplementation 'dev.kensa:kensa-assertions-hamcrest'   // Hamcrest
+
+    testImplementation platform('org.junit:junit-bom:<junit-version>')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+}
+
+test {
+    useJUnitPlatform()
 }
 ```
+
+The [support matrix](../support-matrix.md) lists the JUnit version each Kensa release is built against.
 
 Find the latest version on [GitHub releases](https://github.com/kensa-dev/kensa/releases).
 
