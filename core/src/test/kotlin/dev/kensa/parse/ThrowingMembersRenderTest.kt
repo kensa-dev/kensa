@@ -9,7 +9,10 @@ import dev.kensa.example.KotlinWithThrowingHighlightInASentence
 import dev.kensa.example.KotlinWithThrowingHighlightInNoSentence
 import dev.kensa.example.KotlinWithThrowingHint
 import dev.kensa.example.KotlinWithThrowingMembers
+import dev.kensa.example.KotlinWithUnrenderableParameter
+import dev.kensa.example.KotlinWithUnrenderableProperty
 import dev.kensa.example.Order
+import dev.kensa.example.Unrenderable
 import dev.kensa.fixture.Fixtures
 import dev.kensa.outputs.CapturedOutputs
 import dev.kensa.parse.kotlin.KotlinParserDelegate
@@ -22,6 +25,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import kotlin.io.path.Path
 
@@ -31,6 +35,8 @@ class ThrowingMembersRenderTest {
         fun lineOf(index: Int) = invocation.sentences[index].lineNumber
         fun words(index: Int) = invocation.sentences[index].tokens.map { it.value }.filter { it.isNotBlank() }
         fun allWords() = invocation.sentences.indices.map(::words)
+        fun valueResolutionErrors() = errors.filter { it.type == "ValueResolution" }
+        fun valueResolutionLines() = valueResolutionErrors().map { it.line }
     }
 
     @BeforeEach
@@ -55,7 +61,10 @@ class ThrowingMembersRenderTest {
     )
 
     private fun render(instance: Any, methodName: String, vararg arguments: Any?): Result {
-        val configuration = Configuration().apply { sourceLocations = listOf(Path("src/example/kotlin")) }
+        val configuration = Configuration().apply {
+            sourceLocations = listOf(Path("src/example/kotlin"))
+            renderers.addValueRenderer(Unrenderable::class) { throw IllegalStateException("cannot render") }
+        }
         val parser = kotlinParser(configuration, methodName)
         val method = instance::class.java.declaredMethods.single { it.name == methodName && it.parameterCount == arguments.size }
         val context = TestInvocationContext(
@@ -224,5 +233,95 @@ class ThrowingMembersRenderTest {
 
         result.allWords().map { it.last() } shouldBe listOf("fine", "null", "fine")
         result.errors.shouldBeEmpty()
+    }
+
+    @Nested
+    inner class UnrenderableParameter {
+
+        private fun render(method: String) = render(KotlinWithUnrenderableParameter(), method, Unrenderable())
+
+        @Test
+        fun `reports the line of its sentence`() {
+            val result = render("usedInSecondSentence")
+
+            result.valueResolutionErrors() shouldContainExactly listOf(RenderError("ValueResolution", "cannot render", result.lineOf(1)))
+        }
+
+        @Test
+        fun `reports the first of several sentences`() {
+            val result = render("usedInTwoSentences")
+
+            result.valueResolutionLines() shouldBe listOf(result.lineOf(1))
+        }
+
+        @Test
+        fun `reports the sentence that uses it through a path`() {
+            val result = render("usedWithAPath")
+
+            result.valueResolutionLines() shouldBe listOf(result.lineOf(1))
+        }
+
+        @Test
+        fun `reports the sentence that passes it to an expandable sentence`() {
+            val result = render("usedAsExpandableArgument")
+
+            result.valueResolutionLines() shouldBe listOf(result.lineOf(1))
+        }
+
+        @Test
+        fun `reports no line when no sentence uses it`() {
+            render("usedInNoSentence").valueResolutionLines() shouldBe listOf(null)
+        }
+
+        @Test
+        fun `ignores a string literal that looks like its name`() {
+            val result = render("nameAppearsAsLiteralBeforeUse")
+
+            result.valueResolutionLines() shouldBe listOf(result.lineOf(2))
+        }
+    }
+
+    @Nested
+    inner class UnrenderableProperty {
+
+        private fun render(method: String, vararg arguments: Any?) = render(KotlinWithUnrenderableProperty(), method, *arguments)
+
+        @Test
+        fun `reports the line of its sentence`() {
+            val result = render("usedInSecondSentence")
+
+            result.valueResolutionErrors() shouldContainExactly listOf(RenderError("ValueResolution", "cannot render", result.lineOf(1)))
+        }
+
+        @Test
+        fun `reports the first of several sentences`() {
+            val result = render("usedInTwoSentences")
+
+            result.valueResolutionLines() shouldBe listOf(result.lineOf(1))
+        }
+
+        @Test
+        fun `reports the sentence that uses it through a path`() {
+            val result = render("usedWithAPath")
+
+            result.valueResolutionLines() shouldBe listOf(result.lineOf(1))
+        }
+
+        @Test
+        fun `reports no line when no sentence uses it`() {
+            render("usedInNoSentence").valueResolutionLines() shouldBe listOf(null)
+        }
+
+        @Test
+        fun `ignores a string literal that looks like its name`() {
+            val result = render("nameAppearsAsLiteralBeforeUse")
+
+            result.valueResolutionLines() shouldBe listOf(result.lineOf(2))
+        }
+
+        @Test
+        fun `ignores a parameter of the same name`() {
+            render("shadowedByAParameter", "healthy").valueResolutionLines() shouldBe listOf(null)
+        }
     }
 }

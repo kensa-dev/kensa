@@ -5,6 +5,11 @@ import dev.kensa.KensaException
 import dev.kensa.sentence.RenderedSentence
 import dev.kensa.sentence.RenderedToken
 import dev.kensa.sentence.TemplateSentence
+import dev.kensa.sentence.TemplateToken
+import dev.kensa.sentence.TemplateToken.ExpandableTemplateToken
+import dev.kensa.sentence.TemplateToken.ExpandableValueTemplateToken
+import dev.kensa.sentence.TemplateToken.TabularTemplateToken
+import dev.kensa.sentence.TemplateToken.Type
 import dev.kensa.state.TestInvocationContext
 import dev.kensa.util.MemberFailures
 import dev.kensa.util.NamedValue
@@ -12,6 +17,9 @@ import dev.kensa.util.NamedValue
 internal class TestInvocationParser(private val configuration: Configuration) {
 
     private companion object {
+        val PROPERTY_USES = setOf(Type.FieldValue)
+        val PARAMETER_USES = setOf(Type.FieldValue, Type.ParameterValue)
+
         // Matches JUnit's default parameterized display name `[{index}] {arguments}`, capturing the arguments segment.
         val DISPLAY_NAME_ARGUMENTS = Regex("^\\[\\d+] (.*)$")
     }
@@ -43,7 +51,7 @@ internal class TestInvocationParser(private val configuration: Configuration) {
             val failing = parsedMethod.parameters.descriptors.entries.firstOrNull { (_, descriptor) ->
                 !descriptor.isParameterizedTestDescription && runCatching { descriptor.resolveValue(testInvocationContext.arguments) }.isFailure
             }?.key
-            errors += valueResolutionError(e, failing, parsedMethod.sentences)
+            errors += valueResolutionError(e, failing, parsedMethod.sentences, PARAMETER_USES)
             emptyList()
         }
 
@@ -58,7 +66,7 @@ internal class TestInvocationParser(private val configuration: Configuration) {
                 parsedMethod.parameters.descriptors[namedValue.name]?.isHighlight == true &&
                     runCatching { configuration.renderers.renderValue(namedValue.value) }.isFailure
             }?.name
-            errors += valueResolutionError(e, failing, parsedMethod.sentences)
+            errors += valueResolutionError(e, failing, parsedMethod.sentences, PARAMETER_USES)
             emptyList()
         }
 
@@ -70,7 +78,7 @@ internal class TestInvocationParser(private val configuration: Configuration) {
             val failing = parsedMethod.properties.values.firstOrNull { descriptor ->
                 descriptor.isHighlight && runCatching { configuration.renderers.renderValue(descriptor.resolveValue(testInvocationContext.instance)) }.isFailure
             }?.name
-            errors += valueResolutionError(e, failing, parsedMethod.sentences)
+            errors += valueResolutionError(e, failing, parsedMethod.sentences, PROPERTY_USES)
             emptySet()
         }
 
@@ -173,12 +181,19 @@ internal class TestInvocationParser(private val configuration: Configuration) {
         this !is Collection<*> && !javaClass.isArray &&
             toString() == "${javaClass.name}@${Integer.toHexString(System.identityHashCode(this))}"
 
-    private fun valueResolutionError(e: Throwable, valueName: String?, sentences: List<TemplateSentence>) =
+    private fun valueResolutionError(e: Throwable, valueName: String?, sentences: List<TemplateSentence>, uses: Set<Type>) =
         RenderError(
             "ValueResolution",
             e.message ?: e.javaClass.name,
-            valueName?.let { name -> sentences.firstOrNull { sentence -> sentence.tokens.any { it.template == name } }?.lineNumber }
+            valueName?.let { name -> sentences.firstOrNull { sentence -> sentence.tokens.any { it.refersTo(name, uses) } }?.lineNumber }
         )
+
+    private fun TemplateToken.refersTo(name: String, uses: Set<Type>): Boolean = when (this) {
+        is ExpandableTemplateToken -> parameterTokens.any { it.refersTo(name, uses) }
+        is ExpandableValueTemplateToken -> parameterTokens.any { it.refersTo(name, uses) }
+        is TabularTemplateToken -> parameterTokens.any { it.refersTo(name, uses) }
+        else -> uses.any(::hasType) && template.substringBefore(':') == name
+    }
 
     private fun renderSentences(
         source: List<TemplateSentence>,

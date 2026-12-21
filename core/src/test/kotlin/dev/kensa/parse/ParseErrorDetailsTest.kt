@@ -257,7 +257,7 @@ class ParseErrorDetailsTest {
 
         @Test
         fun `value resolution error carries the line of the first sentence using the value`() {
-            val use = TemplateToken.SimpleTemplateToken("first", setOf(TemplateToken.Type.ParameterValue))
+            val use = TemplateToken.SimpleTemplateToken("first:", setOf(TemplateToken.Type.ParameterValue))
 
             val errors = parse(
                 listOf(TemplateSentence(listOf(word("a")), 3), TemplateSentence(listOf(use), 9), TemplateSentence(listOf(use), 12)),
@@ -265,6 +265,15 @@ class ParseErrorDetailsTest {
             )
 
             errors.first { it.type == "ValueResolution" }.line shouldBe 9
+        }
+
+        @Test
+        fun `value resolution error does not count a method value token with the same name as used`() {
+            val method = TemplateToken.SimpleTemplateToken("first:", setOf(TemplateToken.Type.MethodValue))
+
+            val errors = parse(listOf(TemplateSentence(listOf(method), 9)), mapOf("first" to parsedParameter))
+
+            errors.single { it.type == "ValueResolution" }.line.shouldBeNull()
         }
 
         @Test
