@@ -9,9 +9,9 @@ import io.kotest.core.spec.style.AnnotationSpec
 /**
  * Base class for Kensa tests written with Kotest's [AnnotationSpec] style.
  *
- * Extend this class instead of [AnnotationSpec] directly.  Kensa lifecycle
- * management is handled automatically by [KensaKotestListener] (registered
- * via ServiceLoader).
+ * Extend this class instead of [AnnotationSpec] directly. Kensa lifecycle
+ * management is handled by [KensaKotestListener], which must be registered in
+ * the project's [io.kotest.core.config.AbstractProjectConfig].
  */
 abstract class KensaTest : AnnotationSpec(), WithFixturesAndOutputs {
 
