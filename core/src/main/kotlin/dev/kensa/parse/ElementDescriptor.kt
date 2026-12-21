@@ -56,16 +56,21 @@ sealed interface ElementDescriptor {
             return try {
                 valueOfKotlinPropertyIn(actualTarget)
             } catch (e: Exception) {
-                System.err.println("Accessor threw an exception: "); e.printStackTrace(System.err); null
+                System.err.println("Accessor threw an exception: "); e.printStackTrace(System.err)
+                reportIfThrownByMember(name, e)
+                null
             }
         }
 
         private fun Method.resolveFrom(owner: Any?, target: Any): Any? {
             val actualTarget = if (Modifier.isStatic(modifiers)) owner ?: target else declaringClass.receiverFor(owner, target) ?: return null
             return try {
-                actualTarget.invokeMethodOrNull(this)
+                isAccessible = true
+                invoke(actualTarget)
             } catch (e: Exception) {
-                System.err.println("Method accessor threw an exception: "); e.printStackTrace(System.err); null
+                System.err.println("Unable to invoke method [$name] on [${actualTarget::class.simpleName}]"); e.printStackTrace(System.err)
+                reportIfThrownByMember(name, e)
+                null
             }
         }
     }

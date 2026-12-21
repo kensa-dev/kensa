@@ -5,6 +5,7 @@
 Fixes:
   - **kensa-core no longer ships guava, ELK and EMF unrelocated.** PlantUML's bundled copies now sit under `dev.kensa.internal`, so they cannot clash with your own. Unused OpenPDF and Brotli4j are dropped: jar 21.8 MB to 19.9 MB (#311).
   - **`kensa-assertions-kotest` brings its Kotest version to Gradle builds.** A Gradle project that used it without declaring Kotest itself failed to compile with `Could not find io.kotest:kotest-assertions-core-jvm:.`. It now gets the version Kensa is built with. A project that pins an older Kotest now compiles against that version too, where before it compiled against its own and ran on Kensa's; a newer one still wins. Maven builds are unchanged (#320).
+  - **A getter or `@RenderedValue` function that throws is a render error.** A property getter, a `@RenderedValue` function, a member on a path such as `order.total`, or a lambda or `Supplier` property that threw while Kensa resolved its value printed a stack trace and was otherwise ignored. It is now a render error, `Could not resolve 'total': <message>`, so the report marks it and `hasErrors` is set. The value still renders as `null` and the rest of the test renders as before. A build with `failOnReportErrors` on can now fail where it passed. An unset `lateinit` property is not an error (#307).
 
 Changed:
   - **Playwright 1.66.0, Selenium 4.55.0.** Dependency bumps; no API changes. Also Jackson 2.23.1, Gradle 9.9.4.

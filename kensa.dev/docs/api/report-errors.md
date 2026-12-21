@@ -17,7 +17,7 @@ From **1.0.4**: `failOnReportErrors`, a readable message, `column` and `detail` 
 | Error | Meaning |
 |-------|---------|
 | **Parse error** | Kensa could not parse a statement in the test source. The sentence reads "Could not parse this statement", and the error quotes the statement: "Could not parse: ...". |
-| **Render error** | A value or sentence could not be rendered, for example a parameter value that could not be resolved, or a parameter fixture that could not be seeded. |
+| **Render error** | A value or sentence could not be rendered, for example a parameter value that could not be resolved, or a parameter fixture that could not be seeded. From 1.0.5 it also covers a property getter, `@RenderedValue` function, or member on a path that throws while Kensa resolves its value; an unset `lateinit` property is not one. |
 
 The report shows both in a **Problems** panel at the top of each invocation. Each parse error shows its line and message. Each render error shows its type and message.
 

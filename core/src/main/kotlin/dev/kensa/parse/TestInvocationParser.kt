@@ -6,6 +6,7 @@ import dev.kensa.sentence.RenderedSentence
 import dev.kensa.sentence.RenderedToken
 import dev.kensa.sentence.TemplateSentence
 import dev.kensa.state.TestInvocationContext
+import dev.kensa.util.MemberFailures
 import dev.kensa.util.NamedValue
 
 internal class TestInvocationParser(private val configuration: Configuration) {
@@ -61,8 +62,10 @@ internal class TestInvocationParser(private val configuration: Configuration) {
             emptyList()
         }
 
+        val memberFailures = MemberFailureCollector(errors)
+
         val highlightedPropertyVals = runCatching {
-            highlightedPropertyValues(parsedMethod.properties, testInvocationContext.instance)
+            memberFailures.collecting(null) { highlightedPropertyValues(parsedMethod.properties, testInvocationContext.instance) }
         }.getOrElse { e ->
             val failing = parsedMethod.properties.values.firstOrNull { descriptor ->
                 descriptor.isHighlight && runCatching { configuration.renderers.renderValue(descriptor.resolveValue(testInvocationContext.instance)) }.isFailure
@@ -109,15 +112,17 @@ internal class TestInvocationParser(private val configuration: Configuration) {
 
         // Render sentences
         val sentences = if (tokenFactory != null) {
-            renderSentences(parsedMethod.sentences, tokenFactory, errors)
+            renderSentences(parsedMethod.sentences, tokenFactory, errors, memberFailures)
         } else {
             listOf(RenderedSentence(listOf(RenderedToken.ErrorToken("⚠ render error")), 0))
         }
 
         // Resolve parameterized test description
         val parameterizedTestDescription = runCatching {
-            parsedMethod.parameters.descriptors.values.find { it.isParameterizedTestDescription }
-                ?.resolveValue(testInvocationContext.arguments, null)?.let { configuration.renderers.renderValue(it) }
+            memberFailures.collecting(null) {
+                parsedMethod.parameters.descriptors.values.find { it.isParameterizedTestDescription }
+                    ?.resolveValue(testInvocationContext.arguments, null)?.let { configuration.renderers.renderValue(it) }
+            }
         }.getOrElse { e ->
             errors += RenderError("ValueResolution", e.message ?: e.javaClass.name)
             null
@@ -175,9 +180,14 @@ internal class TestInvocationParser(private val configuration: Configuration) {
             valueName?.let { name -> sentences.firstOrNull { sentence -> sentence.tokens.any { it.template == name } }?.lineNumber }
         )
 
-    private fun renderSentences(source: List<TemplateSentence>, renderer: TokenRenderer, errors: MutableList<RenderError>): List<RenderedSentence> =
+    private fun renderSentences(
+        source: List<TemplateSentence>,
+        renderer: TokenRenderer,
+        errors: MutableList<RenderError>,
+        memberFailures: MemberFailureCollector
+    ): List<RenderedSentence> =
         source.map { sentence ->
-            runCatching { RenderedSentence(renderer.render(sentence.tokens), sentence.lineNumber) }
+            runCatching { memberFailures.collecting(sentence.lineNumber) { RenderedSentence(renderer.render(sentence.tokens), sentence.lineNumber) } }
                 .getOrElse { e ->
                     errors += RenderError("SentenceRender", e.message ?: e.javaClass.name, sentence.lineNumber)
                     RenderedSentence(listOf(RenderedToken.ErrorToken("Could not render sentence: ${e.message}")), sentence.lineNumber)
@@ -193,4 +203,23 @@ internal class TestInvocationParser(private val configuration: Configuration) {
         accessor.takeIf { it.isHighlight }?.run {
             highlight?.value?.run { ifEmpty { accessor.name } }
         } ?: accessor.name
+}
+
+private class MemberFailureCollector(private val errors: MutableList<RenderError>) {
+    private val indexByMessage = mutableMapOf<String, Int>()
+
+    fun <T> collecting(line: Int?, block: () -> T): T =
+        MemberFailures.reportTo({ member, cause -> record(member, cause, line) }, block)
+
+    private fun record(member: String, cause: Throwable, line: Int?) {
+        val message = "Could not resolve '$member': ${cause.message ?: cause.javaClass.name}"
+        val index = indexByMessage[message]
+        when {
+            index == null -> {
+                indexByMessage[message] = errors.size
+                errors += RenderError("ValueResolution", message, line)
+            }
+            errors[index].line == null && line != null -> errors[index] = errors[index].copy(line = line)
+        }
+    }
 }

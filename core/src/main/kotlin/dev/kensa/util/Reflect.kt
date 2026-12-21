@@ -10,6 +10,7 @@ import java.lang.System.err
 import java.lang.reflect.AnnotatedElement
 import java.util.concurrent.atomic.AtomicBoolean
 import java.lang.reflect.Field
+import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.util.function.Supplier
@@ -141,17 +142,6 @@ internal fun <T> Any.invokeMethod(name: String): T? {
     throw IllegalArgumentException("No method or property [$name] found in class [${this::class}]")
 }
 
-@Suppress("UNCHECKED_CAST")
-internal fun <T> Any.invokeMethodOrNull(method: Method): T? = method.run {
-    isAccessible = true
-    try {
-        invoke(this@invokeMethodOrNull) as T?
-    } catch (e: Exception) {
-        err.println("Unable to invoke method [${method.name}] on [${this@invokeMethodOrNull::class.simpleName}]"); e.printStackTrace(err)
-        null
-    }
-}
-
 internal fun Class<*>.findLocalOrSourcesMethods(name: String, vararg paramTypes: Class<*>) =
     findMethodOrNull(name, paramTypes) ?: findSourcesMethods(name, paramTypes) ?: throw IllegalArgumentException("No method [$name] found in class [${this}] or any sources class")
 
@@ -213,7 +203,7 @@ internal fun KProperty<*>.valueOfKotlinPropertyIn(target: Any): Any? = run {
         valueOfJavaStaticField()
     } ?: run {
         isAccessible = true
-        getter.call(target)?.realValue()
+        getter.call(target)?.realValue(name)
     }
 }
 
@@ -224,15 +214,37 @@ internal inline fun <reified T> Field.valueOfJavaStaticField(): T? = run {
 
 private fun Field.valueOfJavaFieldIn(target: Any) = run {
     isAccessible = true
-    get(target)?.realValue()
+    get(target)?.realValue(name)
 }
 
-private fun Any.realValue() =
-    when (this) {
-        is Function0<*> -> this()
-        is Supplier<*> -> this.get()
-        else -> this
+private fun Any.realValue(member: String): Any? =
+    try {
+        when (this) {
+            is Function0<*> -> this()
+            is Supplier<*> -> this.get()
+            else -> this
+        }
+    } catch (e: Exception) {
+        reportMemberFailure(member, e)
+        throw e
     }
+
+/**
+ * Reports a failure thrown by the member itself, which reflection delivers wrapped in an
+ * [InvocationTargetException]. Anything else is Kensa failing to reach the member and is not reported.
+ */
+internal fun reportIfThrownByMember(member: String, e: Exception) {
+    if (e !is InvocationTargetException) return
+    var thrown: Throwable = e
+    while (thrown is InvocationTargetException) thrown = thrown.targetException ?: break
+    reportMemberFailure(member, thrown)
+}
+
+// An unset `lateinit` is not reported: every highlighted property is resolved for every test, so a test that
+// failed early leaves the later ones unset, and an output that was never captured likewise renders null.
+private fun reportMemberFailure(member: String, thrown: Throwable) {
+    if (thrown !is UninitializedPropertyAccessException) MemberFailures.report(member, thrown)
+}
 
 fun Class<*>.findTestMethods(predicate: ReflectPredicate<Method>) = findMethodsInHierarchy(predicate)
 
@@ -486,5 +498,7 @@ private fun resolveSegmentValue(target: Any, segment: String): Any? =
             }
         }
     } catch (e: Exception) {
-        err.println("Accessor threw an exception: "); e.printStackTrace(err); null
+        err.println("Accessor threw an exception: "); e.printStackTrace(err)
+        reportIfThrownByMember(segment.removeSuffix("()"), e)
+        null
     }

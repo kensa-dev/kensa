@@ -5,6 +5,7 @@ import example.testng.OnceUnrenderable
 import example.testng.Unrenderable
 import example.testng.WithMixedInvocations
 import example.testng.WithReportError
+import example.testng.WithThrowingGetter
 import example.testng.WithoutReportError
 import io.kotest.assertions.assertSoftly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
@@ -97,6 +98,19 @@ class TestNgFailOnReportErrorsTest {
             failedTests.size shouldBe 1
             passedTests.size shouldBe 1
             failedTests.single().throwable.message shouldContain "runsPerValue  render error (ValueResolution): cannot render once"
+        }
+    }
+
+    @Test
+    fun `setting on fails a test whose getter throws while it is rendered`() {
+        System.setProperty(property, "true")
+
+        val run = run(WithThrowingGetter::class.java)
+
+        assertSoftly(run) {
+            adapter.failedTests.single().throwable.message shouldContain
+                "passesWithAThrowingGetter  render error (ValueResolution): Could not resolve 'unavailable': getter is broken"
+            status shouldNotBe 0
         }
     }
 
