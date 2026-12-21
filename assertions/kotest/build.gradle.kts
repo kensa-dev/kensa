@@ -3,7 +3,7 @@ description = "Kotest assertion helpers for Kensa"
 dependencies {
     implementation(project(":core"))
 
-    implementation(platform(libs.kotestBom))
+    api(platform(libs.kotestBom))
     api(libs.kotestAssertionsCoreJvm)
     api(libs.kotlinCoroutines)
 
