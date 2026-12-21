@@ -76,32 +76,32 @@ class LoanDecisionTest : KensaTest, WithKotest {
 
     @Test
     fun canApproveLoanForApplicantWithGoodCredit() {
-        given(anApplicantWithGoodCredit())
-        whenever(theLoanServiceProcessesTheApplication())
+        given(aGoodCreditApplicantNamed(applicantName))
+        whenever(theLoanServiceProcessesARequestFor(requestedAmount))
         then(theLoanResult()) { status shouldBe LoanStatus.Approved }
     }
 
     @Test
     fun canDeclineLoanForApplicantWithPoorCredit() {
-        given(anApplicantWithPoorCredit())
-        whenever(theLoanServiceProcessesTheApplication())
+        given(aPoorCreditApplicantNamed(applicantName))
+        whenever(theLoanServiceProcessesARequestFor(requestedAmount))
         then(theLoanResult()) { status shouldBe LoanStatus.Declined }
     }
 
     // --- Givens ---
 
-    private fun anApplicantWithGoodCredit() = Action<GivensContext> {
-        applicant = Applicant(applicantName, creditScore = 750, amount = requestedAmount)
+    private fun aGoodCreditApplicantNamed(name: String) = Action<GivensContext> {
+        applicant = Applicant(name, creditScore = 750)
     }
 
-    private fun anApplicantWithPoorCredit() = Action<GivensContext> {
-        applicant = Applicant(applicantName, creditScore = 300, amount = requestedAmount)
+    private fun aPoorCreditApplicantNamed(name: String) = Action<GivensContext> {
+        applicant = Applicant(name, creditScore = 300)
     }
 
     // --- Action ---
 
-    private fun theLoanServiceProcessesTheApplication() = Action<ActionContext> {
-        result = service.process(applicant)
+    private fun theLoanServiceProcessesARequestFor(amount: Int) = Action<ActionContext> {
+        result = service.process(applicant, amount)
     }
 
     // --- State ---
@@ -116,7 +116,7 @@ class LoanDecisionTest : KensaTest, WithKotest {
 |---|---|
 | `KensaTest` | Provides the Given–When–Then DSL; registers the JUnit extension |
 | `WithKotest` | Adds `then()` / `and()` overloads that accept Kotest matchers |
-| `@RenderedValue` | Field value is captured and shown in the HTML report |
+| `@RenderedValue` | Field value replaces the field's name where the test method uses it: `Given a good credit applicant named Alice` |
 | `Action<GivensContext>` | Lambda that runs during `given()`: sets up test state |
 | `Action<ActionContext>` | Lambda that runs during `whenever()`: exercises the system |
 | `StateCollector<T>` | Lambda that returns a value for `then()` to assert against |
@@ -130,10 +130,10 @@ Use `and()` to chain additional setup or assertions:
 ```kotlin
 @Test
 fun canApproveLoanWithUnderwritingApproval() {
-    given(anApplicantWithGoodCredit())
+    given(aGoodCreditApplicantNamed(applicantName))
     and(anApprovalFromUnderwriting())
 
-    whenever(theLoanServiceProcessesTheApplication())
+    whenever(theLoanServiceProcessesARequestFor(requestedAmount))
 
     then(theLoanResult()) { status shouldBe LoanStatus.Approved }
     and(theLoanReference()) { shouldStartWith("LN-") }
@@ -157,12 +157,12 @@ enum class LoanParties : Party {
 ```
 
 ```kotlin
-private fun theLoanServiceProcessesTheApplication() = Action<ActionContext> { ctx ->
+private fun theLoanServiceProcessesARequestFor(amount: Int) = Action<ActionContext> { ctx ->
     ctx.interactions.capture(
         from(LoanParties.Client).to(LoanParties.LoanProcessor).with("process(${applicant.name})", "Loan Request")
     )
 
-    result = service.process(applicant)
+    result = service.process(applicant, amount)
 
     ctx.interactions.capture(
         from(LoanParties.LoanProcessor).to(LoanParties.Client).with(result, "Loan Result")

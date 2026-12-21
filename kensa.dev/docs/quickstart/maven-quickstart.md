@@ -135,32 +135,32 @@ class LoanDecisionTest implements KensaTest, WithAssertJ {
 
     @Test
     void canApproveLoanForApplicantWithGoodCredit() {
-        given(anApplicantWithGoodCredit());
-        whenever(theLoanServiceProcessesTheApplication());
+        given(aGoodCreditApplicantNamed(applicantName));
+        whenever(theLoanServiceProcessesARequestFor(requestedAmount));
         then(theLoanResult(), r -> assertThat(r.getStatus()).isEqualTo(LoanStatus.Approved));
     }
 
     @Test
     void canDeclineLoanForApplicantWithPoorCredit() {
-        given(anApplicantWithPoorCredit());
-        whenever(theLoanServiceProcessesTheApplication());
+        given(aPoorCreditApplicantNamed(applicantName));
+        whenever(theLoanServiceProcessesARequestFor(requestedAmount));
         then(theLoanResult(), r -> assertThat(r.getStatus()).isEqualTo(LoanStatus.Declined));
     }
 
     // --- Givens ---
 
-    private Action<GivensContext> anApplicantWithGoodCredit() {
-        return ctx -> applicant = new Applicant(applicantName, 750, requestedAmount);
+    private Action<GivensContext> aGoodCreditApplicantNamed(String name) {
+        return ctx -> applicant = new Applicant(name, 750);
     }
 
-    private Action<GivensContext> anApplicantWithPoorCredit() {
-        return ctx -> applicant = new Applicant(applicantName, 300, requestedAmount);
+    private Action<GivensContext> aPoorCreditApplicantNamed(String name) {
+        return ctx -> applicant = new Applicant(name, 300);
     }
 
     // --- Action ---
 
-    private Action<ActionContext> theLoanServiceProcessesTheApplication() {
-        return ctx -> result = service.process(applicant);
+    private Action<ActionContext> theLoanServiceProcessesARequestFor(int amount) {
+        return ctx -> result = service.process(applicant, amount);
     }
 
     // --- State ---
@@ -177,7 +177,7 @@ class LoanDecisionTest implements KensaTest, WithAssertJ {
 |---|---|
 | `KensaTest` | Provides the Given–When–Then DSL; registers the JUnit extension |
 | `WithAssertJ` | Adds `then()` / `and()` overloads that accept AssertJ assertions |
-| `@RenderedValue` | Field value is captured and shown in the HTML report |
+| `@RenderedValue` | Field value replaces the field's name where the test method uses it: `Given a good credit applicant named Alice` |
 | `Action<GivensContext>` | Lambda that runs during `given()`: sets up test state |
 | `Action<ActionContext>` | Lambda that runs during `whenever()`: exercises the system |
 | `StateCollector<T>` | Lambda that receives a `CollectorContext` and returns a value for `then()` to assert against |
