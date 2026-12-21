@@ -23,7 +23,7 @@ playwright = "1.65.1"
 selenium = "4.55.0"
 
 http4k = "6.23.1.0"
-jackson = "2.23.0"
+jackson = "2.23.1"
 
 springBoot = "3.5.7"
 spring = "6.2.12"
