@@ -88,32 +88,32 @@ class LoanDecisionTest : KensaTest(), WithKotest {
 
     @Test
     fun canApproveLoanForApplicantWithGoodCredit() {
-        given(anApplicantWithGoodCredit())
-        whenever(theLoanServiceProcessesTheApplication())
+        given(aGoodCreditApplicantNamed(applicantName))
+        whenever(theLoanServiceProcessesARequestFor(requestedAmount))
         then(theLoanResult()) { status shouldBe LoanStatus.Approved }
     }
 
     @Test
     fun canDeclineLoanForApplicantWithPoorCredit() {
-        given(anApplicantWithPoorCredit())
-        whenever(theLoanServiceProcessesTheApplication())
+        given(aPoorCreditApplicantNamed(applicantName))
+        whenever(theLoanServiceProcessesARequestFor(requestedAmount))
         then(theLoanResult()) { status shouldBe LoanStatus.Declined }
     }
 
     // --- Givens ---
 
-    private fun anApplicantWithGoodCredit() = Action<GivensContext> {
-        applicant = Applicant(applicantName, creditScore = 750, amount = requestedAmount)
+    private fun aGoodCreditApplicantNamed(name: String) = Action<GivensContext> {
+        applicant = Applicant(name, creditScore = 750)
     }
 
-    private fun anApplicantWithPoorCredit() = Action<GivensContext> {
-        applicant = Applicant(applicantName, creditScore = 300, amount = requestedAmount)
+    private fun aPoorCreditApplicantNamed(name: String) = Action<GivensContext> {
+        applicant = Applicant(name, creditScore = 300)
     }
 
     // --- Action ---
 
-    private fun theLoanServiceProcessesTheApplication() = Action<ActionContext> {
-        result = service.process(applicant)
+    private fun theLoanServiceProcessesARequestFor(amount: Int) = Action<ActionContext> {
+        result = service.process(applicant, amount)
     }
 
     // --- State ---
@@ -128,7 +128,7 @@ class LoanDecisionTest : KensaTest(), WithKotest {
 |---|---|
 | `KensaTest` | Base class (extends Kotest's `AnnotationSpec`) providing the Given–When–Then DSL |
 | `WithKotest` | Adds `then()` / `and()` overloads that accept Kotest matchers |
-| `@RenderedValue` | Field value is captured and shown in the HTML report |
+| `@RenderedValue` | Field value replaces the field's name where the test method uses it: `Given a good credit applicant named Alice` |
 | `Action<GivensContext>` | Lambda that runs during `given()`: sets up test state |
 | `Action<ActionContext>` | Lambda that runs during `whenever()`: exercises the system |
 | `StateCollector<T>` | Lambda that returns a value for `then()` to assert against |
@@ -160,7 +160,7 @@ kensa --dir build/kensa-output
 ## Kotest-specific notes
 
 - **Tags.** Use Kotest's `io.kotest.core.annotation.Tags` at class level. See [Tags](../tags.md) for how they surface in reports.
-- **Disabled tests.** AnnotationSpec's `@Ignore` marks a test disabled; Kensa records it as a disabled invocation in the report.
+- **Disabled tests.** AnnotationSpec's `@Ignore` marks a test disabled; the report lists it as disabled, with no invocations.
 
 ---
 

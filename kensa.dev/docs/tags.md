@@ -19,7 +19,7 @@ Kensa bridges your test framework's tag/group annotations into the HTML report a
 
 Tags from class-level and method-level annotations are merged and de-duplicated. For JUnit and TestNG, class-level tags apply to every test in the class.
 
-> Per-test Kotest tags set via the spec DSL (`.config(tags = setOf(...))`) are not yet bridged. Only class-level `@Tags` are read.
+> Only class-level `@Tags` are read for Kotest. Tags set via the spec DSL (`.config(tags = setOf(...))`) do not apply, because Kensa supports only the `AnnotationSpec` style.
 
 ## Examples
 
