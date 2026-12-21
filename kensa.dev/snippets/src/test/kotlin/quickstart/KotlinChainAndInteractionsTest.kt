@@ -4,6 +4,7 @@ package quickstart
 import dev.kensa.Action
 import dev.kensa.ActionContext
 import dev.kensa.GivensContext
+import dev.kensa.RenderedValue
 import dev.kensa.StateCollector
 import dev.kensa.junit.KensaTest
 import dev.kensa.kotest.WithKotest
@@ -23,23 +24,29 @@ enum class LoanParties : Party {
 
 class KotlinChainAndInteractionsTest : KensaTest, WithKotest {
 
+    @RenderedValue
+    private val applicantName = "Alice"
+
+    @RenderedValue
+    private val requestedAmount = 10_000
+
     private val service = LoanService()
     private lateinit var applicant: Applicant
     private lateinit var result: LoanResult
 
     @Test
     fun canApproveLoanWithUnderwritingApproval() {
-        given(anApplicantWithGoodCredit())
+        given(aGoodCreditApplicantNamed(applicantName))
         and(anApprovalFromUnderwriting())
 
-        whenever(theLoanServiceProcessesTheApplication())
+        whenever(theLoanServiceProcessesARequestFor(requestedAmount))
 
         then(theLoanResult()) { status shouldBe LoanStatus.Approved }
         and(theLoanReference()) { shouldStartWith("LN-") }
     }
 
-    private fun anApplicantWithGoodCredit() = Action<GivensContext> {
-        applicant = Applicant("Alice", creditScore = 750, amount = 10_000)
+    private fun aGoodCreditApplicantNamed(name: String) = Action<GivensContext> {
+        applicant = Applicant(name, creditScore = 750)
     }
 
     private fun anApprovalFromUnderwriting() = Action<GivensContext> {
@@ -47,12 +54,12 @@ class KotlinChainAndInteractionsTest : KensaTest, WithKotest {
     }
 
     // §5: Record Interactions
-    private fun theLoanServiceProcessesTheApplication() = Action<ActionContext> { ctx ->
+    private fun theLoanServiceProcessesARequestFor(amount: Int) = Action<ActionContext> { ctx ->
         ctx.interactions.capture(
             from(Client).to(LoanProcessor).with("process(${applicant.name})", "Loan Request")
         )
 
-        result = service.process(applicant)
+        result = service.process(applicant, amount)
 
         ctx.interactions.capture(
             from(LoanProcessor).to(Client).with(result, "Loan Result")

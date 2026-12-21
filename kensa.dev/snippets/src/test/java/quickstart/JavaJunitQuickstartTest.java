@@ -27,32 +27,32 @@ class JavaJunitQuickstartTest implements KensaTest, WithAssertJ {
 
     @Test
     void canApproveLoanForApplicantWithGoodCredit() {
-        given(anApplicantWithGoodCredit());
-        whenever(theLoanServiceProcessesTheApplication());
+        given(aGoodCreditApplicantNamed(applicantName));
+        whenever(theLoanServiceProcessesARequestFor(requestedAmount));
         then(theLoanResult(), r -> assertThat(r.getStatus()).isEqualTo(LoanStatus.Approved));
     }
 
     @Test
     void canDeclineLoanForApplicantWithPoorCredit() {
-        given(anApplicantWithPoorCredit());
-        whenever(theLoanServiceProcessesTheApplication());
+        given(aPoorCreditApplicantNamed(applicantName));
+        whenever(theLoanServiceProcessesARequestFor(requestedAmount));
         then(theLoanResult(), r -> assertThat(r.getStatus()).isEqualTo(LoanStatus.Declined));
     }
 
     // --- Givens ---
 
-    private Action<GivensContext> anApplicantWithGoodCredit() {
-        return ctx -> applicant = new Applicant(applicantName, 750, requestedAmount);
+    private Action<GivensContext> aGoodCreditApplicantNamed(String name) {
+        return ctx -> applicant = new Applicant(name, 750);
     }
 
-    private Action<GivensContext> anApplicantWithPoorCredit() {
-        return ctx -> applicant = new Applicant(applicantName, 300, requestedAmount);
+    private Action<GivensContext> aPoorCreditApplicantNamed(String name) {
+        return ctx -> applicant = new Applicant(name, 300);
     }
 
     // --- Action ---
 
-    private Action<ActionContext> theLoanServiceProcessesTheApplication() {
-        return ctx -> result = service.process(applicant);
+    private Action<ActionContext> theLoanServiceProcessesARequestFor(int amount) {
+        return ctx -> result = service.process(applicant, amount);
     }
 
     // --- State ---
@@ -64,10 +64,10 @@ class JavaJunitQuickstartTest implements KensaTest, WithAssertJ {
     // §3: Chain Multiple Steps
     @Test
     void canApproveLoanWithUnderwritingApproval() {
-        given(anApplicantWithGoodCredit());
+        given(aGoodCreditApplicantNamed(applicantName));
         and(anApprovalFromUnderwriting());
 
-        whenever(theLoanServiceProcessesTheApplication());
+        whenever(theLoanServiceProcessesARequestFor(requestedAmount));
 
         then(theLoanResult(), r -> assertThat(r.getStatus()).isEqualTo(LoanStatus.Approved));
         and(theLoanReference()).startsWith("LN-");

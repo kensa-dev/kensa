@@ -24,32 +24,32 @@ class KotestQuickstartTest : KensaTest(), WithKotest {
 
     @Test
     fun canApproveLoanForApplicantWithGoodCredit() {
-        given(anApplicantWithGoodCredit())
-        whenever(theLoanServiceProcessesTheApplication())
+        given(aGoodCreditApplicantNamed(applicantName))
+        whenever(theLoanServiceProcessesARequestFor(requestedAmount))
         then(theLoanResult()) { status shouldBe LoanStatus.Approved }
     }
 
     @Test
     fun canDeclineLoanForApplicantWithPoorCredit() {
-        given(anApplicantWithPoorCredit())
-        whenever(theLoanServiceProcessesTheApplication())
+        given(aPoorCreditApplicantNamed(applicantName))
+        whenever(theLoanServiceProcessesARequestFor(requestedAmount))
         then(theLoanResult()) { status shouldBe LoanStatus.Declined }
     }
 
     // --- Givens ---
 
-    private fun anApplicantWithGoodCredit() = Action<GivensContext> {
-        applicant = Applicant(applicantName, creditScore = 750, amount = requestedAmount)
+    private fun aGoodCreditApplicantNamed(name: String) = Action<GivensContext> {
+        applicant = Applicant(name, creditScore = 750)
     }
 
-    private fun anApplicantWithPoorCredit() = Action<GivensContext> {
-        applicant = Applicant(applicantName, creditScore = 300, amount = requestedAmount)
+    private fun aPoorCreditApplicantNamed(name: String) = Action<GivensContext> {
+        applicant = Applicant(name, creditScore = 300)
     }
 
     // --- Action ---
 
-    private fun theLoanServiceProcessesTheApplication() = Action<ActionContext> {
-        result = service.process(applicant)
+    private fun theLoanServiceProcessesARequestFor(amount: Int) = Action<ActionContext> {
+        result = service.process(applicant, amount)
     }
 
     // --- State ---
