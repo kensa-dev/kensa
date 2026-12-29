@@ -6,9 +6,9 @@ import dev.kensa.RenderedValue
 import dev.kensa.ExpandableSentence
 
 companion val String.shout: String
-    get() = uppercase()
+    get() = "SHOUT"
 
-private companion fun String.whisper(): String = lowercase()
+private companion fun String.whisper(): String = "whisper"
 
 class KotlinWithCompanionBlock {
 

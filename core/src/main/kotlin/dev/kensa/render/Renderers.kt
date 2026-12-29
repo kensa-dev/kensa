@@ -3,7 +3,7 @@ package dev.kensa.render
 import dev.kensa.render.Language.PlainText
 import dev.kensa.util.Attributes
 import dev.kensa.util.SubclassFirstComparator
-import dev.kensa.util.isAssignableFrom
+import dev.kensa.util.isSuperclassOfOrLambdaType
 import java.util.*
 import kotlin.reflect.KClass
 
@@ -67,7 +67,7 @@ class Renderers {
 
     private fun valueRendererFor(kClass: KClass<*>): ValueRenderer<Any>? =
         valueRenderers.entries
-            .filter { entry -> entry.key.isAssignableFrom(kClass) }
+            .filter { entry -> entry.key.isSuperclassOfOrLambdaType(kClass) }
             .map { entry -> entry.value }
             .firstOrNull()
 
@@ -81,7 +81,7 @@ class Renderers {
 
     private fun interactionRendererFor(kClass: KClass<*>): InteractionRenderer<Any>? =
         interactionRenderers.entries
-            .filter { entry -> entry.key.isAssignableFrom(kClass) }
+            .filter { entry -> entry.key.isSuperclassOfOrLambdaType(kClass) }
             .map { entry -> entry.value }
             .firstOrNull()
 

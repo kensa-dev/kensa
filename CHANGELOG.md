@@ -3,7 +3,10 @@
 ### v1.1.0
 
 Fixes:
-  - **Kotlin 2.5 name-based destructuring and companion blocks parse.** A test using `(val name, val age) = user`, a renaming `(val years = age) = user`, or square brackets (`[val a, val b] = list`, `val [a, b] = list`) lost the sentence for that statement, and the test still passed. A declaration now renders as `val (a, b) = pair` does, without the property names of a renaming; in lambda parameters and `for` loops the new forms are treated as the old ones are. The experimental `companion { }` blocks and `companion fun`/`val` extensions parse too, and `@RenderedValue` and `@ExpandableSentence` members of a companion block are found (#308).
+  - **Kotlin 2.5 name-based destructuring and companion blocks parse.** A test using `(val name, val age) = user`, a renaming `(val years = age) = user`, or square brackets (`[val a, val b] = list`, `val [a, b] = list`) could not be parsed, and every test in its class lost its sentences while still passing. A declaration now renders as `val (a, b) = pair` does, without the property names of a renaming. The experimental `companion { }` blocks and `companion fun`/`val` extensions parse too, and `@RenderedValue` and `@ExpandableSentence` members of a companion block are found (#308).
+
+Changed:
+  - **Kotlin 2.5.0.** Toolchain bump from Kotlin 2.4.21; no API changes. Build-plugin users need the matching build-plugins release, which requires Kotlin 2.5.0. On Kotlin 2.5.0, Kotest `KensaTest` tests can run in a different order than before (#331).
 
 ### v1.0.5
 

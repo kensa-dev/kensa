@@ -18,7 +18,14 @@ import kotlin.reflect.KProperty
 import kotlin.reflect.full.declaredMemberProperties
 import kotlin.reflect.full.memberProperties
 
+private val computedWithoutReceiver get() = "computed"
+
 internal class ReflectTest {
+
+    @Test
+    internal fun `reads a computed property whose getter takes no receiver`() {
+        ::computedWithoutReceiver.valueOfKotlinPropertyIn(this) shouldBe "computed"
+    }
 
     @Nested
     inner class AnnotationExtensions {

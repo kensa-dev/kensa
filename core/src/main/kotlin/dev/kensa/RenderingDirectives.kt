@@ -1,7 +1,7 @@
 package dev.kensa
 
 import dev.kensa.util.SubclassFirstComparator
-import dev.kensa.util.isAssignableFrom
+import dev.kensa.util.isSuperclassOfOrLambdaType
 import java.util.TreeMap
 import kotlin.reflect.KClass
 
@@ -15,7 +15,7 @@ class RenderingDirectives(entries: Map<KClass<*>, RenderingDirective> = emptyMap
         TreeMap<KClass<*>, RenderingDirective>(SubclassFirstComparator()).apply { putAll(entries) }
 
     operator fun get(kClass: KClass<*>?): RenderingDirective? =
-        kClass?.let { target -> sorted.entries.firstOrNull { (declared, _) -> declared.isAssignableFrom(target) }?.value }
+        kClass?.let { target -> sorted.entries.firstOrNull { (declared, _) -> declared.isSuperclassOfOrLambdaType(target) }?.value }
 
     fun appliesTo(kClass: KClass<*>?): Boolean = get(kClass) != null
 }

@@ -73,7 +73,7 @@ internal class KotlinNameBasedDestructuringTest {
         "bracketLambda, oldStylePairLambda",
         "bracketShortFormLambda, oldStylePairLambda",
     )
-    fun `a destructuring lambda parameter is treated like the old style and keeps the steps either side`(name: String, oldStyle: String) {
+    fun `a destructuring lambda parameter cannot be rendered, as in the old style, and keeps the steps either side`(name: String, oldStyle: String) {
         val parsed = parse(name)
         val expected = parse(oldStyle)
 
@@ -84,7 +84,7 @@ internal class KotlinNameBasedDestructuringTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["nameBasedLoop", "bracketLoop", "bracketShortFormLoop"])
-    fun `a destructuring for loop is treated like the old style and keeps the steps either side`(name: String) {
+    fun `a destructuring for loop cannot be rendered, as in the old style, and keeps the steps either side`(name: String) {
         val parsed = parse(name)
         val expected = parse("oldStyleLoop")
 

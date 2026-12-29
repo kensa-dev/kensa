@@ -504,5 +504,7 @@ private fun resolveSegmentValue(target: Any, segment: String): Any? =
         null
     }
 
-// Kotlin 2.5 reflection reports no interfaces for a lambda's class, so isSuperclassOf can't match one.
-internal fun KClass<*>.isAssignableFrom(other: KClass<*>): Boolean = javaObjectType.isAssignableFrom(other.javaObjectType)
+// Kotlin 2.5 reflection reports no interfaces for a lambda's class. Only lambdas use the Java check: it also matches
+// JDK supertypes Kotlin doesn't report, such as Constable for a String, which would change the renderer picked.
+internal fun KClass<*>.isSuperclassOfOrLambdaType(other: KClass<*>): Boolean =
+    isSuperclassOf(other) || (other.java.isSynthetic && java.isAssignableFrom(other.java))

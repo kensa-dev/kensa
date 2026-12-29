@@ -148,6 +148,15 @@ internal class ValueRenderersTest {
     }
 
     @Test
+    internal fun `a JDK supertype unknown to Kotlin does not replace a more specific renderer`() {
+        renderers.addValueRenderer(java.lang.constant.Constable::class) { "<constable>" }
+        renderers.addValueRenderer(String::class) { "<string>" }
+
+        renderers.renderValue("x") shouldBe "<string>"
+        renderers.renderValue(1) shouldBe "1"
+    }
+
+    @Test
     internal fun `renders arrays like lists`() {
         renderers.renderValue(arrayOf("a" to "b")) shouldBe renderers.renderValue(listOf("a" to "b"))
         renderers.renderValue(arrayOf("x", "y")) shouldBe "[x, y]"
