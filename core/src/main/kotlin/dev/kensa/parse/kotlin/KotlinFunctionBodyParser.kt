@@ -199,6 +199,8 @@ internal class KotlinFunctionBodyParser(
             stateMachine.apply(IgnoreLines(Location(ctx.start.line, ctx.start.charPositionInLine), lineCount))
         }
         if (ctx === renderableBody?.suppressedCallee) return
+        // `(val id = userId) = user` binds `id` only; `userId` names a property of `user`, so it must not resolve against the test class.
+        if (ctx.parent is KotlinParser.FullVariableDeclarationWithRenamingContext) return
         if (ctx === suppressedConstantMember) {
             suppressedConstantMember = null
             return
@@ -304,7 +306,7 @@ internal class KotlinFunctionBodyParser(
             with(node) {
                 when (symbol.type) {
                     RPAREN, RCURL -> node.asNote()?.also { stateMachine.apply(it) }
-                    ASSIGNMENT -> if (node.parent !is KotlinParser.FunctionBodyContext) stateMachine.apply(asOperator())
+                    ASSIGNMENT -> if (node.parent !is KotlinParser.FunctionBodyContext && node.parent !is KotlinParser.FullVariableDeclarationWithRenamingContext) stateMachine.apply(asOperator())
                     ARROW -> stateMachine.apply(asOperator())
                     BooleanLiteral -> stateMachine.apply(asBooleanLiteral())
                     CharacterLiteral -> stateMachine.apply(asCharacterLiteral())

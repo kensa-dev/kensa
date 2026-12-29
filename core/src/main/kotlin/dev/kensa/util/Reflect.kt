@@ -203,7 +203,8 @@ internal fun KProperty<*>.valueOfKotlinPropertyIn(target: Any): Any? = run {
         valueOfJavaStaticField()
     } ?: run {
         isAccessible = true
-        getter.call(target)?.realValue(name)
+        // A getter in a companion block is static: it takes no receiver.
+        (if (getter.parameters.isEmpty()) getter.call() else getter.call(target))?.realValue(name)
     }
 }
 

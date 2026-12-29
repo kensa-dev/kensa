@@ -9,7 +9,7 @@ package dev.kensa.parse.kotlin
  */
 @dev.kensa.KensaInternalApi
 fun KotlinParser.FunctionDeclarationContext.findAnnotationNames(): List<String> {
-    val functionAnnotations = modifiers().flatMap { it.annotation() }
+    val functionAnnotations = (modifiers() + listOfNotNull(companionModifier()?.modifiers())).flatMap { it.annotation() }
     val statementAnnotations = parent?.parent?.takeIf { it is KotlinParser.StatementContext }?.let { (it as KotlinParser.StatementContext).annotation() }.orEmpty()
 
     val annotationContexts = functionAnnotations + statementAnnotations

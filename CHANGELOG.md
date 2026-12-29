@@ -1,5 +1,10 @@
 <h2 class="github">Changelog</h2>
 
+### v1.1.0
+
+Fixes:
+  - **Kotlin 2.5 name-based destructuring and companion blocks parse.** A test using `(val name, val age) = user`, a renaming `(val years = age) = user`, or square brackets (`[val a, val b] = list`, `val [a, b] = list`) lost the sentence for that statement, and the test still passed. A declaration now renders as `val (a, b) = pair` does, without the property names of a renaming; in lambda parameters and `for` loops the new forms are treated as the old ones are. The experimental `companion { }` blocks and `companion fun`/`val` extensions parse too, and `@RenderedValue` and `@ExpandableSentence` members of a companion block are found (#308).
+
 ### v1.0.5
 
 Added:

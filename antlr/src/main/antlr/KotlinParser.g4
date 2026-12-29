@@ -64,6 +64,7 @@ declaration
     | objectDeclaration
     | functionDeclaration
     | propertyDeclaration
+    | fullMultiPropertyDeclaration
     | typeAlias
     ;
 
@@ -146,6 +147,7 @@ classMemberDeclarations
 classMemberDeclaration
     : declaration
     | companionObject
+    | companionBlock
     | anonymousInitializer
     | secondaryConstructor
     ;
@@ -170,7 +172,7 @@ functionValueParameter
     ;
 
 functionDeclaration
-    : modifiers? (contextReceiverList NL*)? modifiers?
+    : modifiers? (contextReceiverList NL*)? modifiers? companionModifier?
       FUN (NL* typeParameters)? (NL* receiverType NL* DOT)? NL* simpleIdentifier
       NL* functionValueParameters
       (NL* COLON NL* type)?
@@ -189,10 +191,11 @@ variableDeclaration
 
 multiVariableDeclaration
     : LPAREN NL* variableDeclaration (NL* COMMA NL* variableDeclaration)* (NL* COMMA)? NL* RPAREN
+    | LSQUARE NL* variableDeclaration (NL* COMMA NL* variableDeclaration)* (NL* COMMA)? NL* RSQUARE
     ;
 
 propertyDeclaration
-    : modifiers? (VAL | VAR)
+    : modifiers? companionModifier? (VAL | VAR)
       (NL* typeParameters)?
       (NL* receiverType NL* DOT)?
       (NL* (multiVariableDeclaration | variableDeclaration))
@@ -356,7 +359,7 @@ loopStatement
     ;
 
 forStatement
-    : FOR NL* LPAREN annotation* (variableDeclaration | multiVariableDeclaration)
+    : FOR NL* LPAREN annotation* (variableDeclaration | multiVariableDeclaration | fullMultiVariableDeclaration)
       IN expression RPAREN NL* controlStructureBody?
     ;
 
@@ -594,6 +597,7 @@ lambdaParameters
 lambdaParameter
     : variableDeclaration
     | multiVariableDeclaration (NL* COLON NL* type)?
+    | fullMultiVariableDeclaration (NL* COLON NL* type)?
     ;
 
 anonymousFunction
@@ -941,4 +945,39 @@ simpleIdentifier
 
 identifier
     : simpleIdentifier (NL* DOT simpleIdentifier)*
+    ;
+
+// SECTION: kotlin 2.5
+
+companionBlock
+    : COMPANION NL* classBody
+    ;
+
+companionModifier
+    : COMPANION NL* modifiers?
+    ;
+
+fullMultiVariableDeclaration
+    : fullMultiParenVariableDeclaration
+    | fullMultiPositionalVariableDeclaration
+    ;
+
+fullMultiParenVariableDeclaration
+    : LPAREN NL* fullVariableDeclarationWithRenaming (NL* COMMA NL* fullVariableDeclarationWithRenaming)* (NL* COMMA)? NL* RPAREN
+    ;
+
+fullMultiPositionalVariableDeclaration
+    : LSQUARE NL* fullVariableDeclaration (NL* COMMA NL* fullVariableDeclaration)* (NL* COMMA)? NL* RSQUARE
+    ;
+
+fullVariableDeclaration
+    : (VAL | VAR) NL* simpleIdentifier (NL* COLON NL* type)?
+    ;
+
+fullVariableDeclarationWithRenaming
+    : fullVariableDeclaration (NL* ASSIGNMENT NL* simpleIdentifier)?
+    ;
+
+fullMultiPropertyDeclaration
+    : fullMultiVariableDeclaration NL* ASSIGNMENT NL* expression
     ;
