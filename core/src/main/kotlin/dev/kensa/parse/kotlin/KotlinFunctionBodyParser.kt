@@ -14,7 +14,6 @@ import dev.kensa.parse.ParseContext.Companion.asNote
 import dev.kensa.parse.ParseContext.Companion.asEnterBodyExpression
 import dev.kensa.parse.ParseContext.Companion.asEnterExpression
 import dev.kensa.parse.ParseContext.Companion.asEnterStatement
-import dev.kensa.parse.ParseContext.Companion.asMultilineString
 import dev.kensa.parse.ParseContext.Companion.asNullLiteral
 import dev.kensa.parse.ParseContext.Companion.asNumberLiteral
 import dev.kensa.parse.ParseContext.Companion.asOperator
@@ -310,7 +309,7 @@ internal class KotlinFunctionBodyParser(
                     BooleanLiteral -> stateMachine.apply(asBooleanLiteral())
                     CharacterLiteral -> stateMachine.apply(asCharacterLiteral())
                     LineStrText -> stateMachine.apply(asStringLiteral())
-                    MultiLineStrText -> stateMachine.apply(asMultilineString())
+                    MultiLineStrText, MultiLineStringQuote, TRIPLE_QUOTE_CLOSE -> node.asRawStringText()?.also { stateMachine.apply(it) }
                     DoubleLiteral, FloatLiteral, HexLiteral, LongLiteral, IntegerLiteral, RealLiteral, UnsignedLiteral -> stateMachine.apply(asNumberLiteral())
                     NullLiteral -> stateMachine.apply(asNullLiteral())
                     LineStrRef, MultiLineStrRef -> stateMachine.apply(with(parseContext) { asStringTemplateReference() })

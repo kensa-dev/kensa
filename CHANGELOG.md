@@ -8,6 +8,7 @@ Fixes:
   - **A getter or `@RenderedValue` function that throws is a render error.** A property getter, a `@RenderedValue` function, a member on a path such as `order.total`, or a lambda or `Supplier` property that threw while Kensa resolved its value printed a stack trace and was otherwise ignored. It is now a render error, `Could not resolve 'total': <message>`, so the report marks it and `hasErrors` is set. The value still renders as `null` and the rest of the test renders as before. A build with `failOnReportErrors` on can now fail where it passed. An unset `lateinit` property is not an error (#307).
   - **A value that cannot be rendered says which line uses it.** A `ValueResolution` render error for a parameter or property carried no `line`, because the lookup compared each token to the bare name while the tokens are written `name:` or `name:path`. It now names the first sentence that uses the value, including through a path (#323).
   - **Java text blocks render in full.** A text block containing a `"` could not be parsed: its statement read "Could not parse this statement", and other tests in the class could lose their sentences without an error. Text on the same line as the closing `"""` was also dropped, so a one-line block rendered empty (#337).
+  - **Kotlin raw strings render in full.** A one-line `"""raw string"""` rendered empty, and so did text around a `"` or a `$name` reference. All of the text now renders.
 
 Changed:
   - **Playwright 1.66.0, Selenium 4.55.0.** Dependency bumps; no API changes. Also Jackson 2.23.1, Gradle 9.9.4.

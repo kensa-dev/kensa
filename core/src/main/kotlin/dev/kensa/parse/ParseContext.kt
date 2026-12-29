@@ -180,7 +180,6 @@ internal class ParseContext(
         internal fun ParseTree.asStringLiteral() = StringLiteral(location, text.removeQuotes())
         internal fun ParseTree.asNumberLiteral() = NumberLiteral(location, text)
         internal fun ParseTree.asNullLiteral() = NullLiteral(location)
-        internal fun ParseTree.asMultilineString() = MultilineString(asRawStringText())
         internal fun ParseTree.asTextBlock() = MultilineString(text.removeSurrounding("\"\"\"").substringAfter('\n').stripTextBlockIndent().removeSuffix("\n"))
 
         internal fun ParseTree.asEnterStatement() = EnterStatement(location, sourceText)
@@ -193,17 +192,6 @@ internal class ParseContext(
 
         @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
         private fun String.stripTextBlockIndent(): String = (this as java.lang.String).stripIndent()
-
-        private fun ParseTree.asRawStringText(): String {
-            val lines = text.lines()
-            val strippedLines = lines.drop(1)
-            val blockIndent = lines.last().indexOf("\"\"\"")
-
-            return strippedLines.dropLast(1).joinToString("\n") { line ->
-                var count = blockIndent
-                line.dropWhile { c -> c.isWhitespace() && count-- > 0 }
-            }
-        }
 
         private val ParseTree.sourceText: String?
             get() {
