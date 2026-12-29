@@ -26,6 +26,9 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.*
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments.arguments
+import org.junit.jupiter.params.provider.MethodSource
 import kotlin.io.path.Path
 import kotlin.reflect.KClass
 import kotlin.reflect.KProperty
@@ -78,6 +81,15 @@ internal class JavaMethodParserTest {
             parsedMethod.sentences.forEachIndexed { index, sentence ->
                 sentence.tokens shouldBe expectedSentences[index].tokens
             }
+        }
+
+        @ParameterizedTest
+        @MethodSource("dev.kensa.parse.java.JavaMethodParserTest#textBlocks")
+        fun `renders the text of a text block`(methodName: String, expected: List<String>) {
+            val parsedMethod = createParserFor(classMethodNamed(methodName)).parse(JavaWithTextBlocks::class.java.findMethod(methodName))
+
+            parsedMethod.parseErrors.shouldBeEmpty()
+            parsedMethod.sentences.single().tokens.filter { TextBlock in it.types }.map { it.template } shouldBe expected
         }
 
         @Test
@@ -735,6 +747,17 @@ internal class JavaMethodParserTest {
         )
 
     companion object {
+        @JvmStatic
+        fun textBlocks() = listOf(
+            arguments("closingDelimiterOnItsOwnLine", listOf("first\n  second")),
+            arguments("closingDelimiterAfterText", listOf("first\n  second")),
+            arguments("oneLineOfText", listOf("Hello, World!")),
+            arguments("doubleQuotes", listOf("""{"greeting": "Hello, World!"}""")),
+            arguments("quotesNextToDelimiters", listOf("\"an \"\" empty string, \\\"\"\" and say \\\"")),
+            arguments("escapes", listOf("one \\\nline,\\ttabbed")),
+            arguments("joined", listOf("\"a\\\"", "b")),
+        )
+
         @BeforeAll
         @JvmStatic
         fun beforeAll() {

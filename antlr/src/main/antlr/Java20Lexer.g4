@@ -194,7 +194,7 @@ fragment StringCharacter: ~["\\\r\n] | EscapeSequence;
 
 // Define a text block starting and ending with triple quotes.
 TextBlock
-  : '"""' ( EscapeSequence | ~["\\] | '\\' . )*? '"""'
+  : '"""' ( EscapeSequence | ~[\\] | '\\' . )*? '"""'
   ;
 
 // §3.10.6 Escape Sequences for Character and String Literals

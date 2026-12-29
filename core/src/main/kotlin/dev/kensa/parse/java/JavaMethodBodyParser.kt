@@ -12,7 +12,7 @@ import dev.kensa.parse.ParseContext.Companion.asEnterExpression
 import dev.kensa.parse.ParseContext.Companion.asEnterStatement
 import dev.kensa.parse.ParseContext.Companion.asIgnoreHint
 import dev.kensa.parse.ParseContext.Companion.asMethodInvocation
-import dev.kensa.parse.ParseContext.Companion.asMultilineString
+import dev.kensa.parse.ParseContext.Companion.asTextBlock
 import dev.kensa.parse.ParseContext.Companion.asNote
 import dev.kensa.parse.ParseContext.Companion.asNullLiteral
 import dev.kensa.parse.ParseContext.Companion.asNumberLiteral
@@ -271,7 +271,7 @@ internal class JavaMethodBodyParser(
                     IntegerLiteral, FloatingPointLiteral -> stateMachine.apply(asNumberLiteral())
                     CharacterLiteral -> stateMachine.apply(asCharacterLiteral())
                     StringLiteral -> stateMachine.apply(asStringLiteral())
-                    TextBlock -> stateMachine.apply(asMultilineString())
+                    TextBlock -> stateMachine.apply(asTextBlock())
                     NullLiteral -> stateMachine.apply(asNullLiteral())
                 }
             }
