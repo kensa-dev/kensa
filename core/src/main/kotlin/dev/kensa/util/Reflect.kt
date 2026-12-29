@@ -502,3 +502,6 @@ private fun resolveSegmentValue(target: Any, segment: String): Any? =
         reportIfThrownByMember(segment.removeSuffix("()"), e)
         null
     }
+
+// Kotlin 2.5 reflection reports no interfaces for a lambda's class, so isSuperclassOf can't match one.
+internal fun KClass<*>.isAssignableFrom(other: KClass<*>): Boolean = javaObjectType.isAssignableFrom(other.javaObjectType)

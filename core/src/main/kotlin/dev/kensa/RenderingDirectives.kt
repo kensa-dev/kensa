@@ -1,9 +1,9 @@
 package dev.kensa
 
 import dev.kensa.util.SubclassFirstComparator
+import dev.kensa.util.isAssignableFrom
 import java.util.TreeMap
 import kotlin.reflect.KClass
-import kotlin.reflect.full.isSuperclassOf
 
 /**
  * Lookup of rendering directives by target class, with hierarchy-aware resolution:
@@ -15,7 +15,7 @@ class RenderingDirectives(entries: Map<KClass<*>, RenderingDirective> = emptyMap
         TreeMap<KClass<*>, RenderingDirective>(SubclassFirstComparator()).apply { putAll(entries) }
 
     operator fun get(kClass: KClass<*>?): RenderingDirective? =
-        kClass?.let { target -> sorted.entries.firstOrNull { (declared, _) -> declared.isSuperclassOf(target) }?.value }
+        kClass?.let { target -> sorted.entries.firstOrNull { (declared, _) -> declared.isAssignableFrom(target) }?.value }
 
     fun appliesTo(kClass: KClass<*>?): Boolean = get(kClass) != null
 }

@@ -3,9 +3,9 @@ package dev.kensa.render
 import dev.kensa.render.Language.PlainText
 import dev.kensa.util.Attributes
 import dev.kensa.util.SubclassFirstComparator
+import dev.kensa.util.isAssignableFrom
 import java.util.*
 import kotlin.reflect.KClass
-import kotlin.reflect.full.isSuperclassOf
 
 data class ListRendererFormat(val separator: String = ", ", val prefix: String = "[", val postfix: String = "]")
 
@@ -67,7 +67,7 @@ class Renderers {
 
     private fun valueRendererFor(kClass: KClass<*>): ValueRenderer<Any>? =
         valueRenderers.entries
-            .filter { entry -> entry.key.isSuperclassOf(kClass) }
+            .filter { entry -> entry.key.isAssignableFrom(kClass) }
             .map { entry -> entry.value }
             .firstOrNull()
 
@@ -81,7 +81,7 @@ class Renderers {
 
     private fun interactionRendererFor(kClass: KClass<*>): InteractionRenderer<Any>? =
         interactionRenderers.entries
-            .filter { entry -> entry.key.isSuperclassOf(kClass) }
+            .filter { entry -> entry.key.isAssignableFrom(kClass) }
             .map { entry -> entry.value }
             .firstOrNull()
 
