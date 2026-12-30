@@ -37,7 +37,6 @@ dependencies {
     testImplementation("dev.kensa:kensa-assertions-kotest")     // Kotest matchers
     testImplementation("dev.kensa:kensa-assertions-hamkrest")   // HamKrest
 
-    testImplementation(platform("io.kotest:kotest-bom:<kotest-version>"))   // needed by kensa-assertions-kotest
     testImplementation(platform("org.junit:junit-bom:<junit-version>"))
     testImplementation("org.junit.jupiter:junit-jupiter")
 }

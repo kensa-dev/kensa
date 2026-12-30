@@ -6,7 +6,7 @@ description: Where Kensa is heading, covering the road to 1.0 and the stub serve
 
 # Roadmap
 
-Kensa is at **1.0.4**. See [GitHub releases](https://github.com/kensa-dev/kensa/releases) for detailed release notes.
+Kensa is at **1.0.5**. See [GitHub releases](https://github.com/kensa-dev/kensa/releases) for detailed release notes.
 
 ## v1.0
 
@@ -90,6 +90,14 @@ Smaller than the three above, and nearer. These are accepted and next in line on
 - **Wiki export**: copy a test or a sequence diagram in a form that pastes cleanly into a wiki page or a ticket, for the places an embed cannot go.
 
 ## Recently shipped
+
+### v1.0.5
+- Java text blocks containing quotes, and one-line Kotlin raw strings, render in full
+- Kotest: `InstancePerRoot` specs report every test, and a `suspend` test keeps its Kensa context when it changes thread
+- Inline code in `@Notes`
+- A getter or `@RenderedValue` function that throws is a render error, with the line that uses it
+- Every repeated acronym in a sentence is recognised
+- `kensa-assertions-kotest` brings its Kotest version to Gradle builds, so it no longer needs the Kotest BOM
 
 ### v1.0.4
 - One complete report from a test task that runs in several JVMs (Gradle `maxParallelForks` or `forkEvery`, Surefire `forkCount`), with build plugin 1.0.3
