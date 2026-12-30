@@ -3,6 +3,7 @@ package dev.kensa.sentence.scanner
 import dev.kensa.sentence.Acronym
 import dev.kensa.sentence.Dictionary
 import dev.kensa.sentence.ProtectedPhrase
+import dev.kensa.sentence.TemplateToken.Type
 import dev.kensa.sentence.TemplateToken.Type.Keyword
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -118,6 +119,13 @@ internal class TokenScannerTest {
         val (scanned, indices) = tokenScannerWith(acronyms).scan(string, false)
 
         transformed(scanned, indices) shouldBe expected
+    }
+
+    @Test
+    fun recognisesEachOccurrenceOfAnAcronym() {
+        val (_, indices) = tokenScannerWith(acronyms).scan("FttcAndFtAndFt", false)
+
+        indices.filter { it.type == Type.Acronym }.map { it.start } shouldBe listOf(0, 7, 12)
     }
 
     @Test

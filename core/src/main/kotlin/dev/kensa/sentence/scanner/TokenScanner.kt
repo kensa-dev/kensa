@@ -27,10 +27,12 @@ internal class TokenScanner(private val dictionary: Dictionary) {
     }
 
     private fun scanForAcronyms(string: String, indices: Indices) {
+        var offset = 0
         for (word in camelCaseSplit(string)) {
             if (dictionary.isAcronym(word)) {
-                indices.put(Acronym, string.indexOf(word), string.indexOf(word) + word.length)
+                indices.put(Acronym, offset, offset + word.length)
             }
+            offset += word.length
         }
     }
 
