@@ -6,6 +6,7 @@ import dev.kensa.CollectorContext
 import dev.kensa.StateCollector
 import dev.kensa.context.TestContextHolder.testContext
 import dev.kensa.context.kensaThreadContext
+import dev.kensa.context.kensaThreadContextElement
 import io.kotest.matchers.Matcher
 import io.kotest.matchers.invokeMatcher
 import kotlinx.coroutines.runBlocking
@@ -47,7 +48,7 @@ interface WithKotest {
     fun <T> andEventually(spec: ThenSpec<T>): Unit = thenEventually(10.seconds, spec)
 
     fun <T> thenEventually(duration: Duration, spec: ThenSpec<T>) {
-        runBlocking {
+        runBlocking(kensaThreadContextElement()) {
             with(spec) {
                 KotestThen.thenEventually(duration, testContext(), collector) {
                     invokeMatcher(this, matcher)
@@ -66,13 +67,13 @@ interface WithKotest {
     fun <T> thenContinually(collector: StateCollector<T>, match: Matcher<T>): Unit = thenContinually(10.seconds, collector, match)
 
     fun <T> thenContinually(duration: Duration, collector: StateCollector<T>, block: T.() -> Unit) {
-        runBlocking {
+        runBlocking(kensaThreadContextElement()) {
             KotestThen.thenContinually(duration, testContext(), collector, block)
         }
     }
 
     fun <T> thenContinually(duration: Duration, collector: StateCollector<T>, match: Matcher<T>) {
-        runBlocking {
+        runBlocking(kensaThreadContextElement()) {
             KotestThen.thenContinually(duration, testContext(), collector, match)
         }
     }
@@ -87,7 +88,7 @@ interface WithKotest {
     fun <T> andEventually(duration: Duration, collector: StateCollector<T>, match: Matcher<T>): Unit = thenEventually(duration, collector, match)
 
     fun <T> thenEventually(initialDelay: Duration = ZERO, duration: Duration = 10.seconds, interval: Duration = 25.milliseconds, collector: StateCollector<T>, match: Matcher<T>) {
-        runBlocking {
+        runBlocking(kensaThreadContextElement()) {
             KotestThen.thenEventually(initialDelay, duration, interval, testContext(), collector, match)
         }
     }
@@ -105,7 +106,7 @@ interface WithKotest {
     fun <T> andEventually(duration: Duration, collector: StateCollector<T>, block: T.() -> Unit = {}): Unit = thenEventually(duration, collector, block)
 
     fun <T> thenEventually(initialDelay: Duration = ZERO, duration: Duration = 10.seconds, interval: Duration = 25.milliseconds, collector: StateCollector<T>, block: T.() -> Unit = {}) {
-        runBlocking {
+        runBlocking(kensaThreadContextElement()) {
             KotestThen.thenEventually(initialDelay, duration, interval, testContext(), collector, block)
         }
     }

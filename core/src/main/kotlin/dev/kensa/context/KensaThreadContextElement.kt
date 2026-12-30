@@ -73,9 +73,13 @@ class KensaThreadContextElement internal constructor(
  */
 @KensaInternalApi
 fun kensaThreadContext(): CoroutineContext = Kensa.configuration.coroutineContextProviders.fold(
-    KensaThreadContextElement(
-        TestContextHolder.testContextOrNull(),
-        ExpandableInvocationContextHolder.boundContextOrNull(),
-        RenderedValueInvocationContextHolder.boundContextOrNull(),
-    ) as CoroutineContext
+    kensaThreadContextElement() as CoroutineContext
 ) { context, provider -> context + provider() }
+
+/** As [kensaThreadContext], without the user's providers. */
+@KensaInternalApi
+fun kensaThreadContextElement(): KensaThreadContextElement = KensaThreadContextElement(
+    TestContextHolder.testContextOrNull(),
+    ExpandableInvocationContextHolder.boundContextOrNull(),
+    RenderedValueInvocationContextHolder.boundContextOrNull(),
+)
