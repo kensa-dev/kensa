@@ -20,6 +20,8 @@ dependencies {
     testImplementation(libs.kotestAssertionsCoreJvm)
     testImplementation(libs.kotestFrameworkEngine)
     testImplementation(libs.kotestRunnerJunit5)
+    testImplementation(libs.minimalJson)
+    testImplementation(project(":assertions-kotest"))
 }
 
 

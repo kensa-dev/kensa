@@ -33,8 +33,8 @@ import java.util.concurrent.ConcurrentHashMap
  * }
  * ```
  *
- * Uses [TestCaseExtension.intercept] to bind the Kensa thread-local immediately before
- * test body execution, ensuring it is on the same coroutine/thread as the test.
+ * Uses [TestCaseExtension.intercept] to run each test inside its own Kensa test context, which
+ * stays with the test when a suspending test changes thread.
  */
 class KensaKotestListener :
     BeforeProjectListener,
@@ -43,16 +43,22 @@ class KensaKotestListener :
     AfterSpecListener,
     TestCaseExtension {
 
-    private val containers = ConcurrentHashMap<String, TestContainer>()
+    private class SpecRun(val manager: KensaLifecycleManager, val instance: Spec, val container: TestContainer)
+
+    private val runs = ConcurrentHashMap<String, SpecRun>()
 
     override suspend fun beforeProject() {
         KensaLifecycleManager.initialise(kotestDescriptor)
     }
 
+    // Kotest's isolation modes run each further instance of a spec inside the first one's beforeSpec/afterSpec,
+    // so the class is reported by the first. A run left by an earlier project has another manager.
     override suspend fun beforeSpec(spec: Spec) {
+        val manager = KensaLifecycleManager.current() ?: return
         val testClass = spec::class.java
-        KensaLifecycleManager.current()?.beforeClass(testClass, testClass.simpleName)?.let { container ->
-            containers[testClass.name] = container
+        if (runs[testClass.name]?.manager === manager) return
+        manager.beforeClass(testClass, testClass.simpleName)?.let { container ->
+            runs[testClass.name] = SpecRun(manager, spec, container)
         }
     }
 
@@ -61,23 +67,17 @@ class KensaKotestListener :
         val testClass = testCase.spec::class.java
         val method = testClass.findMethodForTestCase(testCase) ?: return execute(testCase)
 
-        manager.beforeTest(testClass, method)
-        val invocationId = manager.startInvocation(
-            testCase.spec,
-            testClass,
-            method,
-            emptyList(),
-            testCase.name.name,
-        )
-        val result = execute(testCase)
-        manager.endInvocation(testClass, method, invocationId, result.errorOrNull)
-        return result
+        return withKensaContext({ manager.beforeTest(testClass, method) }) {
+            val invocationId = manager.startInvocation(testCase.spec, testClass, method, emptyList(), testCase.name.name)
+            manager.recording(testClass, method, invocationId) { execute(testCase) }
+        }
     }
 
     override suspend fun afterSpec(spec: Spec) {
-        containers.remove(spec::class.java.name)?.let { container ->
-            KensaLifecycleManager.current()?.afterClass(container)
-        }
+        val name = spec::class.java.name
+        val run = runs[name]?.takeIf { it.instance === spec } ?: return
+        runs.remove(name)
+        run.manager.afterClass(run.container)
     }
 
     override suspend fun afterProject() {
