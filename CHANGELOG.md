@@ -13,6 +13,9 @@ Fixes:
   - **Every repeated acronym in a test sentence is recognised.** When an acronym appeared twice, or was also the start of an earlier one, as `Ft` is of `Fttc`, only the first was marked as an acronym. Thanks to [@ShiroKSH](https://github.com/ShiroKSH) (#336).
   - **Kotest: `InstancePerRoot` reports every test.** Kotest makes a new spec instance per test in this mode, and each one replaced the last in the report, so results were missing. All instances of a spec class now share one report entry (#332).
   - **Kotest: a test keeps its Kensa context when it changes thread.** A `suspend` test that resumed on another thread, after `delay` or in `withContext(Dispatchers.IO)`, lost its context, so using `given`, fixtures or outputs could fail a good test. The context now moves with the test. Tests run concurrently no longer take each other's context while `thenEventually` or `thenContinually` waits (#333).
+  - **Java text blocks render in full.** A text block containing a `"` could not be parsed: its statement read "Could not parse this statement", and other tests in the class could lose their sentences without an error. Text on the same line as the closing `"""` was also dropped, so a one-line block rendered empty. Indentation now matches the string Java builds. Thanks to [@andrei-ivanov](https://github.com/andrei-ivanov) (#337).
+  - **A Java string containing `\s` is parsed.** The escape, added in Java 15, was not recognised, so the statement using it could not be parsed.
+  - **Kotlin raw strings render in full.** A one-line `"""raw string"""` rendered empty, and so did text around a `"` or a `$name` reference. All of the text now renders, and text on one line shows inline rather than in a block.
 
 Changed:
   - **Playwright 1.66.0, Selenium 4.55.0.** Dependency bumps; no API changes. Also Jackson 2.23.1, Gradle 9.9.4.

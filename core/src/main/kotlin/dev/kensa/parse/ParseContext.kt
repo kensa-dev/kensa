@@ -180,7 +180,7 @@ internal class ParseContext(
         internal fun ParseTree.asStringLiteral() = StringLiteral(location, text.removeQuotes())
         internal fun ParseTree.asNumberLiteral() = NumberLiteral(location, text)
         internal fun ParseTree.asNullLiteral() = NullLiteral(location)
-        internal fun ParseTree.asMultilineString() = MultilineString(asTextBlock())
+        internal fun ParseTree.asTextBlock() = MultilineString(text.removeSurrounding("\"\"\"").substringAfter('\n').stripTextBlockIndent().removeSuffix("\n"))
 
         internal fun ParseTree.asEnterStatement() = EnterStatement(location, sourceText)
         internal fun ParseTree.asEnterBodyExpression() = EnterBodyExpression(location)
@@ -190,16 +190,8 @@ internal class ParseContext(
         private fun KensaToken.asNote() = note.takeIf { it.isNotBlank() }?.let { Note(Location(line, charPositionInLine), it) }
         private fun String.removeQuotes(): String = removeSurrounding("\"")
 
-        private fun ParseTree.asTextBlock(): String {
-            val lines = text.lines()
-            val strippedLines = lines.drop(1)
-            val blockIndent = lines.last().indexOf("\"\"\"")
-
-            return strippedLines.dropLast(1).joinToString("\n") { line ->
-                var count = blockIndent
-                line.dropWhile { c -> c.isWhitespace() && count-- > 0 }
-            }
-        }
+        @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+        private fun String.stripTextBlockIndent(): String = (this as java.lang.String).stripIndent()
 
         private val ParseTree.sourceText: String?
             get() {

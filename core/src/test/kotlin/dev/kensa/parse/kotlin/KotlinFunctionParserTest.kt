@@ -41,6 +41,8 @@ import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.junit.jupiter.api.*
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments.arguments
+import org.junit.jupiter.params.provider.MethodSource
 import org.junit.jupiter.params.provider.ValueSource
 import kotlin.collections.mapIndexed
 import kotlin.io.path.Path
@@ -242,6 +244,24 @@ internal class KotlinFunctionParserTest {
             )
 
             parsedMethod.sentences.shouldBeTheSameAs(expectedSentences)
+        }
+
+        @ParameterizedTest
+        @MethodSource("dev.kensa.parse.kotlin.KotlinFunctionParserTest#rawStrings")
+        fun `renders the text of a raw string`(functionName: String, expected: List<TemplateToken>) {
+            val parsedMethod = createParserFor(aFunctionNamed(functionName)).parse(KotlinWithRawStrings::class.java.findMethod(functionName))
+
+            parsedMethod.parseErrors.shouldBeEmpty()
+            parsedMethod.sentences.single().tokens.drop(3).filterNot { NewLine in it.types || Indent in it.types } shouldBe expected
+        }
+
+        @Test
+        fun `keeps a line of a raw string together when it has a reference`() {
+            val functionName = "referenceOnItsOwnLine"
+            val parsedMethod = createParserFor(aFunctionNamed(functionName)).parse(KotlinWithRawStrings::class.java.findMethod(functionName))
+
+            val tokens = parsedMethod.sentences.single().tokens
+            tokens.indices.filter { NewLine in tokens[it].types } shouldBe listOf(3)
         }
 
         @Test
@@ -1921,6 +1941,19 @@ internal class KotlinFunctionParserTest {
     }
 
     companion object {
+        @JvmStatic
+        fun rawStrings() = listOf(
+            arguments("oneLine", listOf(StringLiteral.asTemplateToken("Hello, World!"))),
+            arguments("quotes", listOf(StringLiteral.asTemplateToken("{\"greeting\": \"Hello, \"World\"\"}"))),
+            arguments("quotesNextToDelimiters", listOf(StringLiteral.asTemplateToken("\"quoted\""))),
+            arguments("delimitersOnTheirOwnLines", listOf(TextBlock.asTemplateToken("            {\n              \"greeting\": \"Hello\"\n            }"))),
+            arguments("textNextToDelimiters", listOf(TextBlock.asTemplateToken("first\nsecond"))),
+            arguments("reference", listOf(StringLiteral.asTemplateToken("say \""), Word.asTemplateToken("name"), StringLiteral.asTemplateToken("\" twice"))),
+            arguments("referenceBeforeClosingQuote", listOf(StringLiteral.asTemplateToken("say \""), Word.asTemplateToken("name"), StringLiteral.asTemplateToken("\""))),
+            arguments("referenceOnItsOwnLine", listOf(StringLiteral.asTemplateToken("one "), Word.asTemplateToken("name"), StringLiteral.asTemplateToken(" two"))),
+            arguments("empty", emptyList<TemplateToken>()),
+        )
+
         @BeforeAll
         @JvmStatic
         fun beforeAll() {

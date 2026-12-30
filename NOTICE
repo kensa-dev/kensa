@@ -12,6 +12,20 @@ https://github.com/antlr/antlr4
 
 ---
 
+Java 20 grammar for ANTLR 4 (modified)
+Copyright (c) 2023-2026 Ken Domino and contributors
+Licensed under the MIT License
+https://github.com/antlr/grammars-v4/tree/master/java/java20
+
+---
+
+Kotlin grammar (modified)
+Copyright 2000-2020 JetBrains s.r.o. and Kotlin Programming Language contributors
+Licensed under the Apache License, Version 2.0
+https://github.com/Kotlin/kotlin-spec/tree/release/grammar
+
+---
+
 minimal-json (0.9.5)
 Copyright (c) 2013, 2014 EclipseSource
 Licensed under the MIT License
