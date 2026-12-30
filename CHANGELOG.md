@@ -18,7 +18,7 @@ Fixes:
   - **Kotlin raw strings render in full.** A one-line `"""raw string"""` rendered empty, and so did text around a `"` or a `$name` reference. All of the text now renders, and text on one line shows inline rather than in a block.
 
 Changed:
-  - **Playwright 1.66.0, Selenium 4.55.0.** Dependency bumps; no API changes. Also Jackson 2.23.1, Gradle 9.9.4.
+  - **Kotest 6.3.0, Playwright 1.66.1, Selenium 4.55.0.** Dependency bumps; no API changes. Also Awaitility 4.4.1, Jackson 2.23.1, Gradle 9.9.4.
 
 ### v1.0.4
 
