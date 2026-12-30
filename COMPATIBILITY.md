@@ -101,6 +101,7 @@ API-semver promise. A Kotlin bump is published as a **documented compatibility n
 
 | Kensa | Min Kotlin (consumer) | Min JDK | Min kotlinx-coroutines (runtime) | Test frameworks verified |
 |-------|----------------------------|---------|----------------------------------|--------------------------|
+| 1.1.x | 2.5.0                      | 17      | 1.11                             | JUnit 5 (5.14.x), JUnit 6 (6.0.x), TestNG (7.12.x), Kotest (6.3.0) |
 | 1.0.x | 2.4.21                     | 17      | 1.11                             | JUnit 5 (5.14.x), JUnit 6 (6.0.x), TestNG (7.12.x), Kotest (6.3.0) |
 | 0.9.x | 2.4.20 (0.9.6), 2.4.10 (0.9.0 to 0.9.5) | 17      | 1.11                             | JUnit 5 (5.14.x), JUnit 6 (6.0.x), TestNG (7.12.x), Kotest (6.2.4) |
 | 0.8.x | 2.4.10                     | 17      | none documented                  | JUnit 5 (5.14.x), JUnit 6 (6.0.x), TestNG (7.12.x), Kotest (6.1.x) |
@@ -109,7 +110,7 @@ Notes:
 - **Min JDK 17** for the published modules (`core`, `frameworks/*`, `assertions/*`,
   integrations). JVM bytecode target is 17. (The `adoptabot` example targets JDK 21, but
   it is not a published artifact.)
-- **Min Kotlin 2.4.21** (2.4.20 for 0.9.6, 2.4.10 up to 0.9.5): the Gradle plugin fails the build
+- **Min Kotlin 2.5.0** (2.4.21 for 1.0.x, 2.4.20 for 0.9.6, 2.4.10 up to 0.9.5): the Gradle plugin fails the build
   below this version. Later patch releases in the same minor line have worked: a consumer on
   Kotlin 2.4.20 ran Kensa 0.9.4, built on 2.4.10, with the compiler plugin active. A new Kotlin
   minor can break the compiler plugin (below) and may need a new Kensa release.
