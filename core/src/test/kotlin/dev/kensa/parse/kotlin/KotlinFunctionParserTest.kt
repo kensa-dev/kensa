@@ -256,6 +256,15 @@ internal class KotlinFunctionParserTest {
         }
 
         @Test
+        fun `keeps a line of a raw string together when it has a reference`() {
+            val functionName = "referenceOnItsOwnLine"
+            val parsedMethod = createParserFor(aFunctionNamed(functionName)).parse(KotlinWithRawStrings::class.java.findMethod(functionName))
+
+            val tokens = parsedMethod.sentences.single().tokens
+            tokens.indices.filter { NewLine in tokens[it].types } shouldBe listOf(3)
+        }
+
+        @Test
         fun `renders a reference in a multi-line string as it does the same name in braces`() {
             val functionName = "multiLineStringReferenceTest"
             val parser = createParserFor(aFunctionNamed(functionName))
