@@ -2,6 +2,9 @@
 
 ### v1.0.5
 
+Added:
+  - **Inline code in `@Notes`.** Text in backticks renders as code, in paragraphs and table cells, and markdown inside it stays as typed. Before, the backticks showed in the report (#321).
+
 Fixes:
   - **kensa-core no longer ships guava, ELK and EMF unrelocated.** PlantUML's bundled copies now sit under `dev.kensa.internal`, so they cannot clash with your own. Unused OpenPDF and Brotli4j are dropped: jar 21.8 MB to 19.9 MB (#311).
   - **`kensa-assertions-kotest` brings its Kotest version to Gradle builds.** A Gradle project that used it without declaring Kotest itself failed to compile with `Could not find io.kotest:kotest-assertions-core-jvm:.`. It now gets the version Kensa is built with. A project that pins an older Kotest now compiles against that version too, where before it compiled against its own and ran on Kensa's; a newer one still wins. Maven builds are unchanged (#320).

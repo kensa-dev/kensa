@@ -363,10 +363,19 @@ Attaches a note to a test class. Rendered as a styled card above the test list i
 | `*text*` | Italic |
 | `__text__` | Underline |
 | `~~text~~` | Strikethrough |
+| `` `text` `` | Inline code; markdown inside it stays as typed (since 1.0.5) |
 | `[label](https://...)` | External link (opens in new tab) |
 | `[label](#methodName)` | Scroll to and expand a test method in the same suite |
 | `[label](#ClassName)` | Navigate to the suite whose simple class name matches |
 | `[label](#ClassName.methodName)` | Navigate to that suite and expand the named method |
+
+**Tables:** consecutive lines that each start with `|` render as a table, with the first line as the header. Cells support the inline syntax above. Leave a blank line before and after the table.
+
+```
+| Status | Meaning |
+|--------|---------|
+| `ACKNOWLEDGED` | The supplier has **accepted** the order |
+```
 
 **Internal link resolution:**
 - `#methodName`: matches a test method by name within the current suite

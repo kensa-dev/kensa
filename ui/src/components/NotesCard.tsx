@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 // ---------------------------------------------------------------------------
 // Inline markdown parser — supports **bold**, *italic*, __underline__,
-// ~~strikethrough~~, and [label](url) links.
+// ~~strikethrough~~, `code`, and [label](url) links.
 // Blank lines become paragraph breaks; single newlines become <br>.
 // ---------------------------------------------------------------------------
 
@@ -13,6 +13,7 @@ type InlineNode =
     | { type: 'italic'; children: InlineNode[] }
     | { type: 'underline'; children: InlineNode[] }
     | { type: 'strike'; children: InlineNode[] }
+    | { type: 'code'; value: string }
     | { type: 'link'; href: string; children: InlineNode[] };
 
 // Group map:
@@ -21,17 +22,27 @@ type InlineNode =
 //  m[5]/m[6]   ~~strike~~
 //  m[7]/m[8]   *italic*
 //  m[9]/m[10]/m[11]  [text](href)
+//  m[12]/m[13] `code`
+// Each body steps over a whole `code` span, so a delimiter inside one does not end the outer formatting.
 // NOTE: regex is created fresh per call — a module-level /g regex has shared
 // mutable lastIndex which causes infinite loops when parseInline recurses.
-const INLINE_PATTERN =
-    /(\*\*([\s\S]+?)\*\*)|(__([^\n]+?)__)|(~~([\s\S]+?)~~)|(\*([\s\S]+?)\*)|(\[([^\]]+)\]\(([^)]+)\))/g;
+const CODE = '`[^`\\n]+`';
+const bodyOf = (char: string) => `((?:${CODE}|(?!${CODE})${char})+?)`;
+const INLINE_PATTERN = [
+    `(\\*\\*${bodyOf('[\\s\\S]')}\\*\\*)`,
+    `(__${bodyOf('[^\\n]')}__)`,
+    `(~~${bodyOf('[\\s\\S]')}~~)`,
+    `(\\*${bodyOf('[\\s\\S]')}\\*)`,
+    `(\\[${bodyOf('[^\\]]')}\\]\\(([^)]+)\\))`,
+    '(`([^`\\n]+)`)',
+].join('|');
 
 function parseInline(text: string): InlineNode[] {
     const nodes: InlineNode[] = [];
     let last = 0;
     let m: RegExpExecArray | null;
 
-    const re = new RegExp(INLINE_PATTERN.source, 'g');
+    const re = new RegExp(INLINE_PATTERN, 'g');
 
     while ((m = re.exec(text)) !== null) {
         if (m.index > last) {
@@ -48,6 +59,8 @@ function parseInline(text: string): InlineNode[] {
             nodes.push({ type: 'italic', children: parseInline(m[8]) });
         } else if (m[9] !== undefined) {
             nodes.push({ type: 'link', href: m[11], children: parseInline(m[10]) });
+        } else if (m[12] !== undefined) {
+            nodes.push({ type: 'code', value: m[13] });
         }
 
         last = m.index + m[0].length;
@@ -83,6 +96,8 @@ function renderInlineNodes(nodes: InlineNode[], keyPrefix = '', onTestLink?: OnT
                 return [<u key={key} className="underline underline-offset-2">{renderInlineNodes(node.children, key, onTestLink)}</u>];
             case 'strike':
                 return [<s key={key} className="line-through opacity-60">{renderInlineNodes(node.children, key, onTestLink)}</s>];
+            case 'code':
+                return [<code key={key} className="rounded bg-foreground/10 px-1 py-0.5 font-mono text-[0.9em]">{node.value}</code>];
             case 'link':
                 if (node.href.startsWith('#')) {
                     const method = node.href.slice(1);
