@@ -2,7 +2,7 @@ name: Integration Test
 
 on:
   push:
-    branches: [master]
+    branches: [master, 'release-*']
 
 jobs:
   integration-test:
