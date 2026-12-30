@@ -93,6 +93,15 @@ internal class JavaMethodParserTest {
         }
 
         @Test
+        fun `renders a string with a space escape`() {
+            val methodName = "spaceEscapeInAString"
+            val parsedMethod = createParserFor(classMethodNamed(methodName)).parse(JavaWithTextBlocks::class.java.findMethod(methodName))
+
+            parsedMethod.parseErrors.shouldBeEmpty()
+            parsedMethod.sentences.single().tokens.last().template shouldBe "a\\sb"
+        }
+
+        @Test
         internal fun `parses test method`() {
             val methodName = "simpleTest"
             val parser = createParserFor(classMethodNamed(methodName))

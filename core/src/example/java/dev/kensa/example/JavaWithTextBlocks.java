@@ -42,6 +42,10 @@ public class JavaWithTextBlocks {
                 b""");
     }
 
+    void spaceEscapeInAString() {
+        thenItIs("a\sb");
+    }
+
     private void thenItIs(String value) {
     }
 }

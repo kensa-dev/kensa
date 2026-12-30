@@ -1,3 +1,10 @@
+/*
+ * Copyright 2000-2020 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * From https://github.com/Kotlin/kotlin-spec/tree/release/grammar, modified for Kensa.
+ */
+
 /**
  * Kotlin syntax grammar in ANTLR4 notation
  */
